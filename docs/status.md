@@ -2,9 +2,10 @@
 
 Single current-state file. Scope: `PLAN.md`. Open requests: [request-backlog.md](request-backlog.md).
 
-## Direction (25 Nov 2026)
+## Direction (7 Dec 2026, D23)
 
-All three products and their nine client targets (iPhone via Expo Go, website, Electron, for each of Dubai-io, Community and Messenger) are on `main`, with **E10, E11a, E11b, and E12 merged** and the full 5-lane acceptance rerun recorded in `apps/memory/upgrade/reports/U7_post_E11.md` (removed 26 Nov; see git history). Next queued packages (`D19–D22`, tracked in `apps/memory/upgrade/reports/STATUS.md`): `E13a` (Lower-to-floor `0.01` + Delete-my-data immediate external/Redis purge with de-identified training backup), `E13b` (similar-query logical agent for shared vocab proposals), and `E14a`/`E14b` (Dubai Community Facebook/Reddit parity + real Two-Tower Recommender + context-aware usage profile). Engine: temporal_note (`docs/plan/Memory/memory.md` §18). Delivery matrix: `PLAN.md` §0. Treat the 16–18 Nov lab results below as historical.
+- **7 Dec 2026 (D23):** Contest portfolio rearranged and January 2027 submission packs locked in [`docs/submissions/jan-2027/README.md`](submissions/jan-2027/README.md): **Personal** = `Dubai-io` ("Dots" + multi-harness coding/work agent complementing UAE MIRA); **Business** = `Luna Fleet` (standalone Agentic SQL + Policy RAG fleet agent, zero personal memory); **Societal** = `Dubai-io Social` (merged `apps/community` + `apps/messenger` Meta-style suite sharing `temporal_note` + `cs_*` identity with Personal).
+- **Baseline (25 Nov 2026):** All three products and their nine client targets (iPhone via Expo Go, website, Electron, for each of Dubai-io, Community and Messenger) are on `main`, with **E10, E11a, E11b, and E12 merged** and the full 5-lane acceptance rerun recorded in `apps/memory/upgrade/reports/U7_post_E11.md` (removed 26 Nov; see git history). Next queued packages (`D19–D22`, tracked in `apps/memory/upgrade/reports/STATUS.md`): `E13a` (Lower-to-floor `0.01` + Delete-my-data immediate external/Redis purge with de-identified training backup), `E13b` (similar-query logical agent for shared vocab proposals), and `E14a`/`E14b` (Dubai Community Facebook/Reddit parity + real Two-Tower Recommender + context-aware usage profile). Engine: temporal_note (`docs/plan/Memory/memory.md` §18). Delivery matrix: `PLAN.md` §0. Treat the 16–18 Nov lab results below as historical.
 
 ## Historical: MEM-01 & Acceptance Gates Status (18 Nov 2026; superseded by temporal_note)
 

@@ -1,5 +1,7 @@
 # Contest submissions: pointer and hand-off
 
+> **Update (7 Dec 2026, Decision D23):** Portfolio rearranged for the January 2027 submission (`docs/submissions/jan-2027/README.md`): **Personal** = `Dubai-io` ("Dots" + multi-harness coding/work agent complementing UAE MIRA); **Business** = `Luna Fleet` (standalone Agentic SQL + Policy RAG fleet platform, zero personal memory, supersedes Messenger in Business); **Societal** = `Dubai-io Social` (merged `apps/community` + `apps/messenger` Meta-style suite sharing `temporal_note` + `cs_*` identity with Personal). Historical 24 Nov notes below remain for reference.
+
 **For:** the team on the other PC (Dubai-io iOS + desktop, temporal_note) and any agent opening `main`. **Written:** 24 Nov 2026.
 
 All three products and the shared per-user layer are on `main` (D16, 24 Nov): Dubai-io (Best Personal AI Agent), Community (Best Societal AI Agent) and Messenger (Best Business AI Agent). All three share one verified `user_id` and one memory service (temporal_note).
