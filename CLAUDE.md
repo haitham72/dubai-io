@@ -1,6 +1,6 @@
 # CLAUDE.md — Dubai-io (contest build)
 
-This monorepo contains Dubai-io (Personal), Community (Societal) and Messenger (Business): one entry per Dubai Chambers award track (Best Personal / Societal / Business AI Agent). Dubai-io is a personal AI agent for people who live and work in Dubai (identity: `PLAN.md` §1; contest strategy `PLAN.md` §2). See `PLAN.md` for scope and `ARCHITECTURE.md` for product and service boundaries. Repo: `github.com/haitham72/dubai-io` (private).
+This monorepo contains the contest workspace for **Dubai-io** (Personal: "Dots" + multi-harness coding/work agent complementing UAE MIRA) and **Dubai-io Social** (Societal: merged Community + Messenger Meta-style suite), sharing one verified `user_id` and `temporal_note` memory, alongside **Luna Fleet** (Business: standalone Agentic SQL + Policy RAG enterprise fleet platform, zero personal memory) (D23, 7 Dec 2026; `PLAN.md` §0). Dubai-io is a personal AI agent for people who live and work in Dubai (identity: `PLAN.md` §1; contest strategy `PLAN.md` §2). See `PLAN.md` for scope and `ARCHITECTURE.md` for product and service boundaries. Repo: `github.com/haitham72/dubai-io` (private).
 
 ## Orient — read only what your task needs
 
@@ -74,15 +74,15 @@ design/            Screen references (founder files), locked Quest references (`
 - Validate generated content by assertion (counts, schema, loader, tests) — never re-read bulk output back into context.
 - Never rotate, edit or expose credentials/keys without an explicit ask. Keys stay server-side.
 
-## Contest submissions (all three products on `main`; decision D16, 24 Nov 2026)
+## Contest submissions (updated 7 Dec 2026, decision D23)
 
-All three products and the shared per-user layer live on `main`: Dubai-io (Personal), Community (Societal) and Messenger (Business). They share one verified `user_id` and one memory service (temporal_note).
+Three entries are prepared for the January 2027 submission packs (`docs/submissions/jan-2027/README.md`). **Dubai-io** (Personal) and **Dubai-io Social** (Societal: merged `apps/community` + `apps/messenger`) share one verified `user_id` and `temporal_note` memory; **Luna Fleet** (Business) is completely standalone with zero personal memory.
 
-| Track | Entry | Folder |
+| Track | Entry (Working Name) | Folder / Pack |
 |---|---|---|
-| Shared: identity, memory bridge, cross-app contract | — | `docs/submissions/shared/` |
-| Best Personal AI Agent | Dubai-io | `apps/mobile`, `apps/desktop`, `apps/api`, `apps/memory` |
-| Best Societal AI Agent | Dubai-io Community | `apps/community`, `docs/submissions/community/` |
-| Best Business AI Agent | Messenger | `apps/messenger`, `docs/submissions/messenger/` |
+| Shared: identity, memory bridge, cross-app contract | — | `apps/api/app/identity`, `apps/api/app/memory_bridge`, `docs/submissions/shared/` |
+| Best Personal AI Agent | Dubai-io | `apps/mobile`, `apps/desktop`, `apps/api`, `apps/memory`, `docs/submissions/jan-2027/01-personal-dubai-io.md` |
+| Best Business AI Agent | Luna Fleet | Standalone enterprise fleet agent (`docs/submissions/jan-2027/02-business-luna-fleet.md`, zero personal memory) |
+| Best Societal AI Agent | Dubai-io Social | `apps/community`, `apps/messenger`, `docs/submissions/jan-2027/03-societal-dubai-io-social.md` |
 
 Start every feature branch from `main`. The integrator verifies the applicable gates and merges finished branches into `main` (D16). Available agents: Gemini, Codex (half volume), Devin; Muse is unavailable. Read `docs/submissions/README.md` and `docs/submissions/CLAUDE.md` first: entry guides, owned vs read-only paths, gates, and the Messenger's IP and naming gate. Founder answers: `docs/submissions/shared/founder-decisions.md`. Rules 1–10 apply to every entry.

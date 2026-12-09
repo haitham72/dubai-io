@@ -2,7 +2,9 @@
 
 Single current-state file. Scope: `PLAN.md`. Open requests: [request-backlog.md](request-backlog.md).
 
-## Direction (26 Nov 2026)
+## Direction (7 Dec 2026, D23; 9 Dec)
+
+- **7 Dec 2026 (D23):** Contest portfolio rearranged and January 2027 submission packs locked in [`docs/submissions/jan-2027/README.md`](submissions/jan-2027/README.md): **Personal** = `Dubai-io` ("Dots" + multi-harness coding/work agent complementing UAE MIRA); **Business** = `Luna Fleet` (standalone Agentic SQL + Policy RAG fleet agent, zero personal memory); **Societal** = `Dubai-io Social` (merged `apps/community` + `apps/messenger` Meta-style suite sharing `temporal_note` + `cs_*` identity with Personal).
 
 9 Dec 2026: founder-approved scope expansion (harness templates, composable shells, Workspace); design in `plan/Harness/harness.md`, slices not yet scheduled.
 
