@@ -1,12 +1,11 @@
-# Status — 26 Nov 2026
+# Status — 9 Dec 2026
 
 Single current-state file. Scope: `PLAN.md`. Open requests: [request-backlog.md](request-backlog.md).
 
-## Direction (7 Dec 2026, D23; 9 Dec)
+## Direction (9 Dec 2026, D24)
 
+- **9 Dec 2026 (D24):** January portfolio locked: Personal = `Dubai-io` (memory + Grok-style chat + Dots, no harness); Business = `Luna Fleet`; Societal = `Dubai-io Social`. The harness + IDE is LATER. Founder-decisions D24.
 - **7 Dec 2026 (D23):** Contest portfolio rearranged and January 2027 submission packs locked in [`docs/submissions/jan-2027/README.md`](submissions/jan-2027/README.md): **Personal** = `Dubai-io` ("Dots" + multi-harness coding/work agent complementing UAE MIRA); **Business** = `Luna Fleet` (standalone Agentic SQL + Policy RAG fleet agent, zero personal memory); **Societal** = `Dubai-io Social` (merged `apps/community` + `apps/messenger` Meta-style suite sharing `temporal_note` + `cs_*` identity with Personal).
-
-9 Dec 2026: founder-approved scope expansion (harness templates, composable shells, Workspace); design in `plan/Harness/harness.md`, slices not yet scheduled.
 
 All 3 products and 9 client targets (Expo Go iPhone, website, Electron desktop for Dubai-io, Community, and Messenger) are on `main` (`0360773`) with **PRs #11–#15 merged and 0 open PRs**:
 - **PR #11 (`E14`):** Community Facebook/Reddit social parity + two-tower recommender + opt-in TTL context profile + real Lower/recall + Community purge hook.
@@ -71,4 +70,4 @@ The current demo runs on the founder's PC with local Postgres (E1). Cloudflare T
 
 ## Branches
 
-3-dev-branch rule: `main` + `dev/dubai-io`, `dev/community`, `dev/messenger`, all synced with `main` (one agent per dev branch; integrator gates PRs into `main`). `apps/web` is frozen at `mobile-pwa-baseline-2026-10-23`.
+3-dev-branch rule: `main` + `dev/dubai-io`, `dev/community`, `dev/messenger` (one agent per dev branch; integrator gates PRs into `main`). 9 Dec: `dev/dubai-io`'s D23 work merged into `main` (`fad3e82`); all three dev branches are behind `main`, so sync each from `main` before new work. `apps/web` is frozen at `mobile-pwa-baseline-2026-10-23`.

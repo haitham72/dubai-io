@@ -1,6 +1,6 @@
 # Create AI Agents Championship — January 2027 Submission Packs
 
-**Locked:** 7 December 2026 (Decision D23)  
+**Locked:** 7 December 2026 (Decision D23); Personal revised 9 December 2026 (D24: no harness)  
 **Official Contest Portal:** [dubaichamberdigital.com/en/create-ai-agents](https://www.dubaichamberdigital.com/en/create-ai-agents)  
 **Registration & Terms:** [dubaichamberdigital.com/en/create-ai-agents-register-your-interest](https://www.dubaichamberdigital.com/en/create-ai-agents-register-your-interest)  
 **Organizer Contact:** `createaiagents@dubaichamber.com`
@@ -11,7 +11,7 @@
 
 | Track | Working Name | Pack File | Core Positioning | Memory & Data Boundary |
 |---|---|---|---|---|
-| **Best Personal AI Agent** | **Dubai-io** | [01-personal-dubai-io.md](01-personal-dubai-io.md) | "Dots" personal life + multi-harness coding & work agent for UAE residents, builders, and newcomers. **Complements UAE MIRA** (official gov services) by owning everything outside government. | Sovereign `temporal_note` memory + `cs_*` identity (shared with Societal via explicit opt-in) |
+| **Best Personal AI Agent** | **Dubai-io** | [01-personal-dubai-io.md](01-personal-dubai-io.md) | "Dots" daily feed + memory-grounded chat for UAE residents and newcomers (D24). **Complements UAE MIRA** (official gov services) by owning everything outside government. | Sovereign `temporal_note` memory + `cs_*` identity (shared with Societal via explicit opt-in) |
 | **Best Business AI Agent** | **Luna Fleet** | [02-business-luna-fleet.md](02-business-luna-fleet.md) | Enterprise Agentic Fleet Operations platform: bilingual EN/AR voice, Agentic SQL + Policy RAG, dashcam analytics, and durable human-in-the-loop approvals. | **Standalone enterprise boundary** — zero personal/social memory; strict RBAC + PII-masked `v_*` views |
 | **Best Societal AI Agent** | **Dubai-io Social** | [03-societal-dubai-io-social.md](03-societal-dubai-io-social.md) | Meta-style public-and-private social suite for Dubai (Facebook/X/Reddit feeds & groups + WhatsApp-style 1:1/group chat + cited fact-checking + context-aware discovery). | Shares `temporal_note` memory + `cs_*` identity with Personal (`memory_bridge`, opt-in, Rule-9 filter, 18+ gate) |
 

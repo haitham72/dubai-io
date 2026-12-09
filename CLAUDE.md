@@ -1,6 +1,6 @@
 # CLAUDE.md — Dubai-io (contest build)
 
-This monorepo contains the contest workspace for **Dubai-io** (Personal: "Dots" + multi-harness coding/work agent complementing UAE MIRA) and **Dubai-io Social** (Societal: merged Community + Messenger Meta-style suite), sharing one verified `user_id` and `temporal_note` memory, alongside **Luna Fleet** (Business: standalone Agentic SQL + Policy RAG enterprise fleet platform, zero personal memory) (D23, 7 Dec 2026; `PLAN.md` §0). Dubai-io is a personal AI agent for people who live and work in Dubai (identity: `PLAN.md` §1; contest strategy `PLAN.md` §2). See `PLAN.md` for scope and `ARCHITECTURE.md` for product and service boundaries. Repo: `github.com/haitham72/dubai-io` (private).
+This monorepo contains the contest workspace for **Dubai-io** (Personal: memory + Grok-style chat + daily "Dots" feed, complementing UAE MIRA) and **Dubai-io Social** (Societal: merged Community + Messenger Meta-style suite), sharing one verified `user_id` and `temporal_note` memory, alongside **Luna Fleet** (Business: standalone Agentic SQL + Policy RAG enterprise fleet platform, zero personal memory) (D23/D24, 9 Dec 2026; `PLAN.md` §0). Dubai-io is a personal AI agent for people who live and work in Dubai (identity: `PLAN.md` §1; contest strategy `PLAN.md` §2). See `PLAN.md` for scope and `ARCHITECTURE.md` for product and service boundaries. Repo: `github.com/haitham72/dubai-io` (private).
 
 ## Orient — read only what your task needs
 
@@ -53,8 +53,8 @@ apps/api/app/lab/  Headless Know / Notice / Do pipeline (extraction skills: chat
 apps/mobile/       Dubai-io client: iPhone via Expo Go + website via Expo web
 apps/desktop/      Dubai-io Electron desktop client
 apps/memory/       temporal_note memory engine (guide apps/memory/CLAUDE.md; tracker apps/memory/upgrade/)
-apps/community/    Community (Societal entry); mobile/ + desktop/ shells
-apps/messenger/    Messenger (Business entry); mobile/ + desktop/ shells
+apps/community/    Community, half of Dubai-io Social (Societal, D23); mobile/ + desktop/ shells
+apps/messenger/    Messenger, half of Dubai-io Social (Societal, D23); mobile/ + desktop/ shells
 apps/api/app/identity, apps/api/app/memory_bridge   shared per-user layer (all three products)
 apps/site/         Paused Next.js client (UI paused 9 Nov)
 apps/web/          Original mobile app PWA — FROZEN, the reference (tag mobile-pwa-baseline-2026-10-23), embedded at /?devices
@@ -74,9 +74,9 @@ design/            Screen references (founder files), locked Quest references (`
 - Validate generated content by assertion (counts, schema, loader, tests) — never re-read bulk output back into context.
 - Never rotate, edit or expose credentials/keys without an explicit ask. Keys stay server-side.
 
-## Contest submissions (updated 7 Dec 2026, decision D23)
+## Contest submissions (updated 9 Dec 2026, D23/D24)
 
-Three entries are prepared for the January 2027 submission packs (`docs/submissions/jan-2027/README.md`). **Dubai-io** (Personal) and **Dubai-io Social** (Societal: merged `apps/community` + `apps/messenger`) share one verified `user_id` and `temporal_note` memory; **Luna Fleet** (Business) is completely standalone with zero personal memory.
+Three entries are prepared for the January 2027 submission packs (`docs/submissions/jan-2027/README.md`). **Dubai-io** (Personal) and **Dubai-io Social** (Societal: merged `apps/community` + `apps/messenger`) share one verified `user_id` and `temporal_note` memory; **Luna Fleet** (Business) is completely standalone with zero personal memory. The harness + IDE is not entered (D24, LATER).
 
 | Track | Entry (Working Name) | Folder / Pack |
 |---|---|---|

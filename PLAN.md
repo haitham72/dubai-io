@@ -4,10 +4,11 @@
 
 The single plan: identity, founder decisions, scope locks, live rulings, contest facts, demo arc, pitch guardrails. Done work lives in git history; the previous version of this file is `git show main:PLAN.md`.
 
-## 0. Current status (7 Dec 2026, D23)
+## 0. Current status (9 Dec 2026, D24)
 
+- **9 Dec 2026 (D24) — January portfolio locked (supersedes D23's Personal line):** Personal = `Dubai-io`: memory + a Grok-style chat + the daily "Dots" feed, with no harness or coding agent. Business = `Luna Fleet`. Societal = `Dubai-io Social`. The harness + IDE is not entered (LATER). Full text: `docs/submissions/shared/founder-decisions.md` D24.
 - **7 Dec 2026 (D23) — Rearranged 3-Entry Portfolio & Submission-First Lock:** Following the UAE's **MIRA** government concierge announcement (live March 2027) and the <3-week window before January 2027 portal submissions, the portfolio is rearranged as: (1) **Best Personal AI Agent — `Dubai-io`** ("Dots" personal life + multi-harness coding/work agent complementing MIRA on sovereign `temporal_note` memory); (2) **Best Business AI Agent — `Luna Fleet`** (standalone rebranded Enterprise Agentic Fleet Operations platform — Agentic SQL + Policy RAG, zero personal memory, zero retired/office names); (3) **Best Societal AI Agent — `Dubai-io Social`** (merged `apps/community` + `apps/messenger` Meta-style social suite sharing `temporal_note` + `cs_*` identity with Personal). Ready-to-submit portal copy, summary reports, pitch decks, and launch video scripts live in [`docs/submissions/jan-2027/README.md`](docs/submissions/jan-2027/README.md).
-- **Previous baseline (24 Nov 2026, D16):** one monorepo, all on `main`: Dubai-io (Personal), Community (Societal, replaces Persocial) and Messenger (Business, owns person-to-person messaging). Founder decisions D1–D23: `docs/submissions/shared/founder-decisions.md`.
+- **Previous baseline (24 Nov 2026, D16):** one monorepo, all on `main`: Dubai-io (Personal), Community (Societal, replaces Persocial) and Messenger (Business, owns person-to-person messaging). Founder decisions D1–D24: `docs/submissions/shared/founder-decisions.md`.
 - **Delivery matrix:** each product targets an iPhone app in Expo Go, a website, and an Electron desktop app (Dubai-io's website is Expo web). All nine code targets are on `main`. Android and the $99 Apple Developer account are deferred. The founder's PC hosts the demo stack; Cloudflare Tunnel comes later (D13); Azure's $200 demo credit is reserved for later deployment.
 - **Immediate milestone:** the E0–E4 real-data round (`apps/memory/upgrade/prompts/`): local startup, Google sign-in and iPhone pairing, consented Gmail, Calendar, YouTube, Takeout, WhatsApp and desktop ingest, then Chat and Today on real memory. The sticker Builder is excluded (D6). Design polish follows that round; the 20 Nov visual spec is parked at `archive/design-spec-20-11`.
 - **Memory engine:** temporal_note (`apps/memory`), replacing Hindsight/Honcho/mem0. Current design, gates and the Vault: `docs/plan/Memory/memory.md` §9, §17, §18. The Vault has seven clusters (Career, Learning, Projects, People & family, Events, Home & money, Travel); inner-circle (T1) members are suggested, then user-confirmed; per D19 (25 Nov), memory decays to floor `0.01` and item/source controls **Lower** weights rather than deleting, while account-level **Delete my data** removes external queries and Redis immediately and keeps a de-identified training backup per FAQs.
@@ -21,13 +22,16 @@ The single plan: identity, founder decisions, scope locks, live rulings, contest
 
 **References:** Quest (new.quest) is the closest reference for Know and Notice — its experience, not its access methods (a cloud phone linked to the user's WhatsApp, residential proxies, unconfirmed inference of sensitive facts). Grok Bot is the reference for task threads.
 
-**What it is not:** not a visitor or tourist app (visitor framing retired 22 Oct) · not a DubaiNow clone · not a services-only or shop app (services are capabilities inside Do) · not a social network (Dubai-io itself; the social/community track is the separate Community entry, which replaces Persocial; person-to-person messaging belongs to the separate Messenger entry).
+**What it is not:** not a visitor or tourist app (visitor framing retired 22 Oct) · not a DubaiNow clone · not a services-only or shop app (services are capabilities inside Do) · not a social network (Dubai-io itself; the social track is the separate Dubai-io Social entry, which merges Community and Messenger, D23).
 
 ## 2. Founder decisions log (newest first)
 
 Only decisions still in force. Superseded ones stay in git history.
 
-**9 Dec 2026 — Scope expansion: the harness is the app's face (design: [`docs/plan/Harness/harness.md`](docs/plan/Harness/harness.md))**
+**9 Dec 2026 (later) — D24: January portfolio locked; the harness is not entered**
+- Dubai-io = memory + Grok-style chat + Dots. Business = Luna Fleet. Societal = Dubai-io Social. The harness, Workspace and shell registry in the entry below move to LATER (`docs/submissions/shared/founder-decisions.md` D24).
+
+**9 Dec 2026 [D24, same day: superseded — harness not entered, LATER] — Scope expansion: the harness is the app's face (design: [`docs/plan/Harness/harness.md`](docs/plan/Harness/harness.md))**
 - Dubai-io adds a template-driven harness: ingest templates (per source) → knowledge templates (fact → note → notebook → life theme → user model) → output templates (Today, brief, briefings, task follow-through, app shell), with one policy: retrieve first → typed slots → verify → honest status.
 - **Workspace:** when the user needs a real app, the agent searches a hand-curated registry of 50–100 working shells, copies the real files in, fills a small JSON payload of typed slots, and the code agent (Claude Code / Codex, bring-your-own) writes only the gaps. Shells are curated fresh; nothing from `mirsal-builder-io` (D6). Rules 1, 6, 7, 9 still apply.
 - Founder-reported numbers (SQLAlchemy 80 s → <0.9 s, ~90%; League of Legends feed anecdote) stay founder-reported until reproduced. Slices not yet scheduled; E0–E4 stays the active round.
@@ -157,18 +161,17 @@ Proposed, not yet approved:
 - **The Know / Notice / Do pipeline**, headless first in `apps/api/app/lab/`: Gmail + Calendar connectors and chat-export import → consolidation into the life themes → reveal → people map → daily matched cards.
 - **Task threads** that run a hand-off to an honest terminal state (draft, Waiting, Blocked or `UNKNOWN_STATUS` — never an unproven success), including the two surviving cases.
 - **The shipped contest spine** (2 Nov; list in `docs/status.md`): live Google Places, Google Shopping AE with try-on, memory lite with "Because…" chips, Maps + Dashboard.
-- **The harness + Workspace (composable shells)**, founder-approved 9 Dec: ingest / knowledge / output templates and a curated shell registry the code agent composes (`docs/plan/Harness/harness.md`). Design approved; implementation slices not yet scheduled.
 - Held until after submission: merchant onboarding from a price-list photo; new service cases (`docs/services/cases.md` is frozen).
 
 ### LATER
 
-Civic RAG with citations · background geofencing · ticket wallet · media memory · Arabic RTL UI · live AR try-on · affiliate marketplace feeds. A broader audience does not automatically activate these features. (Unlocked 23 Oct by founder: resident bills + Salik/DEWA displays, payments and third-party purchasing, government transactions — each ships only behind a real adapter with verified evidence; no fake sends.)
+The harness + IDE (hub-and-spoke orchestration, composable shells and backends, Workspace; D24: not a January entry) · Civic RAG with citations · background geofencing · ticket wallet · media memory · Arabic RTL UI · live AR try-on · affiliate marketplace feeds. A broader audience does not automatically activate these features. (Unlocked 23 Oct by founder: resident bills + Salik/DEWA displays, payments and third-party purchasing, government transactions — each ships only behind a real adapter with verified evidence; no fake sends.)
 
 Also deferred / parked [24 Nov: Community and Messenger are separate entries on `main`, not parked]: the `apps/site` Next.js UI (paused) · design polish (follows the E0–E4 round; no UI track is done without founder visual review of a staged preview) · Android and the $99 Apple Developer account · native Swift iOS (`apps/ios`, STOPPED 23 Oct).
 
 ### NEVER
 
-Fake "Confirmed/Booked/Paid" · invented positions, belts, queues or prices shown as real · copying the official DubaiNow look or Meta/Facebook/WhatsApp marks · bidding / quote / price negotiation in any form · any code, prompts, design, emoji-bank data, or MCP adapter from the contested sticker Builder service (`D:\Vscode\mirsal-builder-io`, D6) · AI image or sticker generation in Messenger (D7) · using the retired Messenger product name as a product name or shipping office-owned branding/code (D1) · building P2P messaging inside Community (D3) · claiming end-to-end encryption without independent assessment.
+Fake "Confirmed/Booked/Paid" · invented positions, belts, queues or prices shown as real · copying the official DubaiNow look or Meta/Facebook/WhatsApp marks · bidding / quote / price negotiation in any form · any code, prompts, design, emoji-bank data, or MCP adapter from the contested sticker Builder service (`D:\Vscode\mirsal-builder-io`, D6) · AI image or sticker generation in Messenger / Dubai-io Social (D7) · using the retired Messenger product name as a product name or shipping office-owned branding/code (D1) · claiming end-to-end encryption without independent assessment.
 
 ## 4. Live D-rulings (19 Oct)
 
@@ -183,7 +186,7 @@ The other D-rows (D01–D13, D16–D18) are history: `git show main:PLAN.md`, §
 
 Source: `docs/Researches/contest.md` (official page, last updated 15 Oct 2026). Archive a dated screenshot of the rules before submission.
 
-- **Create AI Agents Championship** (Dubai Chambers). Four categories: Societal, Personal, Business, Youth (lead under 21). Our entries: **Best Personal AI Agent** (Dubai-io), **Best Societal AI Agent** (Community) and **Best Business AI Agent** (Messenger) — agents that "help people live better every day". Each category winner gets a USD 150,000 grant; one of them is also named Dubai AI Agent of the Year.
+- **Create AI Agents Championship** (Dubai Chambers). Four categories: Societal, Personal, Business, Youth (lead under 21). Our entries (D24): **Best Personal AI Agent** (Dubai-io), **Best Societal AI Agent** (Dubai-io Social) and **Best Business AI Agent** (Luna Fleet) — agents that "help people live better every day". Each category winner gets a USD 150,000 grant; one of them is also named Dubai AI Agent of the Year.
 - **Timeline:** registration opened 7 Oct 2026 · build phase Nov–Dec 2026 · **January 2027: registration closes; submit the agent prototype + pitch deck + demo video** (day not stated) · January: 24 semi-finalists and the Tech Accelerator · March 2027: semi-final pitch day, 12 finalists · **Grand Final: first week of May 2027**.
 - **Internal target: Fri 18 Dec 2026** — deck, demo video, hosting or tunnel, small user test.
 - **Rules:** individual or team (max 6) · an original solution, not copied or taken from an existing repository · idea, prototype or early-MVP stage, not fully commercialised · must protect personal, confidential and organisational data and prevent leakage · English only · free to enter. **Finalists must present a fully functional, working agent live** — not an MVP.

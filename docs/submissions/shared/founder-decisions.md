@@ -235,6 +235,16 @@ The redesign's latest design is current: commit `6b45ba4`, "AI workspace replace
 - **Best Societal AI Agent — `Dubai-io Social` (working name):** Meta-style social suite merging Community (`apps/community/`, FB/X/Reddit feeds, groups, 4-stage context-aware Two-Tower recommender, cited fact-checking) and Messenger (`apps/messenger/`, WhatsApp-style 1:1/group chat, voice, AI workspace, share-to-chat) for Dubai social cohesion (aligned with Dubai Social Agenda 33). Shares `temporal_note` memory + `cs_*` verified identity with Personal (`Dubai-io`) via `memory_bridge` with explicit opt-in, Rule-9 sensitive filter, Lower-to-`0.01`, and 18+ safety guardrails.
 - **Submission-first lock:** Produce complete, ready-to-submit portal registration copy, T&C §2 summary reports, 12-slide pitch deck outlines, and Claude/OpenAI-style 2.5–3 min launch feature video scripts under `docs/submissions/jan-2027/` first.
 
+## D24 — January portfolio locked: the harness is not entered (9 Dec 2026)
+
+> Founder (9 Dec 2026): "dubai-io is ai-assistance + harness and fleet is buisness, OR buisness is the harness that creates fleet demo in minutes while dubai-io is memory grok bot style only, this is the golden question." The founder asked Claude for guidance; Claude recommended option C below and the founder approved it.
+
+- **Personal — `Dubai-io`:** memory + a Grok-style chat + the daily "Dots" feed for Dubai residents. No harness, Workspace, shell registry or coding agent. Supersedes D23's "multi-harness coding/work agent" and the 9 Dec harness-as-face decision (`PLAN.md` §2).
+- **Business — `Luna Fleet`** (D23, unchanged). The founder confirms it is fully their own IP (T&C §10).
+- **Societal — `Dubai-io Social`** (D23, unchanged): Community + Messenger merged, so D3's "no P2P messaging inside Community" no longer applies. D1 (naming gate) and D7 (no AI stickers) carry over.
+- **The harness + IDE** (hub-and-spoke orchestration, composable shells and backends, Workspace) is **not a January entry**: LATER, as the founder's build tool and a possible later product.
+- Why: the Business rubric ("transform how an organization works, measurable value") fits the fleet system. January needs working prototypes and the harness has no code. Personal stays one story for residents.
+
 ## Founder to-dos (not agent work)
 
 - Share `docs/submissions/shared/handoff-temporal-note.md` (on GitHub) with the memory team.
