@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SET = sys.argv[1] if len(sys.argv) > 1 else "round1"
-OUT = Path(__file__).resolve().parents[1] / "design" / "09-12-2026" / {"round1": "higgsfield", "round2": "round2", "round2fix": "round2"}[SET]
+OUT = Path(__file__).resolve().parents[1] / "design" / "09-12-2026" / {"round1": "higgsfield", "round2": "round2", "round2fix": "round2", "round3": "round3"}[SET]
 RAW = Path(tempfile.gettempdir()) / "higgsfield_raw"
 OUT.mkdir(parents=True, exist_ok=True); RAW.mkdir(parents=True, exist_ok=True)
 
@@ -110,7 +110,26 @@ JOBS2_FIX = {
      "Right phone: a chat; a tinted user bubble 'Help me appeal my parking fine'; the assistant's plain-text reply; a white approval card 'Send inquiry?' with "
      "'To: customer-service address from the fine notice', 'Subject: Request to review fine', attachments 'fine_notice.pdf' and 'photo.jpg', and buttons Send and Edit."),
 }
-SETS = {"round1": (JOBS, STYLE), "round2": (JOBS2, STYLE2), "round2fix": (JOBS2_FIX, STYLE2)}
+
+# Round 3 (9 Dec): simple start screen like a modern AI chat app; the harness is opt-in from a small menu.
+BASE3 = ("Desktop app start screen of a personal AI assistant named Dubai-io, extremely simple, like a modern AI chat app's empty new-chat page. "
+         "Narrow left sidebar: 'New chat', 'Search', then 'Today' and 'Memory', then a short 'Recent' list of 5 chat titles, and at the bottom an initials avatar 'K' for synthetic user Karim with a small 'Demo data' pill. "
+         "Centre of the window, vertically centred: a one-line greeting 'Good morning, Karim' and below it one large rounded composer box with placeholder 'Ask anything', "
+         "a '+' attach button and a mic button inside it on the left, a round send button on the right, and a small mode pill inside the composer reading 'Chat'. "
+         "Under the composer four small subtle suggestion chips: 'What's due this week?', 'Summarise my mail', 'Plan my weekend', 'Track my renewals'. Nothing else on the page: no cards, no dashboard, lots of empty space. ")
+OPEN3 = ("The mode pill inside the composer is clicked and shows a small dropdown menu with three items, each with a one-line description: "
+         "'Chat — answers and quick help' (selected), 'Task — I do it, you approve each step', 'Build — make a small tool from your data'. ")
+LIGHT3 = "LIGHT MODE: white background, very light grey sidebar, near-black text, one restrained blue accent for the send button. "
+DARK3 = "DARK MODE: near-black #1E1E1E background, slightly lighter charcoal sidebar, soft white text, one restrained blue accent for the send button. "
+STYLE3 = (" macOS window, iOS-modern, SF-style system font, calm and minimal, 1px separators, rounded 14px composer, absolutely no drop shadows, crisp legible English text, 16:9. "
+          "No real brand logos or product names, no government emblems, no flags, no religious symbols, no city skyline.")
+JOBS3 = {
+ "r3_01_start_light": BASE3 + LIGHT3,
+ "r3_02_start_dark": BASE3 + DARK3,
+ "r3_03_menu_light": BASE3 + OPEN3 + LIGHT3,
+ "r3_04_menu_dark": BASE3 + OPEN3 + DARK3,
+}
+SETS = {"round1": (JOBS, STYLE), "round2": (JOBS2, STYLE2), "round2fix": (JOBS2_FIX, STYLE2), "round3": (JOBS3, STYLE3)}
 
 ACTIVE_JOBS, ACTIVE_STYLE = SETS[SET]
 
