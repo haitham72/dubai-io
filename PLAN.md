@@ -26,6 +26,11 @@ The single plan: identity, founder decisions, scope locks, live rulings, contest
 
 Only decisions still in force. Superseded ones stay in git history.
 
+**9 Dec 2026 — Scope expansion: the harness is the app's face (design: [`docs/plan/Harness/harness.md`](docs/plan/Harness/harness.md))**
+- Dubai-io adds a template-driven harness: ingest templates (per source) → knowledge templates (fact → note → notebook → life theme → user model) → output templates (Today, brief, briefings, task follow-through, app shell), with one policy: retrieve first → typed slots → verify → honest status.
+- **Workspace:** when the user needs a real app, the agent searches a hand-curated registry of 50–100 working shells, copies the real files in, fills a small JSON payload of typed slots, and the code agent (Claude Code / Codex, bring-your-own) writes only the gaps. Shells are curated fresh; nothing from `mirsal-builder-io` (D6). Rules 1, 6, 7, 9 still apply.
+- Founder-reported numbers (SQLAlchemy 80 s → <0.9 s, ~90%; League of Legends feed anecdote) stay founder-reported until reproduced. Slices not yet scheduled; E0–E4 stays the active round.
+
 **20 Nov 2026 — Sovereign Knowledge Vault, 3:4 Peeking Carousel & Proactive Memory Repair UI Lock (`design/20-11-2026/`)** [24 Nov: visual spec parked at `archive/design-spec-20-11`; Vault now uses temporal_note's seven clusters, hybrid search and a suggested, user-confirmed inner circle (`memory.md` §§9, 17, 18); the Hindsight/Honcho engine line below is superseded]
 - **Mobile UI Standard Locked:** Warm luxury white canvas (`#FFFFFF` / `#FAF8F5`), 4-pillar capsule dock (`Today`, `Chat`, `Quests`, `Memory`) with a central floating audio waveform orb. Full catalog and screen breakdown documented in [`design/20-11-2026/INDEX.md`](design/20-11-2026/INDEX.md).
 - **3:4 Vertical Card Ergonomics:** Category carousels render cards in 3:4 aspect ratio (~78% viewport width) with an ~18% right edge peek to signal horizontal swipe navigation naturally.
@@ -151,6 +156,7 @@ Proposed, not yet approved:
 - **The Know / Notice / Do pipeline**, headless first in `apps/api/app/lab/`: Gmail + Calendar connectors and chat-export import → consolidation into the life themes → reveal → people map → daily matched cards.
 - **Task threads** that run a hand-off to an honest terminal state (draft, Waiting, Blocked or `UNKNOWN_STATUS` — never an unproven success), including the two surviving cases.
 - **The shipped contest spine** (2 Nov; list in `docs/status.md`): live Google Places, Google Shopping AE with try-on, memory lite with "Because…" chips, Maps + Dashboard.
+- **The harness + Workspace (composable shells)**, founder-approved 9 Dec: ingest / knowledge / output templates and a curated shell registry the code agent composes (`docs/plan/Harness/harness.md`). Design approved; implementation slices not yet scheduled.
 - Held until after submission: merchant onboarding from a price-list photo; new service cases (`docs/services/cases.md` is frozen).
 
 ### LATER

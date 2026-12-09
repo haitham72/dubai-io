@@ -4,6 +4,8 @@ Single current-state file. Scope: `PLAN.md`. Open requests: [request-backlog.md]
 
 ## Direction (26 Nov 2026)
 
+9 Dec 2026: founder-approved scope expansion (harness templates, composable shells, Workspace); design in `plan/Harness/harness.md`, slices not yet scheduled.
+
 All 3 products and 9 client targets (Expo Go iPhone, website, Electron desktop for Dubai-io, Community, and Messenger) are on `main` (`0360773`) with **PRs #11–#15 merged and 0 open PRs**:
 - **PR #11 (`E14`):** Community Facebook/Reddit social parity + two-tower recommender + opt-in TTL context profile + real Lower/recall + Community purge hook.
 - **PR #12 (`E13a`):** D19 Lower/Restore (`0.01` floor / `0.10` active surface cutoff), D19b 100% explicit recall + weight boost, immediate account `"Delete my data"` (Redis + caches + sessions + Community purge + de-identified non-Google training backup).
