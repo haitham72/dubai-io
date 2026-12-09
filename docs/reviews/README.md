@@ -4,9 +4,9 @@ Purpose: independent reviews of the three contest entries before the January sub
 
 | Project | Repo | Reviewer 1 | Reviewer 2 |
 |---|---|---|---|
-| `dubai-io` (Personal) | `github.com/haitham72/dubai-io` | Gemini | Codex |
-| `masar` (Business) | `github.com/haitham72/HAV` (+ `docs/plan/business/application.md` here) | Codex | Devin |
-| `majlis` (Societal) | `github.com/haitham72/dubai-io` | Gemini | Devin |
+| `dubai-io` (Personal) | `github.com/haitham72/dubai-io`, branch `dev/dubai-io` | Gemini | Codex |
+| `masar` (Business) | `github.com/haitham72/dubai-io`, branch `dev/masar` (HAV imported at `apps/masar/` after its rebrand and scrub) | Codex | Devin |
+| `majlis` (Societal) | `github.com/haitham72/dubai-io`, branch `dev/majlis` | Gemini | Devin |
 
 **Reports land here:** `docs/reviews/<project>-<llm>.md`, e.g. `dubai-io-gemini.md`, `masar-codex.md`, `majlis-devin.md`. `<llm>` is your model name in lowercase (gemini, codex, devin, claude, gpt, deepseek, grok…).
 
@@ -18,7 +18,7 @@ After the reports arrive, Claude synthesises each project's reports into its `do
 
 ```text
 RULES FOR THIS REVIEW
-- You are an independent, read-only reviewer. Do not edit, move or delete any file except creating your ONE report file. Do not commit, push, or open branches/PRs.
+- You are an independent, read-only reviewer. Work on your own branch `review/<project>-<llm>` made from `dev/<project>` (local agents: in a separate worktree, `git worktree add ../review-<project>-<llm> -b review/<project>-<llm> origin/dev/<project>`). Do not edit, move or delete any file except creating your ONE report file. Commit only that file and push only your `review/...` branch. Never push to `main` or any `dev/*` branch.
 - Never read or print .env files, keys or credentials. Never touch apps/web/ (frozen reference app).
 - Running tests and read-only commands is allowed. Do not start long-running services, change databases, or install global packages.
 - Every finding needs evidence: a file path with line number, or a command and its output. Mark anything you could not verify as UNVERIFIED. Do not invent facts, numbers or features.
@@ -84,28 +84,28 @@ Write your report to docs/reviews/dubai-io-<your-model-name-lowercase>.md using 
 ## Prompt 2 — Masar (Business) → `docs/reviews/masar-<llm>.md`
 
 ```text
-You are reviewing "Masar", the Best Business AI Agent entry. Its code is in the repo github.com/haitham72/HAV (branch main; locally a folder named HAV next to dubai-io). Its submission copy is in github.com/haitham72/dubai-io at docs/plan/business/application.md.
+You are reviewing "Masar", the Best Business AI Agent entry, in the repo github.com/haitham72/dubai-io on branch dev/masar. Its code is at apps/masar/ (imported from the founder's own repo github.com/haitham72/HAV after a rebrand and scrub). Its submission copy is at docs/plan/business/application.md.
 
 [Paste the COMMON RULES block from docs/reviews/README.md here, or read it from that file.]
 
 WHAT MASAR CLAIMS TO BE
 A bilingual (English/Arabic, voice or text) fleet-operations agent: questions routed to small specialists, only pre-approved parameterised queries over privacy-masked views, answers with numbers, charts, maps and dashcam clips; route planning (warehouse → available vehicles → jobs → solver proposes vehicle-to-route); every change is a proposal the manager confirms with a tap, fingerprinted against live data, written to an audit log; synthetic data only. Next phase (proposed, not built): live tracking, ETAs, alerts, same-day re-planning (Plan/plans/FLEET_LIVE_OPS_PHASE_03.md).
 
-READ (in HAV; follow HAV's AGENTS.md and never write there)
+READ (paths under apps/masar/; follow apps/masar/AGENTS.md)
 - README.md, ARCHITECTURE.md, STATUS.md, AGENTS.md, CLAUDE.md
 - Plan/plans/FLEET_ROUTING_PHASE_02.md, Plan/plans/FLEET_LIVE_OPS_PHASE_03.md, Plan/plans/fleet_agent_architecture.md, Plan/plans/DECISIONS.md (skim)
 - Code: backend/app/ (agent/, routing/, proposals/, authz/, api/v1/), frontend/src/
-- In dubai-io: docs/plan/business/application.md (the claims you must check)
+- docs/plan/business/application.md (the claims you must check)
 
 CHECK
 1. Claims vs code: "44 typed tools", "6 domain specialists", "111 SQL templates", PostGIS/OSRM, Whisper + EN/AR TTS, dashcam strips, LangGraph interrupt/resume, fingerprinted proposals, RBAC + PII-masked views, synthetic seed 42, 316,953 trips, "runs on local models with a cloud fallback", route planning status (phase 02: 2A–2C merged, wizard in progress?).
 2. Run backend tests (see HAV START.md / AGENTS.md for the command, e.g. `cd backend && uv run pytest -q`). Report counts; if a database is required and not running, say so and run what you can offline.
-3. Eligibility and data hygiene (T&C 10.4 and data protection): search the repo for real client, employer or government-entity names, real people's names, real plates or personal data, and "office" or royal names (`git grep -n -i` for likely terms). README.md describes it as "for a UAE government fleet": flag every wording that suggests it was built for or owned by a specific organisation. List hits with file:line.
+3. Eligibility and data hygiene (T&C 10.4 and data protection): search apps/masar/ for real client, employer or government-entity names, real people's names, real plates or personal data, and "office" or royal names (`git grep -n -i` for likely terms). README.md describes it as "for a UAE government fleet": flag every wording that suggests it was built for or owned by a specific organisation. List hits with file:line.
 4. Simplicity: an earlier client found it "too complex". Propose the ONE simplest 2–3 minute demo flow that shows measurable value, and what to hide from the video.
 5. Feasibility of the phase 03 January slice (simulated live day + breakdown → re-plan → tap confirm) by ~20 Dec.
 6. Contest fit for "transform how an organization works … measurable value".
 
-Write your report into the dubai-io repo at docs/reviews/masar-<your-model-name-lowercase>.md using the REPORT FORMAT. If you can only write inside HAV, write masar-<llm>.md at the HAV repo root and say so in section 9.
+Write your report to docs/reviews/masar-<your-model-name-lowercase>.md using the REPORT FORMAT.
 ```
 
 ---
