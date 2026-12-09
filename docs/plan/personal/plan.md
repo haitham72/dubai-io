@@ -289,3 +289,51 @@ Risks:
 - `docs/CONTEST_UPDATE.md`
 
 Not consolidated, linked only: `docs/plan/Memory/memory.md`.
+
+## Review findings (9 Dec 2026)
+
+**Merged verdict: Ready with fixes.** The Know / Notice backend is real (approval engine, provenance, fail-closed gates), but the January video as scripted cannot be recorded: the Do moment has no UI in the shipping clients.
+**Reviewers:** SubQ Savant 1.4 Free (commit cf64f40) and Codex second opinion (commit 4fefc97, verified the first pass).
+
+### Ranked fix list for January
+
+| # | Severity | Fix | Evidence | Agreed |
+|---|---|---|---|---|
+| 1 | blocker | Port one approval screen and one task thread to `apps/mobile`, bound to `POST /api/actions/{id}/approve` | No match for approval in `apps/mobile/src`, `apps/desktop/renderer/src`; UI only in paused `apps/site/app/app/decisions/[actionId]/detail.tsx:76,112`; backend `apps/api/app/actions.py:308-346`, `tasks.py:237-313` | Both |
+| 2 | blocker | Strike the desktop status bar from the pack and video (or build the pill) | `apps/desktop/electron/main/window.ts:11-18`; `electron-builder.yml:10-14` Windows-only; `plan.md:105` | Both |
+| 3 | major | Cut the harness unless one tool is end to end by 20 Dec | `plan.md:112`, cut line `plan.md:48` | Both |
+| 4 | major | Reword "follows up until a real answer" to "scheduled check-back the user asked for" | `apps/api/app/tasks.py:347-361,458-462`; no inbound-reply poller in `apps/api/app/` | Codex only (missed by first pass) |
+| 5 | major | Wire Confirm / Edit / Not true in the Vault, or hide them in the shot | `apps/mobile/src/features/vault/VaultScreen.tsx:176-186` vs API calls `:61-73` | Both |
+| 6 | major | Render "You told me" / "I noticed" and a provenance chip in chat and Today | `ChatMessageList.tsx:24-33`; `apps/mobile/src/lib/api.ts:114-116`; `TodayCarouselCard.tsx:19-27` | Both |
+| 7 | major | Finish E0-E4 real data, or label everything `Demo data` | `PLAN.md:15`; no E1-E4 report in `apps/memory/upgrade/reports/` | SubQ Savant only |
+| 8 | minor | Delete or rename the dead tasks `GET /api/today` handler. Codex's correction: this is NOT a live routing collision (the feed route wins, and a test asserts that); not a demo blocker. AC-2 persisted card state is still unbuilt | `today_feed.py:640`, `main.py:158,164`, `tasks.py:466`, `tests/test_e4_chat_today.py:626-661`, `docs/request-backlog.md:33` | Corrected by Codex |
+| 9 | minor | Close the lab layer-1 `family` gap | `apps/api/app/lab/sensitive.py:15-23,40-51` | Both |
+| 10 | minor | Re-measure tests on a complete venv plus Postgres; quote only those counts; fix stale paths in `apps/api/app/lab/CLAUDE.md:74-79` | See test results below | Both |
+
+### Claims to change or remove in the application copy
+
+| Claim | What is true |
+|---|---|
+| "a small always-on status bar ... Windows and macOS" (`application.md:78`) | False today. Not built, Windows-only build config. |
+| Tools / harness "assembled from tested building blocks" (`application.md:79`) | No code. |
+| "follows up until a real answer" (`application.md:15,64`) | Scheduled check-back into a pull outbox only. |
+| "572 passing Postgres tests" (memory) | Unverified: no Postgres in either review. |
+| "~700 passing tests" (API) | 696 passed on a fresh venv (SubQ Savant); Codex could not reproduce on its venv. |
+| "1,270+ tests passing" | Partly: sums the unverified 572 and the ~700. |
+| Chat "inline provenance & repair cards" | Partly: provenance not rendered; repair card is local state only (`ProactiveRepairCard.tsx:21-32`). |
+| "Zero Sensitive Inference" | Partly: lab layer 1 has no family category; relies on layer 2 and confirmation. |
+| "Durable task threads ... single-tap approval" | Backend only; no shipping-client UI. |
+
+### Test results as reported
+
+- API, fresh venv (SubQ Savant): `cd apps/api && .venv/bin/python -m pytest -q` gave 3 failed, 696 passed, 23 skipped. Failures: two `test_live_hindsight_llm.py` tests (missing `docs/plan/backfill-agent.md`) and `test_community_two_tower.py::test_benchmark_2000_posts_under_150ms_and_trained_weights` (`ModuleNotFoundError: numpy`; numpy is not in `requirements.txt`).
+- API, existing venv (Codex): the same command was interrupted with 8 collection errors (`python-multipart` missing). Scoped community / messenger / identity / memory_bridge tests: 1 failed (the numpy test), 234 passed, 4 skipped.
+- Memory: SubQ Savant 10 failed, 359 passed, 32 skipped, 187 errors (Postgres on :5442 refused). Codex: 22 collection errors.
+- Mobile Jest and desktop Vitest: not run (no `node_modules`).
+
+### Disagreements between reviewers
+
+- Dual `/api/today`: SubQ Savant called it a collision and an AC-2 gap; Codex refuted it as a live bug (dead handler only).
+- API test count: 696 reproduced by one reviewer, not by the other (environment, not code).
+
+Full reports: git history, commit b569dae (docs/reviews/).

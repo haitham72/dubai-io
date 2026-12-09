@@ -154,3 +154,55 @@ Public- and private-sector fleet organizations operate across thousands of trips
 - **2:30 – 2:45 | Close:**
   - *Visual:* Architecture summary card (`44 Typed Tools · 111 SQL Templates · LangGraph Human-in-the-Loop · Zero Personal Memory`).
   - *Voiceover:* "**Masar** — audited agentic operations for modern enterprises. Built in Dubai for the Create AI Agents Championship."
+
+## Review findings (9 Dec 2026)
+
+**Merged verdict: Ready with fixes** for a January Ask, proposal, confirm video on synthetic data. **Not ready to submit** until the royal-named voice assets and the "government fleet" framing are gone and the entry is imported and rebranded as Masar.
+**Reviewers:** muse-spark (dubai-io cf64f40 plus HAV d4d2cf7) and Codex second opinion (dubai-io 4fefc97 plus HAV d4d2cf7; confirmed nearly every first-pass finding).
+
+### Blockers (eligibility, T&C 2.5 and 10.4)
+
+1. **Royal voice asset is tracked and is the Arabic TTS voice.** HAV `Plan/audio/` holds `mohamed bin rashed voice sample.mp3`, `sheikh mohamed bin rashed transcript.txt`, `ref-8s.wav`, `ref-8s.txt`; `infra/voice/habibi/compose.yml:8-15` and `infra/voice/chatterbox/compose.yml:8` mount it as the reference voice (D-76, `Plan/plans/DECISIONS.md:84`). Replace with a consented non-royal voice, delete all four files, scrub history.
+2. **Royal and government-name remnants (Codex, wider than first pass).** "Government fleet" at HAV `README.md:3`, `ARCHITECTURE.md:3`, `scripts/bench/thinking_budget.py:44`; research file titled "12,432-Vehicle UAE Government Fleet" (`Plan/camera fleet - research/UAE Fleet Video Telematics Architecture.txt:1`); fixtures "Nasser Al Maktoum" (`backend/tests/agent/test_record_context.py:26`), "Saeed Al Maktoum" (`test_q1_q3_analytics.py:346`), "Royal Protocol" department (`:188`); D-03 royal-household roles (`DECISIONS.md:334`); Dubai Police issuer and Sheikh road names in seed and generator code.
+
+### Ranked fix list for January
+
+| # | Severity | Fix | Evidence | Agreed |
+|---|---|---|---|---|
+| 1 | blocker | Delete or replace `Plan/audio/*`; point TTS at a consented voice; purge history | `git ls-files 'Plan/audio/*'`; compose files above | Both |
+| 2 | blocker | Remove "government fleet" wording and org-scale research claim; reword to "fleet operators" | HAV README:3, ARCHITECTURE:3, thinking_budget.py:44; `application.md:5` | Both (Codex adds the 12,432 file) |
+| 3 | blocker | Import, rebrand and scrub Masar into dubai-io (no `dev/masar`, no `apps/masar/`; code still branded HAV) | HAV `README.md:1`; `ls apps/masar` missing | Both |
+| 4 | major | Rewrite live-ops sentences in roadmap tense | `application.md:83` vs HAV `Plan/plans/FLEET_LIVE_OPS_PHASE_03.md:2` ("nothing built", untracked) | Both |
+| 5 | major | Gmail to `@example.com`; rename Maktoum fixtures and "Royal Protocol" | `scripts/seed_investor_demo.py:248,259`; `test_notifications_email.py:159-160` | Both (Codex adds fixtures) |
+| 6 | major | Cut route wizard from the video; restore demo DB; fix OSRM or pre-record maps | `feat/routing-wizard` unmerged; `hav-osrm-osrm-1 Restarting (1)`; Codex: `hav-db Exited (255)` | Both |
+| 7 | major | Freeze engine on legacy for the demo; say LangGraph is opt-in | `backend/app/agent/engine.py:31`; `STATUS.md:11` | Both |
+| 8 | minor | Fix counts: 110 SQL templates, 50 migration files (head `0053_fleet_routing`) | `git ls-files 'backend/app/sql/*.sql' \| wc -l` = 110; `STATUS.md:9` still says head 0052 | Both |
+| 9 | minor | Confirm licences for US crash clips and vehicle cutouts; add OSM attribution on map shots | `STATUS.md` | muse-spark |
+| 10 | minor | Lead runs `python scripts/dev.py test`; fix 9 ruff errors | `ruff check app tests` | Both |
+
+### Claims to change or remove in the application copy
+
+| Claim | What is true |
+|---|---|
+| "111 SQL templates" (also the close card) | Code has 110. |
+| "52 database migrations" | 50 revision files, head 0053. |
+| "follows each run, predicts arrivals, raises alerts, drafts a re-plan" | False today; phase 03 is an untracked proposal. |
+| "built and demonstrated entirely on synthetic data" / zero real personal data | Not true while the Gmail address, royal audio and Maktoum fixtures are tracked. |
+| "LangGraph human-in-the-loop" as the engine | Present and opt-in; demo runs `AGENT_ENGINE=legacy`. |
+| "Arabic voice for field teams" | Pipeline exists, but the default Arabic reference voice is the royal sample. |
+| Token and perf figures ("17.2k to 1.4-3.3k", "~80%", "sub-second", "1-second reset", "100% clip coverage"), "316,953 trips" | Unverified: no live run or DB recount. |
+| Route planning "manager picks warehouse, vehicles, jobs" | Partly: backend merged, wizard unmerged. |
+
+### Test results as reported
+
+- Backend `pytest --collect-only -q`: exit 0, no collection errors. muse-spark counted 1963 tests in 124 files; Codex saw no printed total, so the count is unconfirmed.
+- `tests/voice/test_tts_cache.py`: 4 passed. `tests/test_event_contract.py`: error, no Postgres on :5433.
+- Frontend `npm run test:unit`: 179 passed, 0 failed (both). `scripts/question_bank_check.py`: exit 0 (164-question router table).
+- `ruff check app tests`: 9 errors (both; `STATUS.md` says 7).
+- Full backend suite not run (needs Postgres); known failures on record: 3 (`STATUS.md:71`) plus 1 flaky.
+
+### Disagreements between reviewers
+
+- Essentially none. The only difference is the 1963-test count (unconfirmed by Codex) and Codex's wider list of royal and government names.
+
+Full reports: git history, commit b569dae (docs/reviews/).

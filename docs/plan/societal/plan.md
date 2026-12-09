@@ -182,3 +182,54 @@ Dates for build, recording and submission come from the planning brief, not from
 6. **Ages:** is 18+ final for May?
 7. **Earlier code:** has the organisers' answer on reusing pre-contest code been asked (D10, D12)? T&C 2.4 and 10.4 apply (`ip-and-baseline.md`).
 8. **Testers and hosting:** who recruits 5+ consenting adult testers, and is the tunnel from the founder's PC still the plan (D10, D13)?
+
+## Review findings (9 Dec 2026)
+
+**Merged verdict: Not ready.** Jobs 2, 5 and 6 have no code, job 3 flags after publishing, and job 1 cites official URLs instead of residents' posts. The pack is honest ("in build"), but 11 days to 20 Dec cannot carry six jobs plus a scrub. Cut to: answer thin slice, pre-publish hold, maker thin slice.
+**Reviewers:** Muse (commit cf64f40) and Codex second opinion (commit 4fefc97; confirmed the first pass, added two findings, corrected one).
+
+### Ranked fix list for January
+
+| # | Severity | Fix | Evidence | Agreed |
+|---|---|---|---|---|
+| 1 | blocker | Add a pre-publish hold state with shown reason and reviewer queue (the one change that matters most) | `apps/api/app/community/routes.py:614-630` (`_create_post`, no screen); `moderation.py:1-4` "FLAGS ONLY" | Both |
+| 2 | blocker | Build thin slices for jobs 2 and 5 (route plus open chat; one maker template, licence checkbox with sourced wording, order as chat); defer job 6 matching | `agents.py:22` "No messenger: no DM endpoints"; no help-request, maker or matching code | Both |
+| 3 | major | Retrieve residents' posts with citation chips and a "not enough evidence" route-to-group path | `agents.py:53-56,411-424` (allowlist `gov.ae`, `dubai.ae`, ...) | Both |
+| 4 | major | Remove the UAE PASS e-sign mock and the Apple Pay-style island from the demo and UI | `apps/messenger/src/esign/Document.tsx:25-28,108`; `DynamicIsland.tsx:8,193-199`; README:10 | Codex only (missed by Muse) |
+| 5 | major | Remove Diwan, Nadi, Builder and Sheikh Rashid remnants (config, env, docs, planner, MCP client) | `config.py:87-116`; `.env.example:44-52`; `planner.py:493-510` (`r.khalfan@nadi.ae`); `mcp_client.py:1-8`; `ARCHITECTURE.md:87,97` | Both; Codex corrected (below) |
+| 6 | major | Require adult band for messenger demo sessions; add an age check in the messenger backend | `routes.py:497-500`; `identity/router.py:32` (allows `under_13`, `teen_13_17`) | Both |
+| 7 | major | Rewrite doc rows that present the dropped watermark cleaner as built (D8) | `ARCHITECTURE.md:57`; `agents/README.md:17`; `README.md:29,74`; no `ai_cleaner.py` tracked | Both |
+| 8 | major | Cut job 4 (summaries) from the video: summarise returns scope plus citations, no text | `apps/api/app/messenger/business.py:12-18` | Both |
+| 9 | minor | Point the dead `/stickers/generate` call and "Messenger Builder" UI at on-disk packs or remove | `agents.ts:115-118`; `MediaPanel.tsx:142-158` | Both |
+| 10 | minor | Fix community `npm install` ERESOLVE (vitest vs `@types/node`); label all seeded numbers `Demo data`; no Instagram or government marks in frame | Muse §2 issue 8; `src/ai/data.ts:16-45` | Muse (marks: both) |
+
+Codex correction on item 5: Muse cited `diwan.py:1-8`, but that file is not in `git ls-files`; the other evidence stands.
+
+### Claims to change or remove in the application copy
+
+| Claim | What is true |
+|---|---|
+| "answers from what residents have already posted, with links" | Not found; only allowlisted official URLs. |
+| "sends the question to the right group" | Not found. |
+| "finds the right group or volunteers ... follows up until resolved" | Not found; no help-request object, routing, approval card or scheduler. |
+| "checks for political, religious or hateful content and for scams" before publishing | Partly: post-publish reports, flags and human resolve exist; no hold, no scam patterns, no reason-writer. |
+| "summarise long threads" | Partly: citations only. |
+| Maker campaign, shop page, licence step, orders | Not found. |
+| Introductions by interests, area, life stage (matching) | Not found. |
+| "Adults only (18+)" | Partly: self-declared at community profile creation only. |
+| "No live integration with any government service" / "No AI-generated images" | Partly: no live call or generator, but Diwan and UAE PASS names and mock UI remain, and the Builder UI calls a dead generate endpoint. |
+| "The community app, chat, agents, identity and memory layer are built" | Partly: decision keeper is a keyword stub; memory toggles are UI-only (`apps/community/README.md:22`). |
+
+### Test results as reported
+
+- `cd apps/api && pytest -q tests/test_community_*.py tests/test_messenger_*.py tests/test_identity_*.py tests/test_memory_bridge_*.py`: 1 failed, 234 passed, 4 skipped (both). Failure: `test_community_two_tower.py::test_benchmark_2000_posts_under_150ms_and_trained_weights`, `ModuleNotFoundError: numpy` (environmental). Skips: 4 Supabase-live tests (env unset).
+- Full API pytest (Codex): collection errors, `python-multipart` missing.
+- Community: `npm install` fails (ERESOLVE); with `--legacy-peer-deps`, `npm test` 58 passed (8 files) and `npm run build` passes (Muse; Codex confirmed).
+- Messenger (Muse only): typecheck clean; `test:store` and `test:photo-window` all passed; `test:memory` OK (10 checks, DOM part skipped, no browser); `agents:test` 159 passed. Codex did not re-run these.
+- The retired-name grep on `apps/messenger` and `apps/api/app/messenger` printed nothing (both).
+
+### Disagreements between reviewers
+
+- Only the `diwan.py` file reference (untracked). Codex added the UAE PASS mock and the "Sheikh Rashid bin Saeed Al Maktoum death anniversary" copy at `ARCHITECTURE.md:97`. Codex also notes docs still discuss the retired name (`docs/submissions/shared/founder-decisions.md`, `ip-and-baseline.md`): keep them out of the video and public pack. The pre-contest import still awaits the organisers' answer (D10, D12).
+
+Full reports: git history, commit b569dae (docs/reviews/).
