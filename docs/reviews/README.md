@@ -4,9 +4,9 @@ Purpose: independent reviews of the three contest entries before the January sub
 
 | Project | Repo | Reviewer 1 | Reviewer 2 |
 |---|---|---|---|
-| `dubai-io` (Personal) | `github.com/haitham72/dubai-io`, branch `dev/dubai-io` | Gemini | Codex |
-| `masar` (Business) | `github.com/haitham72/dubai-io`, branch `dev/masar` (HAV imported at `apps/masar/` after its rebrand and scrub) | Codex | Devin |
-| `majlis` (Societal) | `github.com/haitham72/dubai-io`, branch `dev/majlis` | Gemini | Devin |
+| `dubai-io` (Personal) | `github.com/haitham72/dubai-io` (`main`): `apps/api`, `apps/memory`, `apps/mobile`, `apps/desktop` | Gemini | Codex |
+| `masar` (Business) | `github.com/haitham72/dubai-io` (`main`): `apps/masar/` (imported from HAV after its rebrand and scrub) | Codex | Devin |
+| `majlis` (Societal) | `github.com/haitham72/dubai-io` (`main`): `apps/community`, `apps/messenger` | Gemini | Devin |
 
 **Reports land here:** `docs/reviews/<project>-<llm>.md`, e.g. `dubai-io-gemini.md`, `masar-codex.md`, `majlis-devin.md`. `<llm>` is your model name in lowercase (gemini, codex, devin, claude, gpt, deepseek, grok…).
 
@@ -18,7 +18,7 @@ After the reports arrive, Claude synthesises each project's reports into its `do
 
 ```text
 RULES FOR THIS REVIEW
-- You are an independent, read-only reviewer. Work on your own branch `review/<project>-<llm>` made from `dev/<project>` (local agents: in a separate worktree, `git worktree add ../review-<project>-<llm> -b review/<project>-<llm> origin/dev/<project>`). Do not edit, move or delete any file except creating your ONE report file. Commit only that file and push only your `review/...` branch. Never push to `main` or any `dev/*` branch.
+- You are an independent, read-only reviewer. The repo is a monorepo: `main` is the only long-lived branch. Work on your own short-lived branch `review/<project>-<llm>` made from `main` (local agents: in a separate worktree, `git worktree add ../review-<project>-<llm> -b review/<project>-<llm> origin/main`). Do not edit, move or delete any file except creating your ONE report file. Commit only that file and push only your `review/...` branch; Claude merges the report and deletes the branch. Never push to `main`.
 - Never read or print .env files, keys or credentials. Never touch apps/web/ (frozen reference app).
 - Running tests and read-only commands is allowed. Do not start long-running services, change databases, or install global packages.
 - Every finding needs evidence: a file path with line number, or a command and its output. Mark anything you could not verify as UNVERIFIED. Do not invent facts, numbers or features.
@@ -84,7 +84,7 @@ Write your report to docs/reviews/dubai-io-<your-model-name-lowercase>.md using 
 ## Prompt 2 — Masar (Business) → `docs/reviews/masar-<llm>.md`
 
 ```text
-You are reviewing "Masar", the Best Business AI Agent entry, in the repo github.com/haitham72/dubai-io on branch dev/masar. Its code is at apps/masar/ (imported from the founder's own repo github.com/haitham72/HAV after a rebrand and scrub). Its submission copy is at docs/plan/business/application.md.
+You are reviewing "Masar", the Best Business AI Agent entry, in the repo github.com/haitham72/dubai-io (main). Its code is at apps/masar/ (imported from the founder's own repo github.com/haitham72/HAV after a rebrand and scrub). Its submission copy is at docs/plan/business/application.md.
 
 [Paste the COMMON RULES block from docs/reviews/README.md here, or read it from that file.]
 

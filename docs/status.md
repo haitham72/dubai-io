@@ -74,4 +74,4 @@ The current demo runs on the founder's PC with local Postgres (E1). Cloudflare T
 
 ## Branches
 
-3-dev-branch rule: `main` + `dev/dubai-io`, `dev/community`, `dev/messenger` (one agent per dev branch; integrator gates PRs into `main`). 9 Dec: `dev/dubai-io`'s D23 work merged into `main` (`fad3e82`); all three dev branches were fast-forwarded to `main` and pushed on 9 Dec (in sync). `apps/web` is frozen at `mobile-pwa-baseline-2026-10-23`.
+**Monorepo (founder, 9 Dec, D28):** `main` is the only long-lived branch; each project is a folder. Branches are short-lived, for coding, features and reviews (`feat/…`, `fix/…`, `review/…`), and are deleted after merging. The `dev/*` branches were removed on 9 Dec (they had no commits beyond `main`). `apps/web` is frozen at `mobile-pwa-baseline-2026-10-23`.

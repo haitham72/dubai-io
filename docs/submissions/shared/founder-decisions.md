@@ -274,6 +274,14 @@ The redesign's latest design is current: commit `6b45ba4`, "AI workspace replace
 - **Naming:** `Majlis` replaces the working names "Dubai-io Social" and "/dubai". It must never look official (rule 5): independent visual identity, no government marks. The fleet's contest name is **`Masar`** (مسار, route), replacing "Luna Fleet". Run a trademark and domain check on both before the final submission.
 - Supersedes D25's "Societal — open" and the Hayy/Qafila suggestions.
 
+## D28 — Monorepo; branches are short-lived (9 Dec 2026)
+
+> Founder (9 Dec 2026): "use branches or use monorepo?, branches are for coding and features, spwan as many branches as you like but remove them" · "hav should be merged into masar branch and rebranded".
+
+- `main` is the only long-lived branch; each project is a folder (`apps/mobile` + `apps/desktop` for Dubai-io, `apps/community` + `apps/messenger` for Majlis, `apps/masar` for Masar). The per-project `dev/*` branches are removed.
+- Branches are for coding, features and reviews, and are deleted after merging.
+- Masar enters the monorepo at `apps/masar/` as one clean snapshot, only after HAV is rebranded and scrubbed on its own short-lived `masar` branch (no real person's voice; no royal, ruling-family or government-office names).
+
 ## Founder to-dos (not agent work)
 
 - Share `docs/submissions/shared/handoff-temporal-note.md` (on GitHub) with the memory team.
