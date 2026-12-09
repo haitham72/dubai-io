@@ -1,5 +1,7 @@
 # Entry 3 Submission Pack — Best Societal AI Agent: **Dubai-io Social**
 
+> **Direction open (D25, 9 Dec 2026).** The founder is choosing between a "/dubai" community agent and a social content-creation agent. This pack describes the earlier Community + Messenger merge and will be rewritten once the direction is decided. Don't paste it into the portal yet.
+
 **Award Category:** Best Societal AI Agent  
 **Working Product Name:** `Dubai-io Social` *(Merged Community Public Square + Private Messaging Suite)*  
 **Ecosystem Connection:** Shares `temporal_note` memory and verified `cs_*` identity with **Dubai-io** (Entry 1) via explicit opt-in `memory_bridge` controls—forming an integrated personal-and-social AI ecosystem while remaining fully standalone for Societal judging.  

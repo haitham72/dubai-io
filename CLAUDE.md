@@ -1,6 +1,6 @@
 # CLAUDE.md — Dubai-io (contest build)
 
-This monorepo contains the contest workspace for **Dubai-io** (Personal: memory + Grok-style chat + daily "Dots" feed, complementing UAE MIRA) and **Dubai-io Social** (Societal: merged Community + Messenger Meta-style suite), sharing one verified `user_id` and `temporal_note` memory, alongside **Luna Fleet** (Business: standalone Agentic SQL + Policy RAG enterprise fleet platform, zero personal memory) (D23/D24, 9 Dec 2026; `PLAN.md` §0). Dubai-io is a personal AI agent for people who live and work in Dubai (identity: `PLAN.md` §1; contest strategy `PLAN.md` §2). See `PLAN.md` for scope and `ARCHITECTURE.md` for product and service boundaries. Repo: `github.com/haitham72/dubai-io` (private).
+This monorepo contains the contest workspace for **Dubai-io** (Personal: memory + chat + daily "Dots" feed + desktop status bar, with the harness as a secondary capability; complementing UAE MIRA) and the Societal entry (direction open, "/dubai"; built on `apps/community` + `apps/messenger`), sharing one verified `user_id` and `temporal_note` memory, alongside the fleet entry (Business, working name **Luna Fleet**; separate repo `github.com/haitham72/HAV`, zero personal memory) (D23–D25, 9 Dec 2026; `PLAN.md` §0). Dubai-io is a personal AI agent for people who live and work in Dubai (identity: `PLAN.md` §1; contest strategy `PLAN.md` §2). See `PLAN.md` for scope and `ARCHITECTURE.md` for product and service boundaries. Repo: `github.com/haitham72/dubai-io` (private).
 
 ## Orient — read only what your task needs
 
@@ -74,15 +74,15 @@ design/            Screen references (founder files), locked Quest references (`
 - Validate generated content by assertion (counts, schema, loader, tests) — never re-read bulk output back into context.
 - Never rotate, edit or expose credentials/keys without an explicit ask. Keys stay server-side.
 
-## Contest submissions (updated 9 Dec 2026, D23/D24)
+## Contest submissions (updated 9 Dec 2026, D23–D25)
 
-Three entries are prepared for the January 2027 submission packs (`docs/submissions/jan-2027/README.md`). **Dubai-io** (Personal) and **Dubai-io Social** (Societal: merged `apps/community` + `apps/messenger`) share one verified `user_id` and `temporal_note` memory; **Luna Fleet** (Business) is completely standalone with zero personal memory. The harness + IDE is not entered (D24, LATER).
+Three entries for the January 2027 submission (`docs/submissions/jan-2027/README.md`). **Dubai-io** (Personal) and the Societal entry (direction open, D25) share one verified `user_id` and `temporal_note` memory; the fleet entry (Business) lives in its own repo (`github.com/haitham72/HAV`) with zero personal memory. The harness is part of Dubai-io as a secondary capability (D25).
 
 | Track | Entry (Working Name) | Folder / Pack |
 |---|---|---|
 | Shared: identity, memory bridge, cross-app contract | — | `apps/api/app/identity`, `apps/api/app/memory_bridge`, `docs/submissions/shared/` |
-| Best Personal AI Agent | Dubai-io | `apps/mobile`, `apps/desktop`, `apps/api`, `apps/memory`, `docs/submissions/jan-2027/01-personal-dubai-io.md` |
-| Best Business AI Agent | Luna Fleet | Standalone enterprise fleet agent (`docs/submissions/jan-2027/02-business-luna-fleet.md`, zero personal memory) |
-| Best Societal AI Agent | Dubai-io Social | `apps/community`, `apps/messenger`, `docs/submissions/jan-2027/03-societal-dubai-io-social.md` |
+| Best Personal AI Agent | Dubai-io | `apps/mobile`, `apps/desktop`, `apps/api`, `apps/memory`, `docs/plan/dubai-io harness/`, `docs/submissions/jan-2027/01-personal-dubai-io.md` |
+| Best Business AI Agent | Luna Fleet (working name) | Separate repo `github.com/haitham72/HAV` (next phase: `Plan/plans/FLEET_LIVE_OPS_PHASE_03.md`); pack `docs/submissions/jan-2027/02-business-luna-fleet.md` |
+| Best Societal AI Agent | Open (D25): "/dubai" story | `apps/community`, `apps/messenger`; pack `docs/submissions/jan-2027/03-societal-dubai-io-social.md` (rewrite once decided) |
 
 Start every feature branch from `main`. The integrator verifies the applicable gates and merges finished branches into `main` (D16). Available agents: Gemini, Codex (half volume), Devin; Muse is unavailable. Read `docs/submissions/README.md` and `docs/submissions/CLAUDE.md` first: entry guides, owned vs read-only paths, gates, and the Messenger's IP and naming gate. Founder answers: `docs/submissions/shared/founder-decisions.md`. Rules 1–10 apply to every entry.

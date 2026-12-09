@@ -28,6 +28,7 @@ Public- and private-sector fleet organizations operate across thousands of trips
 - **Policy RAG + Hybrid Semantic Q/A Cache:** Combines role-filtered SOP/policy retrieval with a hybrid `pgvector` + FTS Q/A cache and deterministic date/entity fast paths.
 - **Durable Human-in-the-Loop Governance:** Built on LangGraph `PostgresSaver` (`interrupt/resume`), every assignment, multi-hop vehicle transfer chain, or approval generates a fingerprinted proposal verified against live database state before committing to an append-only audit log.
 - **Bilingual Voice & Rich Evidence UI:** Supports local/cloud Whisper STT + English/Arabic TTS, interactive PostGIS/OSRM trip replay, 3-clip dashcam accident strips, and versioned HTML executive reports.
+- **Dispatch Planning & Live Operations:** A manager picks a warehouse, its available vehicles and the day's jobs; the solver (open-source VROOM over an OSRM distance matrix) proposes vehicle-to-route assignments within time windows and capacity, and nothing is booked until the manager approves. On the day, Luna follows each run, predicts arrivals, raises alerts (late, stopped, breakdown) and drafts a same-day re-plan for one-tap approval.
 
 ### Origin & Ownership Statement (T&C §10 Compliant)
 > Inspired by real enterprise fleet-management bottlenecks I observed professionally, I independently architected and built **Luna Fleet** from scratch as an original prototype using a fully synthetic, deterministic dataset (`316,953` generated trips, synthetic plates, and synthetic driver records—zero real corporate or personal data).
@@ -61,7 +62,7 @@ Public- and private-sector fleet organizations operate across thousands of trips
 
 ### 4. Prototype Readiness & Roadmap to May 2027 Grand Final
 - **Working Today (Dec 2026):** Feature-complete through internal sign-off (`52` database migrations, `AssignWizard` multi-hop transfers, 100% synthetic accident dashcam clip coverage, EN/AR voice pipeline, deterministic 1-second demo reset, and live 6-turn executive rehearsal script).
-- **Jan – May 2027 Accelerator Roadmap:** Complete remaining Arabic metadata polish, verify 3D map follow mode, add multi-tenant SaaS onboarding adapters for private UAE logistics SMEs, and package cloud-ready deployment for the May 2027 Grand Final.
+- **Jan – May 2027 Accelerator Roadmap:** Finish dispatch planning and live operations (route wizard; a simulated live day with alerts and same-day re-planning for the January demo; real phone GPS for the final), complete remaining Arabic metadata polish, verify 3D map follow mode, add multi-tenant SaaS onboarding adapters for private UAE logistics SMEs, and package cloud-ready deployment for the May 2027 Grand Final.
 
 ---
 

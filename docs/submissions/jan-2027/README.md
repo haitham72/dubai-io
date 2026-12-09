@@ -1,6 +1,6 @@
 # Create AI Agents Championship — January 2027 Submission Packs
 
-**Locked:** 7 December 2026 (Decision D23); Personal revised 9 December 2026 (D24: no harness)  
+**Locked:** 7 December 2026 (Decision D23); revised 9 December 2026 (D25: Personal adds the desktop status bar and personal tools; Business adds dispatch planning and live tracking; Societal open)  
 **Official Contest Portal:** [dubaichamberdigital.com/en/create-ai-agents](https://www.dubaichamberdigital.com/en/create-ai-agents)  
 **Registration & Terms:** [dubaichamberdigital.com/en/create-ai-agents-register-your-interest](https://www.dubaichamberdigital.com/en/create-ai-agents-register-your-interest)  
 **Organizer Contact:** `createaiagents@dubaichamber.com`
@@ -11,9 +11,9 @@
 
 | Track | Working Name | Pack File | Core Positioning | Memory & Data Boundary |
 |---|---|---|---|---|
-| **Best Personal AI Agent** | **Dubai-io** | [01-personal-dubai-io.md](01-personal-dubai-io.md) | "Dots" daily feed + memory-grounded chat for UAE residents and newcomers (D24). **Complements UAE MIRA** (official gov services) by owning everything outside government. | Sovereign `temporal_note` memory + `cs_*` identity (shared with Societal via explicit opt-in) |
-| **Best Business AI Agent** | **Luna Fleet** | [02-business-luna-fleet.md](02-business-luna-fleet.md) | Enterprise Agentic Fleet Operations platform: bilingual EN/AR voice, Agentic SQL + Policy RAG, dashcam analytics, and durable human-in-the-loop approvals. | **Standalone enterprise boundary** — zero personal/social memory; strict RBAC + PII-masked `v_*` views |
-| **Best Societal AI Agent** | **Dubai-io Social** | [03-societal-dubai-io-social.md](03-societal-dubai-io-social.md) | Meta-style public-and-private social suite for Dubai (Facebook/X/Reddit feeds & groups + WhatsApp-style 1:1/group chat + cited fact-checking + context-aware discovery). | Shares `temporal_note` memory + `cs_*` identity with Personal (`memory_bridge`, opt-in, Rule-9 filter, 18+ gate) |
+| **Best Personal AI Agent** | **Dubai-io** | [01-personal-dubai-io.md](01-personal-dubai-io.md) | "Dots" daily feed + memory-grounded chat + desktop status bar; builds small personal tools from your memory (D25). **Complements UAE MIRA** (official gov services) by owning everything outside government. | Sovereign `temporal_note` memory + `cs_*` identity (shared with Societal via explicit opt-in) |
+| **Best Business AI Agent** | **Luna Fleet** | [02-business-luna-fleet.md](02-business-luna-fleet.md) | Enterprise Agentic Fleet Operations platform: bilingual EN/AR voice, Agentic SQL + Policy RAG, dashcam analytics, durable human-in-the-loop approvals, plus vehicle-to-warehouse dispatch planning, route optimisation and live tracking with same-day re-planning (D25). | **Standalone enterprise boundary** — zero personal/social memory; strict RBAC + PII-masked `v_*` views |
+| **Best Societal AI Agent** | **Open (D25)** | [03-societal-dubai-io-social.md](03-societal-dubai-io-social.md) | Direction open: "/dubai" story (posts + chat); options in founder-decisions D25. Earlier draft: Meta-style public-and-private social suite for Dubai (Facebook/X/Reddit feeds & groups + WhatsApp-style 1:1/group chat + cited fact-checking + context-aware discovery). | Shares `temporal_note` memory + `cs_*` identity with Personal (`memory_bridge`, opt-in, Rule-9 filter, 18+ gate) |
 
 > **Working-name reminder:** `Dubai-io`, `Luna Fleet`, and `Dubai-io Social` are clean, contest-safe working names. You can swap any name via search-and-replace before pasting into the portal.
 

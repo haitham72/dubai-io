@@ -235,7 +235,7 @@ The redesign's latest design is current: commit `6b45ba4`, "AI workspace replace
 - **Best Societal AI Agent — `Dubai-io Social` (working name):** Meta-style social suite merging Community (`apps/community/`, FB/X/Reddit feeds, groups, 4-stage context-aware Two-Tower recommender, cited fact-checking) and Messenger (`apps/messenger/`, WhatsApp-style 1:1/group chat, voice, AI workspace, share-to-chat) for Dubai social cohesion (aligned with Dubai Social Agenda 33). Shares `temporal_note` memory + `cs_*` verified identity with Personal (`Dubai-io`) via `memory_bridge` with explicit opt-in, Rule-9 sensitive filter, Lower-to-`0.01`, and 18+ safety guardrails.
 - **Submission-first lock:** Produce complete, ready-to-submit portal registration copy, T&C §2 summary reports, 12-slide pitch deck outlines, and Claude/OpenAI-style 2.5–3 min launch feature video scripts under `docs/submissions/jan-2027/` first.
 
-## D24 — January portfolio locked: the harness is not entered (9 Dec 2026)
+## D24 — January portfolio locked: the harness is not entered (9 Dec 2026) [partly superseded by D25]
 
 > Founder (9 Dec 2026): "dubai-io is ai-assistance + harness and fleet is buisness, OR buisness is the harness that creates fleet demo in minutes while dubai-io is memory grok bot style only, this is the golden question." The founder asked Claude for guidance; Claude recommended option C below and the founder approved it.
 
@@ -244,6 +244,15 @@ The redesign's latest design is current: commit `6b45ba4`, "AI workspace replace
 - **Societal — `Dubai-io Social`** (D23, unchanged): Community + Messenger merged, so D3's "no P2P messaging inside Community" no longer applies. D1 (naming gate) and D7 (no AI stickers) carry over.
 - **The harness + IDE** (hub-and-spoke orchestration, composable shells and backends, Workspace) is **not a January entry**: LATER, as the founder's build tool and a possible later product.
 - Why: the Business rubric ("transform how an organization works, measurable value") fits the fleet system. January needs working prototypes and the harness has no code. Personal stays one story for residents.
+
+## D25 — Personal keeps the harness; Business adds live fleet operations; Societal stays open (9 Dec 2026, later)
+
+> Founder (9 Dec 2026): "i own every thing i developed everything" · "dubai-io ai assistant + harness + dynamic island for windows/mac" · "for buisness the fleet system that has google matrix of wich vehicles in wich warehouses and prepare routes like amazon/uber" · "social will stay couple of sessions untill decided".
+
+- **Ownership:** the founder states they own everything they developed. D6 still records the sticker Builder's ownership as contested until the founder decides to use it.
+- **Personal — `Dubai-io`:** memory + chat + daily Dots, plus a **desktop status bar** on Windows and macOS (a small always-on pill: next deadline, today's Dots, task status; submissions say "desktop status bar", not Apple's "Dynamic Island"), plus **the harness** as a secondary capability: "builds small personal tools from your memory". The January video shows the harness only if one tool works end to end by about 20 Dec. Working doc: `docs/plan/dubai-io harness/DUBAI-IO-HARNESS-ADDENDUM.md` and 7 concepts (review in its §15). Supersedes D24's "harness not entered".
+- **Business — the fleet** (repo `github.com/haitham72/HAV`; contest working name `Luna Fleet`, name open): phase 02 planning (warehouse → vehicles → routes → assignment; OSRM matrix + VROOM; Google Routes live check, HAV D-91) and proposed phase 03 live operations (tracking, ETAs, alerts, same-day re-planning) in `HAV/Plan/plans/FLEET_LIVE_OPS_PHASE_03.md`. Submission copy says "last-mile dispatch and route optimisation", not other companies' names.
+- **Societal — open.** Story: "/dubai" (posts + chat). Test for any option: "where is the agent?". Options: (a) a /dubai community agent (answers newcomers from posts, routes help requests, keeps it safe, summarises threads); (b) a social content-creation agent (posts, emojis/stickers, competitor checks, short films via the Higgsfield CLI, organised as nested skills). Option (b) touches D6/D7 and the `PLAN.md` NEVER items on the sticker Builder and AI sticker generation, so choosing it needs an explicit founder decision to lift them. Decide within the next few sessions.
 
 ## Founder to-dos (not agent work)
 

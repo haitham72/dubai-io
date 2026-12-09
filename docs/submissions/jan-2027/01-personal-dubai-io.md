@@ -28,6 +28,8 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 - **Know:** Consented connectors (Gmail, Google Calendar, YouTube signals, and exported chats) consolidate into 7 transparent life clusters (`Career`, `Learning`, `Projects`, `People & family`, `Events`, `Home & money`, `Travel`).
 - **Notice:** Proactive **"Dots"-style daily briefs** surface time-sensitive open loops and matched recommendations with explicit `"Because..."` evidence chips—never silent manipulation.
 - **Do:** A **chat assistant** answers from your confirmed memory with sources, and durable **task threads** execute multi-step plans while pausing at an explicit **single-tap approval card** before every external send, share, or write.
+- **On your desktop:** a small always-on status bar on Windows and macOS shows your next deadline, today's Dots and the state of your tasks.
+- **Tools when you need them:** ask for a tracker or a dashboard and Dubai-io assembles it from tested building blocks over your own confirmed data, then shows exactly what it will change before saving.
 
 ### Target Users & Dubai Impact
 - **Target Users:** Dubai residents, expatriate newcomers settling into the city, and busy professionals managing personal life in the city.
@@ -58,7 +60,7 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 
 ### 4. Prototype Readiness & Roadmap to May 2027 Grand Final
 - **Working Today (Dec 2026):** `temporal_note` memory engine (`572` passing Postgres tests), FastAPI + LangGraph backend (`~700` passing tests), consented Google/chat ingestion, Expo mobile/web shell, and Electron desktop client with encrypted token storage.
-- **Jan – May 2027 Accelerator Roadmap:** Polish light/dark mobile & desktop UX, expand real-time calendar/task connectors, and harden live stage demos for the May 2027 Grand Final.
+- **Jan – May 2027 Accelerator Roadmap:** Ship the desktop status bar and the personal-tools workspace, polish light/dark mobile & desktop UX, expand real-time calendar/task connectors, and harden live stage demos for the May 2027 Grand Final.
 
 ---
 

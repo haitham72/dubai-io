@@ -2,8 +2,9 @@
 
 Single current-state file. Scope: `PLAN.md`. Open requests: [request-backlog.md](request-backlog.md).
 
-## Direction (9 Dec 2026, D24)
+## Direction (9 Dec 2026, D25)
 
+- **9 Dec 2026 (D25):** Personal = `Dubai-io` + desktop status bar, with the harness as a secondary capability (`plan/dubai-io harness/`); Business = the fleet in `HAV` (phase 02 planning merged through 2C, phase 03 live operations proposed); Societal = open ("/dubai"). Founder-decisions D25.
 - **9 Dec 2026 (D24):** January portfolio locked: Personal = `Dubai-io` (memory + Grok-style chat + Dots, no harness); Business = `Luna Fleet`; Societal = `Dubai-io Social`. The harness + IDE is LATER. Founder-decisions D24.
 - **7 Dec 2026 (D23):** Contest portfolio rearranged and January 2027 submission packs locked in [`docs/submissions/jan-2027/README.md`](submissions/jan-2027/README.md): **Personal** = `Dubai-io` ("Dots" + multi-harness coding/work agent complementing UAE MIRA); **Business** = `Luna Fleet` (standalone Agentic SQL + Policy RAG fleet agent, zero personal memory); **Societal** = `Dubai-io Social` (merged `apps/community` + `apps/messenger` Meta-style suite sharing `temporal_note` + `cs_*` identity with Personal).
 

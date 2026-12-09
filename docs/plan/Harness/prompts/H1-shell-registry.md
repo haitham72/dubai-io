@@ -1,6 +1,6 @@
 # Harness build plan + H1 agent prompt
 
-Status: founder-approved direction (9 Dec 2026). Design: `docs/plan/Harness/harness.md`. Builder: an external agent (Codex / Gemini / Devin). Reviewer: Claude (main session).
+Status: founder-approved direction (9 Dec 2026). Design: `docs/plan/Harness/harness.md`. Builder: an external agent (Codex / Gemini / Devin). Reviewer: Claude (main session). D25 (9 Dec): the harness is a secondary Personal capability; the January slice is one personal tool end to end (`docs/plan/dubai-io harness/DUBAI-IO-HARNESS-ADDENDUM.md` §15.2).
 
 ## Plan (one slice per PR; don't start a slice before the previous one is reviewed)
 

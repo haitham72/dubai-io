@@ -1,6 +1,6 @@
 # Harness: templates, composable shells, Workspace
 
-Status: founder-approved direction (9 Dec 2026); implementation slices not yet scheduled
+Status: founder-approved direction (9 Dec 2026). Later the same day the founder's working doc became `docs/plan/dubai-io harness/DUBAI-IO-HARNESS-ADDENDUM.md`; D25 keeps the harness in Dubai-io as a secondary capability. Implementation slices not yet scheduled.
 Source briefing: `dubai-io-product-and-harness-addendum.md` (this folder). Contracts: `ARCHITECTURE.md` §§7, 11, 14, 15. Rules: root `CLAUDE.md` 1–10.
 
 ## 1. Purpose
