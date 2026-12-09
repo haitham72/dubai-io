@@ -2,8 +2,9 @@
 
 Single current-state file. Scope: `PLAN.md`. Open requests: [request-backlog.md](request-backlog.md).
 
-## Direction (9 Dec 2026, D26)
+## Direction (9 Dec 2026, D27)
 
+- **9 Dec 2026 (D27):** Societal locked as **Majlis** (community agent + local makers + interest-based matching); the fleet is named **Masar**. Founder-decisions D27.
 - **9 Dec 2026:** contest registration submitted by the founder (one-time participant form; all three categories). Next: email the organisers for the exact deadline and how to add the 2nd and 3rd entries; pick the fleet and social names; record videos 22–26 Dec; submit by ~30 Dec.
 - **9 Dec 2026 (D26):** `docs/` consolidated to about 20 files (`docs/plan/` = one folder per entry; older docs in tag `archive/docs-2026-12-09`). Registration is a one-time sign-up with Dubai-io's answers; entries are submitted separately later. Fleet not deployed.
 - **9 Dec 2026 (D25):** Personal = `Dubai-io` + desktop status bar, with the harness as a secondary capability (`plan/personal/`); Business = the fleet in `HAV` (phase 02 planning merged through 2C, phase 03 live operations proposed); Societal = open ("/dubai"). Founder-decisions D25.

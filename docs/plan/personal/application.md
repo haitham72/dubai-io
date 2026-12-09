@@ -125,7 +125,7 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 | **8** | **Chat That Knows You** | A familiar chat that answers from confirmed memory with inline sources; "You told me" facts and "I noticed" guesses shown differently. |
 | **9** | **Architecture & Security Guarantees** | Clean system diagram: Clients (Expo/Electron) → FastAPI/LangGraph + Capability Registry → `temporal_note` + `cs_*` Identity → Sandboxed Widgets & Adapters. |
 | **10** | **Live Traction & Engineering Depth** | Already engineered: `572` memory tests + `~700` API tests passing, real Google/chat ingestors, working mobile/web/desktop MVP, and cross-app memory bridge. |
-| **11** | **Business Model & Ecosystem Leverage** | Freemium personal tier + Pro tier (pricing to validate in the accelerator); shares the sovereign `cs_*` + `temporal_note` backbone with `Dubai-io Social`. |
+| **11** | **Business Model & Ecosystem Leverage** | Freemium personal tier + Pro tier (pricing to validate in the accelerator); shares the sovereign `cs_*` + `temporal_note` backbone with `Majlis`. |
 | **12** | **Roadmap to May 2027 Grand Final** | Dec–Jan: Prototype Submission → Feb–Mar: UI Polish + Connectors → Apr: Beta Cohort → May: Live Grand Final Stage Demo. |
 
 ---

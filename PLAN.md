@@ -6,6 +6,7 @@ The single plan: identity, founder decisions, scope locks, live rulings, contest
 
 ## 0. Current status (9 Dec 2026, D25)
 
+- **9 Dec 2026 (D27) — Societal locked, names set:** Societal = **`Majlis`** (community agent: newcomer answers, help routing, safety, thread summaries, local makers' campaigns and shop pages with order-by-chat, interest-based matching). Business = **`Masar`** (the fleet, repo `HAV`). Personal = `Dubai-io` (D25). `docs/submissions/shared/founder-decisions.md` D27.
 - **9 Dec 2026 (D25) — supersedes D24's harness line:** Personal = `Dubai-io`: memory + chat + Dots + a desktop status bar, with the harness as a secondary capability (small personal tools from memory). Business = the fleet (`HAV`): planning + live operations. Societal = open ("/dubai" story). `docs/submissions/shared/founder-decisions.md` D25.
 - **9 Dec 2026 (D24) — January portfolio locked (supersedes D23's Personal line):** Personal = `Dubai-io`: memory + a Grok-style chat + the daily "Dots" feed, with no harness or coding agent. Business = `Luna Fleet`. Societal = `Dubai-io Social`. The harness + IDE is not entered (LATER). Full text: `docs/submissions/shared/founder-decisions.md` D24.
 - **7 Dec 2026 (D23) — Rearranged 3-Entry Portfolio & Submission-First Lock:** Following the UAE's **MIRA** government concierge announcement (live March 2027) and the <3-week window before January 2027 portal submissions, the portfolio is rearranged as: (1) **Best Personal AI Agent — `Dubai-io`** ("Dots" personal life + multi-harness coding/work agent complementing MIRA on sovereign `temporal_note` memory); (2) **Best Business AI Agent — `Luna Fleet`** (standalone rebranded Enterprise Agentic Fleet Operations platform — Agentic SQL + Policy RAG, zero personal memory, zero retired/office names); (3) **Best Societal AI Agent — `Dubai-io Social`** (merged `apps/community` + `apps/messenger` Meta-style social suite sharing `temporal_note` + `cs_*` identity with Personal). Ready-to-submit portal copy, summary reports, pitch decks, and launch video scripts live in [`docs/plan/README.md`](docs/plan/README.md).
@@ -23,13 +24,16 @@ The single plan: identity, founder decisions, scope locks, live rulings, contest
 
 **References:** Quest (new.quest) is the closest reference for Know and Notice — its experience, not its access methods (a cloud phone linked to the user's WhatsApp, residential proxies, unconfirmed inference of sensitive facts). Grok Bot is the reference for task threads.
 
-**What it is not:** not a visitor or tourist app (visitor framing retired 22 Oct) · not a DubaiNow clone · not a services-only or shop app (services are capabilities inside Do) · not a social network (Dubai-io itself; the social track is the separate Dubai-io Social entry, which merges Community and Messenger, D23).
+**What it is not:** not a visitor or tourist app (visitor framing retired 22 Oct) · not a DubaiNow clone · not a services-only or shop app (services are capabilities inside Do) · not a social network (Dubai-io itself; the social track is the separate Majlis entry, which merges Community and Messenger, D23).
 
 ## 2. Founder decisions log (newest first)
 
 Only decisions still in force. Superseded ones stay in git history.
 
-**9 Dec 2026 (latest) — D26: docs consolidated; Dubai-io skills serve business work; register once**
+**9 Dec 2026 (latest) — D27: Societal = Majlis; fleet = Masar**
+- Majlis is a community agent for Dubai residents, with a local-makers skill (campaigns from the maker's own photos; shop page with fixed prices and order-by-chat; no payments, no AI images in January) and matching by interests, area, life stage and a community the user chooses to connect with (opt-in, mutual, never inferred; rule 9). Full text: founder-decisions D27.
+
+**9 Dec 2026 (later) — D26: docs consolidated; Dubai-io skills serve business work; register once**
 - `docs/plan/` has one folder per entry (1–3 files); older docs are in tag `archive/docs-2026-12-09`. Dubai-io's connectors get business/freelance skills through the harness. The fleet is not deployed. Registration is a one-time sign-up. Full text: founder-decisions D26.
 
 **9 Dec 2026 (later) — D25: harness back in Personal (secondary); fleet adds live operations; Societal open**
@@ -169,7 +173,7 @@ Proposed, not yet approved:
 - **Task threads** that run a hand-off to an honest terminal state (draft, Waiting, Blocked or `UNKNOWN_STATUS` — never an unproven success), including the two surviving cases.
 - **The shipped contest spine** (2 Nov; list in `docs/status.md`): live Google Places, Google Shopping AE with try-on, memory lite with "Because…" chips, Maps + Dashboard.
 - **The Dubai-io harness (D25)**, secondary to the assistant: builds small personal tools from memory, plus the desktop status bar. Working doc `docs/plan/personal/`. January shows the harness only if one tool works end to end.
-- Held until after submission: merchant onboarding from a price-list photo; new service cases (`docs/services/cases.md` is frozen).
+- Held until after submission: merchant onboarding from a price-list photo (except the Majlis maker shop page with order-by-chat, D27); new service cases (`docs/services/cases.md` is frozen).
 
 ### LATER
 
@@ -194,7 +198,7 @@ The other D-rows (D01–D13, D16–D18) are history: `git show main:PLAN.md`, §
 
 Source: `docs/Researches/contest.md` (official page, last updated 15 Oct 2026). Archive a dated screenshot of the rules before submission.
 
-- **Create AI Agents Championship** (Dubai Chambers). Four categories: Societal, Personal, Business, Youth (lead under 21). Our entries (D25): **Best Personal AI Agent** (Dubai-io), **Best Business AI Agent** (the fleet, working name Luna Fleet) and **Best Societal AI Agent** (direction open, "/dubai") — agents that "help people live better every day". Each category winner gets a USD 150,000 grant; one of them is also named Dubai AI Agent of the Year.
+- **Create AI Agents Championship** (Dubai Chambers). Four categories: Societal, Personal, Business, Youth (lead under 21). Our entries (D27): **Best Personal AI Agent** (Dubai-io), **Best Business AI Agent** (Masar, the fleet) and **Best Societal AI Agent** (Majlis) — agents that "help people live better every day". Each category winner gets a USD 150,000 grant; one of them is also named Dubai AI Agent of the Year.
 - **Timeline:** registration opened 7 Oct 2026 · build phase Nov–Dec 2026 · **January 2027: registration closes; submit the agent prototype + pitch deck + demo video** (day not stated) · January: 24 semi-finalists and the Tech Accelerator · March 2027: semi-final pitch day, 12 finalists · **Grand Final: first week of May 2027**.
 - **Internal target: Fri 18 Dec 2026** — deck, demo video, hosting or tunnel, small user test.
 - **Rules:** individual or team (max 6) · an original solution, not copied or taken from an existing repository · idea, prototype or early-MVP stage, not fully commercialised · must protect personal, confidential and organisational data and prevent leakage · English only · free to enter. **Finalists must present a fully functional, working agent live** — not an MVP.

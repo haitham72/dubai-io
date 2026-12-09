@@ -5,8 +5,8 @@ Consolidated 9 Dec 2026 (D26). Each entry keeps 1–3 files. Every older plan, s
 | Folder | Entry | Files |
 |---|---|---|
 | [`personal/`](personal/) | Best Personal AI Agent: **Dubai-io** | [plan.md](personal/plan.md) · [architecture.md](personal/architecture.md) (harness + desktop) · [application.md](personal/application.md) |
-| [`business/`](business/) | Best Business AI Agent: the fleet (working name Luna Fleet) | [application.md](business/application.md). Plans and architecture live in the `HAV` repo |
-| [`societal/`](societal/) | Best Societal AI Agent: direction open ("/dubai") | [plan.md](societal/plan.md) · [application.md](societal/application.md) · [ip-and-baseline.md](societal/ip-and-baseline.md) |
+| [`business/`](business/) | Best Business AI Agent: **Masar** (the fleet) | [application.md](business/application.md). Plans and architecture live in the `HAV` repo |
+| [`societal/`](societal/) | Best Societal AI Agent: **Majlis** (community agent + local makers, D27) | [plan.md](societal/plan.md) · [application.md](societal/application.md) · [ip-and-baseline.md](societal/ip-and-baseline.md) |
 | [`Memory/`](Memory/) | Shared memory engine (Personal + Societal) | `memory.md`, `CLAUDE.md`, `_archive/` (**protected Quest references; never move**) |
 
 **Registration is once per participant** (FAQ: "no need to register twice"): fill the "Register Your Interest" form once with Dubai-io's answers and tick all three categories; each entry is submitted separately when submissions open. Full form: `application process - corrected.md` (repo root, founder's file); short template: [`application process.md`](application%20process.md). Each `application.md` starts with its answers.
@@ -38,10 +38,10 @@ No page publishes judging weights, file limits or video length. Ask the organise
 | Track | Working Name | Pack File | Core Positioning | Memory & Data Boundary |
 |---|---|---|---|---|
 | **Best Personal AI Agent** | **Dubai-io** | [personal/application.md](personal/application.md) | "Dots" daily feed + memory-grounded chat + desktop status bar; builds small personal tools from your memory (D25). **Complements UAE MIRA** (official gov services) by owning everything outside government. | Sovereign `temporal_note` memory + `cs_*` identity (shared with Societal via explicit opt-in) |
-| **Best Business AI Agent** | **Luna Fleet** | [business/application.md](business/application.md) | Enterprise Agentic Fleet Operations platform: bilingual EN/AR voice, Agentic SQL + Policy RAG, dashcam analytics, durable human-in-the-loop approvals, plus vehicle-to-warehouse dispatch planning, route optimisation and live tracking with same-day re-planning (D25). | **Standalone enterprise boundary** — zero personal/social memory; strict RBAC + PII-masked `v_*` views |
-| **Best Societal AI Agent** | **Open (D25)** | [societal/application.md](societal/application.md) | Direction open: "/dubai" story (posts + chat); options in founder-decisions D25. Earlier draft: Meta-style public-and-private social suite for Dubai (Facebook/X/Reddit feeds & groups + WhatsApp-style 1:1/group chat + cited fact-checking + context-aware discovery). | Shares `temporal_note` memory + `cs_*` identity with Personal (`memory_bridge`, opt-in, Rule-9 filter, 18+ gate) |
+| **Best Business AI Agent** | **Masar** | [business/application.md](business/application.md) | Enterprise Agentic Fleet Operations platform: bilingual EN/AR voice, Agentic SQL + Policy RAG, dashcam analytics, durable human-in-the-loop approvals, plus vehicle-to-warehouse dispatch planning, route optimisation and live tracking with same-day re-planning (D25). | **Standalone enterprise boundary** — zero personal/social memory; strict RBAC + PII-masked `v_*` views |
+| **Best Societal AI Agent** | **Majlis** | [societal/application.md](societal/application.md) | Community agent for Dubai residents: answers newcomers from residents' posts, routes help requests, keeps the space safe, summarises threads, helps families and home businesses launch campaigns and shop pages (order by chat), and matches people by shared interests (D27). | Shares `temporal_note` memory + `cs_*` identity with Personal (opt-in, rule 9 filter, 18+ gate) |
 
-> **Working-name reminder:** `Dubai-io`, `Luna Fleet`, and `Dubai-io Social` are clean, contest-safe working names. You can swap any name via search-and-replace before pasting into the portal.
+> **Names (D27):** `Dubai-io`, `Masar` and `Majlis`. Run a trademark and domain check on each before the final submission.
 
 ---
 

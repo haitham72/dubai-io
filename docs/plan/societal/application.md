@@ -1,121 +1,172 @@
-# Entry 3 Submission Pack — Best Societal AI Agent: **Dubai-io Social**
+# Entry 3 Submission Pack — Best Societal AI Agent: **Majlis**
 
-## Registration form answers: hold your place (9 Dec 2026)
+**Note (9 Dec 2026, D27).** The one-time registration was already submitted with Dubai-io's answers (see `../personal/application.md`). The answers below are for Majlis's own application when submissions open. Plan: [plan.md](plan.md).
 
-**Not for the one-time sign-up** (that uses Dubai-io's answers, see `../personal/application.md`). Keep these for this entry's own application when submissions open.
+**Award Category:** Best Societal AI Agent
+**Product Name:** Majlis (مجلس, a gathering place). It replaces the working names "Dubai-io Social" and "/dubai".
+**Ecosystem Connection:** Shares one verified `user_id` and `temporal_note` memory with Dubai-io (Entry 1) through opt-in `memory_bridge` controls. It stands on its own for Societal judging.
+**Stage:** Prototyping. The community app, chat, agents, identity and memory layer are built; the maker shop flow and the help-request flow are in build for the December demo.
 
-The direction is still open ([plan.md](plan.md)). Registration may close in December, so these answers fit both options and can be submitted now.
+---
+
+## Application answers
 
 | Field | Answer |
 |---|---|
 | Stage | Prototyping |
-| AI Agent / App name | /dubai (working name) |
+| AI Agent / App name | Majlis |
 | Industry | Technology & AI |
 | Award category | Best Societal AI Agent |
-| Why join (66 of 75 words) | "/dubai is a social space for people who live in Dubai, where an AI agent does real work for the community: it connects newcomers with the right people and groups, helps residents share useful local content, and keeps conversations safe and free of scams. Community and messaging are already built; I want the championship's mentors to sharpen its impact and test it with real Dubai communities." |
-| Alumni / how you heard | Your own answers |
-| WhatsApp channel | Yes: deadline announcements will likely come there |
+| How will it solve the problem (140 of 150 words) | Majlis is a community agent for people who live in Dubai. A newcomer asks a question and Majlis answers from what residents have already posted, with links to the posts it used. If nobody has answered, it sends the question to the right group. When someone needs help, it finds the right group or volunteers, opens the chat after the user approves, and follows up until the request is resolved. Before a post goes live, it checks for political, religious or hateful content and for scams, and shows the reason when it holds one. It summarises long threads. It also helps families and home businesses launch a campaign and a shop page with fixed prices, using their own photos. Orders arrive as chat requests the maker confirms. Users can find friends and neighbours by interests, area and languages they choose. |
+| What makes it different (132 of 150 words) | Most community spaces leave newcomers to scroll and hope. Majlis does the work: it answers with sources, routes the question, opens the chat and follows up until it is resolved. Every answer shows where it came from, and when it has no good answer it says so. Safety is a first step, not an afterthought: posts are checked before they publish and the reason is shown. Makers get a campaign and a shop without payments or negotiation. Orders are requests that the maker confirms, and the agent asks each maker to confirm a valid home-business licence first. Introductions are mutual, opt-in and never inferred. Users choose what to share, see what the agent remembers, and approve every action that sends or shares something. It is built for Dubai residents, by a resident. |
+| Who benefits most | Communities. Specify: Dubai residents, newcomers, families and home businesses |
+| How will you build it | Coding |
+| Future value (123 of 150 words) | People from all over the world move to Dubai. When I moved here, I did not know where to start. Not knowing the rules nearly got me into trouble, and not finding the right information cost me opportunities. Majlis turns residents' own knowledge into answers for the next newcomer. Value grows with each group: more answers, faster help, safer spaces. Local makers are a second path. Families and home businesses get a simple way to launch and take order requests, and a small subscription for maker tools can follow. Later, payments through a verified provider and AI-made campaign images can be added, with clear evidence and consent. Neighbourhood groups and organisers can run their own Majlis with the same safety and approval rules. |
+| Why join (68 of 75 words) | I moved to Dubai not knowing where to start, and I learned the rules the hard way. Majlis is the agent I wished I had: it answers newcomers, connects neighbours and helps local families sell what they make. I have a working community and messaging prototype and want the mentors, accelerator and stage to test it with real Dubai communities and make it safe and useful for everyone. |
 | Consent | Tick the T&C (this declares sole ownership, T&C 10.4) and the privacy policy |
-
-Section 1 (personal details): your own details, with your **personal** email, not a work one.
-
----
-
-> **Direction open (D25, 9 Dec 2026).** The founder is choosing between a "/dubai" community agent and a social content-creation agent. This pack describes the earlier Community + Messenger merge and will be rewritten once the direction is decided. Don't paste it into the portal yet.
-
-**Award Category:** Best Societal AI Agent  
-**Working Product Name:** `Dubai-io Social` *(Merged Community Public Square + Private Messaging Suite)*  
-**Ecosystem Connection:** Shares `temporal_note` memory and verified `cs_*` identity with **Dubai-io** (Entry 1) via explicit opt-in `memory_bridge` controls—forming an integrated personal-and-social AI ecosystem while remaining fully standalone for Societal judging.  
+| Prototype link | Leave blank (private repo); add an unlisted demo-video link when submissions open |
 
 ---
 
-## Part 1: Ready-to-Paste Portal Registration Copy
+## Part 1: Ready-to-Paste Portal Copy
 
-### One-Line Tagline (≤ 120 chars)
-> A Dubai-focused social & messaging suite uniting community feeds, context-aware discovery, and AI-assisted group action.
+### One-Line Tagline (116 of 120 characters)
+> Majlis: a community agent that answers newcomers, connects neighbours, keeps Dubai safe and helps local makers sell.
 
-### Short Summary (≤ 150 words)
-> Dubai's **4.58 million residents**—nearly **92% expatriates**—often experience social isolation despite hyper-connected apps, aligning directly with **Dubai Social Agenda 33**'s cohesion goals. **Dubai-io Social** bridges public community discovery and private everyday coordination in one unified suite.
->
-> It combines a **public square** (Reddit/X/Facebook-style topic feeds, nested discussions, local groups, a 4-stage **Two-Tower Context-Aware Recommender**, and cited **Community-Notes-style fact-checking** grounded strictly in official public sources) with **private circles** (WhatsApp-style 1:1 and group messaging with inline AI decision tracking, voice commands, and one-tap **Share-to-Chat**). Powered by the user-sovereign `temporal_note` memory bridge, users see deterministic `"Why this?"` explanations on every recommendation and keep strict 18+ safety, opt-in consent, and zero cross-user memory leakage.
+### Short Summary (145 of 150 words)
+> Majlis is a community agent for people who live in Dubai. It answers newcomers from residents' own posts, with links to the sources, and routes unanswered questions to the right group. It routes help requests to groups or volunteers, opens the chat after the user approves, and follows up until the request is resolved. It holds political, religious and hateful posts and scams before they publish, and shows the reason. It summarises long threads. It helps families and home businesses launch a campaign from their own photos and a shop page with fixed prices, where orders arrive as chat requests the maker confirms. There are no payments. It suggests friends and neighbours by interests, area, life stage and languages the user lists, and by a community they'd like to connect with, if both opt in. Users approve every action and can see what Majlis remembers.
 
 ### Problem Statement
-In a city where over 90% of residents come from abroad, two gaps weaken everyday community life:
-1. **Disconnected Public Discovery & Private Action:** People discover neighborhood groups, events, or civic guidance in public feeds, then lose momentum when coordinating in separate messaging apps—while misinformation spreads faster than verified answers.
-2. **Opaque, Dopamine-Driven Algorithms:** Mainstream social networks optimize outrage over local belonging, hide why content is shown, and offer zero user control over what the platform remembers.
+People who move to Dubai arrive from many places and start with no local network. Three gaps follow.
+1. **Information is scattered.** The answer to "where do I start?" sits in old posts and private chats, so newcomers ask the same questions again and miss opportunities.
+2. **Help gets lost.** A request for a plumber, a lift or a babysitter-swap is posted once, then buried. Nobody follows up.
+3. **Local makers have no easy way to be found.** Families and home businesses that make food, crafts and gifts need a simple way to launch and take orders, and newcomers need to know the rules before they sell.
+
+Open groups also carry scams and heated posts. Moderators cannot read everything.
 
 ### Proposed Solution
-**Dubai-io Social** unites **Community** (public square) and **Messenger** (private circles) around transparent, human-centered AI agents:
-- **Public Square (Community):** `For You` / `Following` / `Communities` feeds, up/downvotes, `Hot/Top/New/Rising/Controversial` sorting, nested comment threads, hashtags, and public or invite-only private groups.
-- **4-Stage Two-Tower Context-Aware Discovery:** Pairs `pgvector` (`BAAI/bge-m3`) dual-tower embeddings with foreground-only context (`area_coarse`, `device_class`, `time_of_day`, ephemeral `user_state` like `walking` or `driving` safety mode—zero background GPS tracking) and renders deterministic `"Why this?"` chips on every card.
-- **Community Answer & Moderation Agents:** Answers public questions strictly from allowlisted official public pages with inline citations (never faking integrations) and assists human moderators with transparent, reversible audit logs.
-- **Private Circles (Messenger) + Share-to-Chat:** Seamlessly hands off from a public post or profile into real-time WebSocket 1:1/group chats equipped with **Decision Keeper**, **Action Tracker**, **Project Brief**, and chat-scoped memory (`Off / Session only / Save approved memories`).
+**Majlis** is a community agent with six jobs:
+- **Answer newcomers** from residents' posts, with citations, or route the question to the right group.
+- **Route help requests** to the right group or volunteers, open the chat after approval, and follow up until resolved.
+- **Keep it safe.** Political, religious and hateful posts, and scams, are held before publishing, with the reason shown.
+- **Summarise long threads** with links to the exact messages.
+- **Help local makers** launch a campaign from their own photos and a shop page with fixed prices. Orders arrive as chat requests the maker confirms. No payments. The agent asks each maker to confirm a valid home-business licence before the shop goes live.
+- **Introduce friends and families** by interests, neighbourhood, life stage and languages the user lists, and by a community they'd like to connect with. Only when both sides opt in, with coarse area only, and never inferred from names, photos, language or messages.
 
-### Target Users & Societal Impact
-- **Target Users:** Dubai residents, newcomers seeking trusted local circles, interest groups, neighborhood organizers, and community moderators (18+ verified safety boundary).
-- **Measurable Societal Impact:** Directly supports **Dubai Social Agenda 33** by turning passive scrolling into verified local connections, reducing misinformation via cited agent answers, and keeping memory & consent transparently in citizens' hands.
+Every send, share and order request waits for the user's approval. Every number shows its source and date.
+
+### Target Users and Societal Impact
+- **Users:** Dubai residents (18+), newcomers, neighbourhood groups and organisers, families and home businesses.
+- **Impact we will measure:** questions answered with sources, help requests resolved, time to first answer, harmful posts and scams held, makers launched, order requests confirmed by makers, newcomers connected to a group, newcomer families introduced to a community they chose. Demo numbers are labelled `Demo data` until real testers use it.
 
 ---
 
-## Part 2: Summary Report (T&C §2 Deliverable)
+## Part 2: Summary Report
 
-### 1. Executive Concept
-**Dubai-io Social** is a Meta-style social suite designed specifically for Dubai's multicultural resident community. It resolves a structural split in digital communities: public discovery (`Community`) and private coordination (`Messenger`) operate on one verified identity (`cs_*`) and one user-controlled memory layer (`temporal_note` via `memory_bridge`), while keeping strict privacy boundaries between public feeds, private chats, and cross-user data.
+### 1. Concept
+Majlis is a community agent for people who live in Dubai. The founder moved here and did not know where to start. Not knowing the rules nearly got him into trouble, and not finding information cost him opportunities. Majlis does the work he needed done: it answers, routes, follows up, protects and helps people who make things reach their neighbours. It is built by a resident for residents and never presents itself as an official service.
 
-### 2. Core Components & Architecture
+### 2. How it works
 
-| Component | Technical Implementation | Role in Societal Suite |
+| Job | Behaviour | Safeguard |
 |---|---|---|
-| **Public Square (`apps/community/`, `app/community/`)** | `Next.js 16` + `FastAPI` (`:3060` / `:8060`) + `cm_*` Postgres schema | Full Facebook/X/Reddit social parity: multi-lane feeds, nested comments, votes, reposts/quotes, hashtags, flairs, and moderated public/private groups. |
-| **4-Stage Two-Tower Recommender** | `pgvector` HNSW + `BAAI/bge-m3` + context projector (`recommender.py`, `context_profile.py`) | Dual-tower retrieval → safety/driving filters → multi-task + `ContextFit` ranking → diversity re-ranking + deterministic `"Why this?"` explanation. |
-| **Private Messaging & AI Workspace (`apps/messenger/`, `app/messenger/`)** | `React/Vite` + `FastAPI` WebSocket (`:5173` / `:8070`) + Origin-bound `cs_ws_tickets` | Real-time 1:1 & group chats, voice control, media/sticker workspace, and **chat-to-action business/group agents** (Decision Keeper, Action Tracker, Brief). |
-| **Shared Identity & Memory Bridge** | `apps/api/app/identity/` + `apps/api/app/memory_bridge/` + `temporal_note` (`:8040`) | Single verified `user_id`, per-app/per-chat opt-in consent (`cs_consent_grants`), least-privilege interest DTOs, and cross-app recall with Personal (`Dubai-io`). |
-| **Safety, Moderation & Youth Protection** | `is_minor_protected` fail-closed 18+ gate, `sensitive.py` Rule-9 filter, `cm_reports` | Protects community trust: no background geofencing, no health/faith inference, logged reversible moderator actions, and zero cross-user memory leakage. |
+| Answer newcomers | Retrieves from residents' posts, drafts a cited reply, says "not enough evidence" when sources are thin, then routes the question. | The user approves the exact text and destination. |
+| Route help requests | Picks a group or opt-in volunteers, opens a chat after approval, follows up through the scheduler. | Follow-ups are deduplicated, consented and respect quiet hours. A request closes only on a human reply and the requester's "resolved". |
+| Keep it safe | Checks each post before it publishes for political, religious and hateful content and for scams. | The reason is shown. A human moderator decides. Nothing is silently banned. |
+| Summarise threads | Short summary with links to the exact messages. | Every line cites a message. |
+| Local makers | Agent-written campaign posts laid out with the maker's own photos and templates. Shop page with fixed prices. Orders arrive as chat requests. | No payments, no bidding, no quotes. The status stays "requested" until the maker confirms. Licence confirmation comes first and the agent never invents licence names or requirements. No AI-generated images. |
+| Friends and families | Suggests people and groups by interests, neighbourhood, life stage, languages and a "community you'd like to connect with", all stated by the user. | Mutual opt-in only. Coarse area only (a district, never an address). Never inferred from names, photos, language or messages. Used only for the introduction, never for ranking or ads. Family details only when the user states them. Nobody is excluded from any group. |
 
-### 3. Shared Memory Without Surveillance (Key Differentiator)
-- **Public ↔ Private Separation:** Public Community Discovery receives only least-privilege `InterestFeature` topic DTOs when opted in—never raw private DM transcripts.
-- **Per-Chat Memory Consent:** Inside private Messenger groups, memory operates in explicit modes (`Off`, `Session only`, or `Save approved memories` requiring group consent).
-- **Cross-App Synergy with Personal (`Dubai-io`):** A user's confirmed interests and **Lower-to-0.01** controls in `temporal_note` flow cleanly across their Personal Agent and Social feed—zero duplicate onboarding, 100% user-sovereign.
+### 3. Trust and safety
+- **Approval before side effects.** Sharing data and sending a request each need an explicit tap on a card that lists exactly what is shared.
+- **Only registered actions run.** The agent fills in data. It never writes code, links or payloads to call.
+- **Truth in status.** Nothing shows "Confirmed", "Paid" or "Delivered" without a real event. Unknown stays unknown.
+- **Provenance.** Counts and dates carry their source. Seeded content shows a `Demo data` pill.
+- **Memory the user can see.** Facts the user states are shown as "You told me". Guesses are labelled and need confirmation. Family, faith and health are never inferred. Users can lower, export or delete their data.
+- **Adults only (18+)** for the demo and launch.
+- **Independent identity.** No government marks and no claim of an official integration.
 
-### 4. Prototype Readiness & Roadmap to May 2027 Grand Final
-- **Working Today (Dec 2026):** Full Community social parity + 4-stage Two-Tower recommender + 10-user/7-group real-feed demo seed (`85` API tests, `58` frontend tests, Playwright E2E passing); Messenger real-time WebSocket chat + AI workspace + local sticker cutout + `memory_bridge` tests passing.
-- **Jan – May 2027 Accelerator Roadmap:** Unify the Community + Messenger frontend shells into one seamless navigation experience (post-January UI polish), expand live cited civic/community knowledge sources, run multi-user live community pilots, and prepare the May 2027 Grand Final showcase.
+### 4. Prototype readiness
+Built (from the repository logs of 24 Nov; a founder visual check is still open):
+- Community web app and API: feed, groups, profiles, notifications, media, reports and moderation.
+- Approval-gated agents for cited answers, discovery with a "Why this?" chip, group organising and moderation support.
+- Real-time two-user chat with decision and action-tracking agents.
+- Shared verified identity and a consented, auditable memory bridge.
+- A seeded demo with 10 synthetic users and 7 groups, labelled `Demo data`.
+
+In build for the December demo: retrieval over residents' posts, the help-request flow, the safety hold with a shown reason, thread summaries with citations, the maker campaign and shop flow, interest-based matching, and a metrics panel.
+
+### 4a. Order states a maker sees
+
+| State | Set by | Meaning |
+|---|---|---|
+| Draft shop | The maker editing | Not visible to others |
+| Licence pending | Shop ready, licence not confirmed | The shop cannot go live yet |
+| Live | The maker's own licence confirmation | Shop page with fixed prices |
+| Order requested | A buyer's approved order card | A chat request waits for the maker |
+| Confirmed by maker | The maker's tap in the chat | The maker accepted. This is not a payment status |
+| Not accepted | The maker or a timeout | The reason is shown |
+
+There is no "Paid" or "Delivered" state in this version. Majlis does not handle money.
+
+### 4b. How the safety check works
+A fixed rule layer checks each post first and fails closed. A language model only writes the reason shown to the author. It cannot release a held post. A moderator reviews every hold, the author can appeal, and every decision is logged and counted.
+
+### 5. Measurable impact
+Questions answered with sources. Help requests resolved. Time to first answer. Harmful posts and scams held, and how many a moderator upheld. Makers launched. Order requests confirmed by makers. Newcomers connected to a group. Newcomer families introduced to a community they chose. Also "no answer" cases and released false positives, so the numbers stay honest.
+
+### 6a. What this pack does not claim
+- No statistics about Dubai's population or the market. None are used until a source is cited.
+- No live integration with any government service.
+- No payments, and no status that Majlis cannot prove with an event.
+- No real people's data. The demo uses synthetic users, labelled `Demo data`.
+
+### 6. Roadmap to the May 2027 Grand Final
+- January: submission, then a closed pilot with consenting adult residents.
+- February to March: real answers from real posts, a shared navigation between community and chat, polish.
+- April: pilot with makers and groups; measure the impact numbers.
+- May: a fully working agent live on stage. AI campaign images and real payments are added only with a new founder decision, and payments only through a verified provider with evidence.
 
 ---
 
 ## Part 3: Pitch Deck Outline (12 Slides)
 
-| Slide | Title | Key Points & Visuals |
+| Slide | Title | Key points and visuals |
 |---|---|---|
-| **1** | **Dubai-io Social: Belonging, Discovery & Action for Dubai** | Subtitle: *Public Square + Private Circles on Sovereign AI Memory.* |
-| **2** | **The Societal Challenge** | 4.58M Dubai residents (~92% expats), social isolation despite endless feeds, misinformation in group chats, and black-box algorithms. |
-| **3** | **Aligned with Dubai Social Agenda 33** | Turning digital noise into trusted local groups, verified community answers, and real-world coordination. |
-| **4** | **One Suite, Two Complements (Meta-Style Architecture)** | **Public Square** (Reddit/X/FB-style feeds & groups) + **Private Circles** (WhatsApp-style 1:1/group chat & AI workspace) connected by shared identity & memory. |
-| **5** | **4-Stage Two-Tower Context-Aware Discovery** | Diagram: `BAAI/bge-m3` Dual Towers → Safety & Driving Filter → Multi-Task + `ContextFit` (coarse area/time/state, zero GPS storage) → `"Why this?"` badge. |
-| **6** | **Cited Community Answers & Human-Led Moderation** | Show AI nested reply answering a resident question strictly from allowlisted official public pages with source chips + logged reversible mod actions. |
-| **7** | **Seamless Public-to-Private Handoff** | Tapping **Share to Chat** or **Message Author** moves directly from a public Community thread into an encrypted-session Messenger group to plan next steps. |
-| **8** | **In-Chat AI Agents for Groups** | **Decision Keeper** + **Action Tracker** + **Project Brief** inside group chat—turning messy group discussions into approved tasks. |
-| **9** | **The Connecting Edge: Shared `temporal_note` Memory** | How `Dubai-io` (Personal) and `Dubai-io Social` share consented user memory (`Lower-to-0.01`, Rule-9 filter) with **zero cross-user leakage**. |
-| **10** | **Trust, Age Safety & UAE Compliance** | 18+ fail-closed protection, zero background geofencing, per-conversation memory consent, and `Demo data` transparency. |
-| **11** | **Prototype Status & Validation** | Real 10-user / 7-group seeded feed, passing WebSocket + Recommender + Memory Bridge test suites across web, mobile (Expo), and desktop (Electron). |
-| **12** | **Roadmap to May 2027 Grand Final** | Dec–Jan: Prototype Submission → Feb–Mar: Unified Shell & Visual Polish → Apr: Closed Resident Pilot → May: Live Grand Final Demo. |
+| 1 | **Majlis: a gathering place for Dubai** | Name, tagline, the Arabic word مجلس. |
+| 2 | **The newcomer story** | "I didn't know where to start." Not knowing the rules nearly caused trouble. Missing information cost opportunities. |
+| 3 | **Where is the agent?** | Six jobs on one slide: answer, route, protect, summarise, makers, matching. |
+| 4 | **Answer with sources** | A question, a cited answer, a "no good answer yet" routed to a group. |
+| 5 | **Help that follows up** | A help request, the approval card, the chat, the next-day follow-up, "resolved". |
+| 6 | **Safe before it publishes** | A held scam and a held political post, each with its reason. A moderator releases one false positive. |
+| 7 | **Local makers** | Own photos, agent-written campaign, shop page with fixed prices, licence confirmation step. |
+| 8 | **Orders as chat requests** | An order arrives as a chat; the status reads "requested" until the maker confirms. No payments. |
+| 9 | **Friends and families, fairly** | Mutual opt-in introductions by interests, area, life stage, languages and a community you'd like to connect with. Never inferred. Join any group. |
+| 10 | **Trust and memory** | Approval cards, provenance, "You told me" and "I noticed", 18+, shared memory with Dubai-io. |
+| 11 | **Prototype status** | What is built and what is in build; `Demo data` labels; synthetic users only. |
+| 12 | **Impact and roadmap** | The impact numbers; pilot in spring; live final in May. |
 
 ---
 
-## Part 4: Launch Feature Video Script (2:45 — Claude / OpenAI Style)
+## Part 4: Launch Feature Video Script (2:45)
 
-- **0:00 – 0:22 | Hook:**
-  - *Visual:* Clean title card: *"4.58 million residents. 92% expats. Why is finding your community in Dubai still broken?"*
-  - *Voiceover:* "Social feeds trap you in outrage; messaging apps trap decisions in endless scroll. **Dubai-io Social** brings public discovery and private coordination together—guided by AI you can inspect and control."
-- **0:22 – 1:05 | Act 1 — Public Square + Transparent Two-Tower Discovery:**
-  - *Visual:* Zoomed capture of Community `FeedScreen` (`For you` / `Communities` / `Hot-Top-New` pills) → hover/click a `"Why this?"` chip on a recommended Dubai group post → open nested comment thread with an AI **Community Answer** citing an official public source chip.
-  - *Voiceover:* "In the public square, our 4-stage Two-Tower recommender adapts to your confirmed interests and foreground context—never background tracking—and explains *why* every post appears. Community AI replies cite only verified public sources."
-- **1:05 – 1:50 | Act 2 — Share-to-Chat → Private Circles + In-Chat Agents:**
-  - *Visual:* Tap **Share to Chat** on the community post → switch seamlessly to the Messenger workspace (`1:1` / group chat) → invoke the **Action Tracker / Decision Keeper** card inside the thread → approve a group action item.
-  - *Voiceover:* "Need to coordinate with real people? Hand off directly into Private Circles. Inside chat, built-in agents track group decisions and action items—with explicit per-chat memory consent."
-- **1:50 – 2:25 | Act 3 — The Shared Sovereign Memory Edge:**
-  - *Visual:* Clean split diagram showing `Dubai-io` (Personal) ↔ `memory_bridge` / `temporal_note` (`Lower-to-0.01`, Rule-9 filter) ↔ `Dubai-io Social` (Public + Private), showing a user lowering a topic in one place and seeing feed transparency update without leaking private chats.
-  - *Voiceover:* "And because Dubai-io Social shares the `temporal_note` engine with your Dubai-io personal agent, your consented preferences travel with you—while private chats stay strictly isolated and protected."
-- **2:25 – 2:45 | Close:**
-  - *Visual:* Architecture summary card (`Public Square · Private Circles · Two-Tower + Cited AI · Sovereign Memory`).
-  - *Voiceover:* "**Dubai-io Social** — connected communities without the black box. Built in Dubai for the Create AI Agents Championship."
+Style: a calm product-launch film. Real screens, zoomed in on the one thing that matters. Synthetic users only. Every seeded number shows `Demo data`. No stock footage.
+
+- **0:00 – 0:20 | Hook.**
+  - *Visual:* A phone. A new resident types: "I just moved to Dubai. Where do I start?"
+  - *Voiceover:* "When I moved to Dubai, I didn't know where to start. Not knowing the rules nearly got me into trouble. Not finding the right information cost me opportunities. This is Majlis."
+- **0:20 – 0:55 | Job 1: answer and route.**
+  - *Visual:* Zoom on the answer card. Source chips open the residents' posts. A second question shows "No good answer yet", then moves to the right group.
+  - *Voiceover:* "Majlis answers from what residents have already said, and shows where each answer came from. When there is no good answer, it says so and asks the right group."
+- **0:55 – 1:20 | Job 2: help that follows up.**
+  - *Visual:* "I need help moving this weekend." The approval card lists exactly what is shared. The chat opens. The next day a reminder lands. The requester taps "Resolved".
+  - *Voiceover:* "It asks before it shares anything, opens the chat, and follows up until the problem is solved."
+- **1:20 – 2:00 | Job 5: a local maker.**
+  - *Visual:* A home baker adds her own photos. Three campaign posts appear. The agent asks her to confirm a valid home-business licence. The shop page goes live with fixed prices. A neighbour's order arrives in chat as "Order requested". The baker confirms.
+  - *Voiceover:* "Families and home businesses can launch in minutes, with their own photos and fixed prices. Majlis asks each maker to confirm their licence first. Orders arrive as chat requests, and the maker decides. No payments, no negotiation."
+- **2:00 – 2:25 | Job 3: safe before it publishes.**
+  - *Visual:* A scam post and a political post are held. Each shows its reason. A moderator releases one.
+  - *Voiceover:* "Before anything is published, Majlis checks for scams and for political, religious and hateful content, and shows why. People stay in charge."
+- **2:25 – 2:45 | Close.**
+  - *Visual:* Architecture card: Answer, Route, Protect, Makers. Under it: Approval before action. Sources on every answer. Memory you can see. Adults only.
+  - *Voiceover:* "Majlis. A gathering place for Dubai, built by a resident, for residents. Built in Dubai for the Create AI Agents Championship."

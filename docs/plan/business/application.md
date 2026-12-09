@@ -1,4 +1,4 @@
-# Entry 2 Submission Pack — Best Business AI Agent: **Luna Fleet**
+# Entry 2 Submission Pack — Best Business AI Agent: **Masar**
 
 **Plans and architecture live in the fleet's own repo** (`github.com/haitham72/HAV`): `README.md`, `ARCHITECTURE.md`, `Plan/plans/FLEET_ROUTING_PHASE_02.md` (planning; 2A–2C merged), `Plan/plans/FLEET_LIVE_OPS_PHASE_03.md` (live tracking and same-day re-planning; proposed). This folder holds only the application.
 
@@ -11,14 +11,15 @@
 | Field | Answer |
 |---|---|
 | Stage | **Functional MVP** (not "Live or deployed": T&C 10.4 and "fully commercialised solutions are not eligible") |
-| AI Agent / App name | Luna Fleet (working name; "Luna" is also Dubai-io's assistant, so rename before January) |
+| AI Agent / App name | Masar (مسار, "route"; D27) |
 | Industry | Transportation & Mobility |
-| How will it solve the problem (138 of 150 words) | Fleet managers answer questions like 'which vans are free tomorrow at the Al Quoz depot?' or 'which drivers had fines and harsh braking last quarter?' by digging through spreadsheets and calling people. Luna Fleet lets them ask in English or Arabic, by voice or text. The agent routes each question to a small specialist, runs only pre-approved, parameterised queries over the fleet database, and answers with numbers, charts, maps and dashcam clips, each traceable to its data. For planning, the manager picks a warehouse, its available vehicles and the day's jobs; an optimisation solver proposes which vehicle serves which route within time windows and capacity. The agent never changes a record on its own: every assignment or plan is a proposal the manager reviews and confirms with a tap, and every change is written to an audit log. |
-| What makes it different (116 of 150 words) | Fleet software today is dashboards and reports; generic AI chatbots guess SQL and can't be trusted to change operational records. Luna Fleet sits between them. Questions run only through typed, pre-approved queries on privacy-masked views, so answers are repeatable and personal data stays hidden by role. Changes go through a durable approval engine: each proposal is fingerprinted against the live data and re-checked before it commits, so nothing changes silently. It is bilingual by design, with Arabic voice for field teams, and combines analytics, compliance, dashcam evidence and route planning in one agent instead of separate tools. It runs on local models with a cloud fallback, and it is built and demonstrated entirely on synthetic data. |
+| How will it solve the problem (137 of 150 words) | Fleet managers answer questions like 'which vans are free tomorrow at the Al Quoz depot?' or 'which drivers had fines and harsh braking last quarter?' by digging through spreadsheets and calling people. Masar lets them ask in English or Arabic, by voice or text. The agent routes each question to a small specialist, runs only pre-approved, parameterised queries over the fleet database, and answers with numbers, charts, maps and dashcam clips, each traceable to its data. For planning, the manager picks a warehouse, its available vehicles and the day's jobs; an optimisation solver proposes which vehicle serves which route within time windows and capacity. The agent never changes a record on its own: every assignment or plan is a proposal the manager reviews and confirms with a tap, and every change is written to an audit log. |
+| What makes it different (115 of 150 words) | Fleet software today is dashboards and reports; generic AI chatbots guess SQL and can't be trusted to change operational records. Masar sits between them. Questions run only through typed, pre-approved queries on privacy-masked views, so answers are repeatable and personal data stays hidden by role. Changes go through a durable approval engine: each proposal is fingerprinted against the live data and re-checked before it commits, so nothing changes silently. It is bilingual by design, with Arabic voice for field teams, and combines analytics, compliance, dashcam evidence and route planning in one agent instead of separate tools. It runs on local models with a cloud fallback, and it is built and demonstrated entirely on synthetic data. |
 | Who benefits most | Businesses. Specify: fleet operators: logistics and delivery companies, and corporate and public-sector fleets in the UAE |
-| Future value (109 of 150 words) | Every fleet in the UAE, from delivery companies to corporate and government fleets, pays for idle vehicles, wasted kilometres, missed renewals and slow incident reviews. Luna Fleet reduces each of these: better vehicle-to-route plans cut kilometres and overtime, compliance alerts prevent lapsed registrations and fines, and managers get answers in seconds instead of days. The plan is a subscription per vehicle per month, starting with UAE logistics SMEs that cannot afford a data team, then larger fleets. Next come live tracking with same-day re-planning, and integrations with telematics and fuel-card providers. Because every change is approved and audited, the same agent can later serve regulated fleets across the GCC. *(Per-vehicle pricing is Claude's assumption; founder to confirm.)* |
+| Future value (108 of 150 words) | Every fleet in the UAE, from delivery companies to corporate and government fleets, pays for idle vehicles, wasted kilometres, missed renewals and slow incident reviews. Masar reduces each of these: better vehicle-to-route plans cut kilometres and overtime, compliance alerts prevent lapsed registrations and fines, and managers get answers in seconds instead of days. The plan is a subscription per vehicle per month, starting with UAE logistics SMEs that cannot afford a data team, then larger fleets. Next come live tracking with same-day re-planning, and integrations with telematics and fuel-card providers. Because every change is approved and audited, the same agent can later serve regulated fleets across the GCC. |
 | Award category | Best Business AI Agent |
-| Why join (73 of 75 words) | Fleet teams in the UAE still plan routes, assign vehicles and chase compliance through spreadsheets and phone calls. Luna Fleet is an AI agent that answers fleet questions in English or Arabic, plans which vehicles serve which routes from each warehouse, and changes nothing without a manager's approval. Its core already runs end to end on synthetic data; I want the accelerator's support to add live tracking and take it into real pilots. |
+| Note | The per-vehicle subscription in "Future value" is Claude's assumption; founder to confirm. |
+| Why join (72 of 75 words) | Fleet teams in the UAE still plan routes, assign vehicles and chase compliance through spreadsheets and phone calls. Masar is an AI agent that answers fleet questions in English or Arabic, plans which vehicles serve which routes from each warehouse, and changes nothing without a manager's approval. Its core already runs end to end on synthetic data; I want the accelerator's support to add live tracking and take it into real pilots. |
 | Award category (checkboxes) | Tick only this entry's category; one form per entry |
 | Alumni / how you heard | Your own answers |
 | WhatsApp channel | Yes: deadline announcements will likely come there |
@@ -31,7 +32,7 @@ Section 1 (personal details): your own details, with your **personal** email, no
 ---
 
 **Award Category:** Best Business AI Agent  
-**Working Product Name:** `Luna Fleet` *(Enterprise Agentic Fleet Operations & Compliance Platform)*  
+**Working Product Name:** `Masar` *(Enterprise Agentic Fleet Operations & Compliance Platform)*  
 **Architecture Boundary:** Completely standalone enterprise Agentic SQL + Policy RAG system. **Zero personal or social memory**; strict role-based authorization, PII-masked analytics views, and append-only audit trails.  
 
 ---
@@ -43,10 +44,10 @@ Section 1 (personal details): your own details, with your **personal** email, no
 | Field | Answer | Why |
 |---|---|---|
 | Stage | **Functional MVP** | Works end to end on synthetic data (investor-demo seed, approvals, analytics, planning backend). Do **not** tick "Live or deployed": eligibility excludes "fully commercialized" solutions, and T&C 10.4 requires that it "has not been used before in any way". If it is deployed for a client during the contest, ask the organisers first. |
-| AI Agent / App name | **Luna Fleet** (working name) | "Luna" is also Dubai-io's assistant name; rename before the final submission if the two should read as unrelated. |
+| AI Agent / App name | **Masar** | Named 9 Dec (D27) |
 | Industry | **Transportation & Mobility** | Alternative: "Manufacturing, Industry 4.0 & Logistics". |
 | Award category | **Best Business AI Agent** | |
-| Why join? (≤75 words) | Fleet teams in the UAE still plan routes, assign vehicles and chase compliance through spreadsheets and phone calls. Luna Fleet is an AI agent that answers fleet questions in English or Arabic, plans which vehicles serve which routes from each warehouse, and changes nothing without a manager's approval. Its core already runs end to end on synthetic data; I want the accelerator's support to add live tracking and take it into real pilots. | 73 words. |
+| Why join? (≤75 words) | Fleet teams in the UAE still plan routes, assign vehicles and chase compliance through spreadsheets and phone calls. Masar is an AI agent that answers fleet questions in English or Arabic, plans which vehicles serve which routes from each warehouse, and changes nothing without a manager's approval. Its core already runs end to end on synthetic data; I want the accelerator's support to add live tracking and take it into real pilots. | 73 words. |
 | How did you hear about it? | *Your answer* | |
 | Create Apps Championship alumni? | *Your answer* | |
 | Join the WhatsApp channel? | Yes | Deadline and "submissions open" notices are announced to participants; the site gives no exact day yet. |
@@ -63,9 +64,9 @@ One registration covers all entries; file one application per category (site FAQ
 > A bilingual EN/AR agentic fleet-operations AI turning natural language and voice into audited enterprise decisions.
 
 ### Short Summary (≤ 150 words)
-> **Luna Fleet** is an enterprise AI agent platform that transforms how organizations manage large vehicle fleets, drivers, compliance, and incident investigations. Instead of forcing operations managers and executives to dig through fragmented spreadsheets and legacy dashboards, **Luna**—our bilingual (English + Arabic RTL) agent—accepts typed or push-to-talk voice requests, plans across **44 typed domain tools** and **111 parameterized SQL templates** over PostGIS telemetry, and streams verified KPIs, charts, maps, and accident dashcam video strips in real time.
+> **Masar** is an enterprise AI agent platform that transforms how organizations manage large vehicle fleets, drivers, compliance, and incident investigations. Instead of forcing operations managers and executives to dig through fragmented spreadsheets and legacy dashboards, **Masar**—our bilingual (English + Arabic RTL) agent—accepts typed or push-to-talk voice requests, plans across **44 typed domain tools** and **111 parameterized SQL templates** over PostGIS telemetry, and streams verified KPIs, charts, maps, and accident dashcam video strips in real time.
 >
-> Crucially, Luna never mutates operational records autonomously. Every state change—vehicle assignment, multi-hop transfer chains, unassignment, or renewal approval—runs through a durable **LangGraph human-in-the-loop proposal engine** with precondition fingerprints, voice read-back challenges, append-only audit logs, and automated owner notifications.
+> Crucially, Masar never mutates operational records autonomously. Every state change—vehicle assignment, multi-hop transfer chains, unassignment, or renewal approval—runs through a durable **LangGraph human-in-the-loop proposal engine** with precondition fingerprints, voice read-back challenges, append-only audit logs, and automated owner notifications.
 
 ### Problem Statement
 Public- and private-sector fleet organizations operate across thousands of trips, fuel cards, tolls, traffic fines, maintenance cycles, expiring registrations, and dashcam incident footage:
@@ -74,15 +75,15 @@ Public- and private-sector fleet organizations operate across thousands of trips
 3. **Bilingual Field Reality:** UAE fleet executives, coordinators, and drivers operate across both English and Arabic (voice and text), yet enterprise analytics tools remain rigid, desktop-bound, and monolingual.
 
 ### Proposed Solution
-**Luna Fleet** pairs deterministic enterprise data engineering with bounded agentic reasoning:
-- **Specialist Routing & Agentic SQL:** Rather than exposing raw SQL generation to hallucination, Luna routes queries to 1–2 of 6 domain specialists (`driver_assignment`, `accidents_dashcam`, `fines_compliance`, `fuel_tolls_trips`, `approvals_policy`, `fleet_analytics`), reducing tool schema overhead from ~17.2k to ~1.4–3.3k tokens and executing strictly via a read-only Postgres role (`5s` timeout) on PII-scrubbed views.
+**Masar** pairs deterministic enterprise data engineering with bounded agentic reasoning:
+- **Specialist Routing & Agentic SQL:** Rather than exposing raw SQL generation to hallucination, Masar routes queries to 1–2 of 6 domain specialists (`driver_assignment`, `accidents_dashcam`, `fines_compliance`, `fuel_tolls_trips`, `approvals_policy`, `fleet_analytics`), reducing tool schema overhead from ~17.2k to ~1.4–3.3k tokens and executing strictly via a read-only Postgres role (`5s` timeout) on PII-scrubbed views.
 - **Policy RAG + Hybrid Semantic Q/A Cache:** Combines role-filtered SOP/policy retrieval with a hybrid `pgvector` + FTS Q/A cache and deterministic date/entity fast paths.
 - **Durable Human-in-the-Loop Governance:** Built on LangGraph `PostgresSaver` (`interrupt/resume`), every assignment, multi-hop vehicle transfer chain, or approval generates a fingerprinted proposal verified against live database state before committing to an append-only audit log.
 - **Bilingual Voice & Rich Evidence UI:** Supports local/cloud Whisper STT + English/Arabic TTS, interactive PostGIS/OSRM trip replay, 3-clip dashcam accident strips, and versioned HTML executive reports.
-- **Dispatch Planning & Live Operations:** A manager picks a warehouse, its available vehicles and the day's jobs; the solver (open-source VROOM over an OSRM distance matrix) proposes vehicle-to-route assignments within time windows and capacity, and nothing is booked until the manager approves. On the day, Luna follows each run, predicts arrivals, raises alerts (late, stopped, breakdown) and drafts a same-day re-plan for one-tap approval.
+- **Dispatch Planning & Live Operations:** A manager picks a warehouse, its available vehicles and the day's jobs; the solver (open-source VROOM over an OSRM distance matrix) proposes vehicle-to-route assignments within time windows and capacity, and nothing is booked until the manager approves. On the day, Masar follows each run, predicts arrivals, raises alerts (late, stopped, breakdown) and drafts a same-day re-plan for one-tap approval.
 
 ### Origin & Ownership Statement (T&C §10 Compliant)
-> Inspired by real enterprise fleet-management bottlenecks I observed professionally, I independently architected and built **Luna Fleet** from scratch as an original prototype using a fully synthetic, deterministic dataset (`316,953` generated trips, synthetic plates, and synthetic driver records—zero real corporate or personal data).
+> Inspired by real enterprise fleet-management bottlenecks I observed professionally, I independently architected and built **Masar** from scratch as an original prototype using a fully synthetic, deterministic dataset (`316,953` generated trips, synthetic plates, and synthetic driver records—zero real corporate or personal data).
 
 ### Target Users & Measurable Business Value
 - **Target Users:** Logistics operators, corporate/public-sector fleet managers, compliance officers, and operations executives in the UAE and globally.
@@ -93,7 +94,7 @@ Public- and private-sector fleet organizations operate across thousands of trips
 ## Part 2: Summary Report (T&C §2 Deliverable)
 
 ### 1. Executive Concept
-**Luna Fleet** is a production-grade prototype for autonomous enterprise fleet intelligence and workflow execution. It separates **read-only analytical autonomy** (fast, specialist-routed SQL + Policy RAG + multimodal dashcam/map evidence) from **governed operational mutations** (fingerprinted proposals requiring explicit human confirmation). It intentionally contains **zero personal consumer memory**—every query, cache entry, and checkpoint is strictly scoped to organizational role and fleet permissions.
+**Masar** is a production-grade prototype for autonomous enterprise fleet intelligence and workflow execution. It separates **read-only analytical autonomy** (fast, specialist-routed SQL + Policy RAG + multimodal dashcam/map evidence) from **governed operational mutations** (fingerprinted proposals requiring explicit human confirmation). It intentionally contains **zero personal consumer memory**—every query, cache entry, and checkpoint is strictly scoped to organizational role and fleet permissions.
 
 ### 2. Core Components & Architecture
 
@@ -121,9 +122,9 @@ Public- and private-sector fleet organizations operate across thousands of trips
 
 | Slide | Title | Key Points & Visuals |
 |---|---|---|
-| **1** | **Luna Fleet: Agentic Fleet Intelligence & Operations** | Bilingual EN/AR AI agent for enterprise fleet analytics, compliance, and audited operations. |
+| **1** | **Masar: Agentic Fleet Intelligence & Operations** | Bilingual EN/AR AI agent for enterprise fleet analytics, compliance, and audited operations. |
 | **2** | **The Enterprise Fleet Bottleneck** | Fragmented telemetry (trips, fuel, tolls, fines, dashcams, renewals) + slow manual reporting + risk of unguarded AI database writes. |
-| **3** | **Meet Luna: Ask, Investigate, Propose, Confirm** | One workspace where executives ask in English or Arabic (text/voice) and receive live evidence + reversible action proposals. |
+| **3** | **Meet Masar: Ask, Investigate, Propose, Confirm** | One workspace where executives ask in English or Arabic (text/voice) and receive live evidence + reversible action proposals. |
 | **4** | **Architecture: Specialist-Routed Agentic SQL + Policy RAG** | Diagram: User → Authz/Scope → Deterministic Fast Paths / Hybrid Cache → 6 Specialists → 44 Typed Tools → 111 Audited SQL Templates + Role-Filtered SOP RAG. |
 | **5** | **Safety First: Proposal → Fingerprint → Human Confirm** | Visual of LangGraph `PostgresSaver` `interrupt/resume` + `fn_precondition_fingerprint` preventing stale-state writes + append-only audit log. |
 | **6** | **Multimodal Evidence in One Answer** | Screenshot of KPI cards, charts, PostGIS/OSRM trip maps, and 3-clip dashcam accident video strips inside the Ask stream. |
@@ -140,16 +141,16 @@ Public- and private-sector fleet organizations operate across thousands of trips
 
 - **0:00 – 0:22 | Hook:**
   - *Visual:* Clean dark/light title card: *"316,000 trips. Thousands of fines, fuel cards, and dashcam clips. One wrong edit breaks compliance."*
-  - *Voiceover:* "Enterprise fleets run on scattered tables and slow manual reports—yet letting an unconstrained LLM write directly to operations tables is unacceptable. Meet **Luna Fleet**."
+  - *Voiceover:* "Enterprise fleets run on scattered tables and slow manual reports—yet letting an unconstrained LLM write directly to operations tables is unacceptable. Meet **Masar**."
 - **0:22 – 1:05 | Act 1 — Bilingual Investigation + Multimodal Evidence:**
   - *Visual:* Zoomed capture of the Ask workspace. Executive asks via text or voice about a driver's recent vehicles, fines, and incidents. SSE step pills stream live (`Routing → driver_assignment + accidents_dashcam → SQL template`). Answer renders KPI cards, table, and a 3-clip 16:9 dashcam accident video strip.
-  - *Voiceover:* "Ask Luna in English or Arabic—by text or voice. Behind the scenes, a specialist router selects from 44 typed tools and 111 audited SQL templates over PostGIS telemetry, returning live metrics alongside dashcam video evidence in seconds."
+  - *Voiceover:* "Ask Masar in English or Arabic—by text or voice. Behind the scenes, a specialist router selects from 44 typed tools and 111 audited SQL templates over PostGIS telemetry, returning live metrics alongside dashcam video evidence in seconds."
 - **1:05 – 1:55 | Act 2 — Multi-Hop Assignment + Durable Human Approval:**
-  - *Visual:* Conversational command (`"Take DXB V 92000 from Rashed and give to Ahmed"`) or `AssignWizard` chain → Luna resolves driver disambiguation picker → generates a **Proposal Card** with precondition fingerprint → executive taps **Confirm** → LangGraph resumes, commits audit log, and dispatches notification email.
-  - *Voiceover:* "When it's time to act, Luna never mutates records silently. Every multi-hop vehicle transfer is drafted as a fingerprinted proposal paused on a durable LangGraph checkpoint. One human confirmation verifies the database state hasn't drifted, writes an append-only audit entry, and notifies the driver."
+  - *Visual:* Conversational command (`"Take DXB V 92000 from Rashed and give to Ahmed"`) or `AssignWizard` chain → Masar resolves driver disambiguation picker → generates a **Proposal Card** with precondition fingerprint → executive taps **Confirm** → LangGraph resumes, commits audit log, and dispatches notification email.
+  - *Voiceover:* "When it's time to act, Masar never mutates records silently. Every multi-hop vehicle transfer is drafted as a fingerprinted proposal paused on a durable LangGraph checkpoint. One human confirmation verifies the database state hasn't drifted, writes an append-only audit entry, and notifies the driver."
 - **1:55 – 2:30 | Act 3 — Executive Turn Log, Maps & Policy RAG:**
   - *Visual:* Quick cuts of OSRM/PostGIS trip replay map, versioned HTML report export, and the Executive Turn Log + Settings Engine Switch (`Standard` / `LangGraph`).
   - *Voiceover:* "Policy questions are grounded in role-filtered SOPs, every turn is inspectable in the Executive Turn Log, and the entire demo runs on a deterministic synthetic dataset—zero real corporate data exposed."
 - **2:30 – 2:45 | Close:**
   - *Visual:* Architecture summary card (`44 Typed Tools · 111 SQL Templates · LangGraph Human-in-the-Loop · Zero Personal Memory`).
-  - *Voiceover:* "**Luna Fleet** — audited agentic operations for modern enterprises. Built in Dubai for the Create AI Agents Championship."
+  - *Voiceover:* "**Masar** — audited agentic operations for modern enterprises. Built in Dubai for the Create AI Agents Championship."

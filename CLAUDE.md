@@ -1,6 +1,6 @@
 # CLAUDE.md — Dubai-io (contest build)
 
-This monorepo contains the contest workspace for **Dubai-io** (Personal: memory + chat + daily "Dots" feed + desktop status bar, with the harness as a secondary capability; complementing UAE MIRA) and the Societal entry (direction open, "/dubai"; built on `apps/community` + `apps/messenger`), sharing one verified `user_id` and `temporal_note` memory, alongside the fleet entry (Business, working name **Luna Fleet**; separate repo `github.com/haitham72/HAV`, zero personal memory) (D23–D25, 9 Dec 2026; `PLAN.md` §0). Dubai-io is a personal AI agent for people who live and work in Dubai (identity: `PLAN.md` §1; contest strategy `PLAN.md` §2). See `PLAN.md` for scope and `ARCHITECTURE.md` for product and service boundaries. Repo: `github.com/haitham72/dubai-io` (private).
+This monorepo contains the contest workspace for **Dubai-io** (Personal: memory + chat + daily "Dots" feed + desktop status bar, with the harness as a secondary capability; complementing UAE MIRA) and the Societal entry **Majlis** (community agent + local makers; built on `apps/community` + `apps/messenger`), sharing one verified `user_id` and `temporal_note` memory, alongside the fleet entry **Masar** (Business; separate repo `github.com/haitham72/HAV`, zero personal memory) (D23–D27, 9 Dec 2026; `PLAN.md` §0). Dubai-io is a personal AI agent for people who live and work in Dubai (identity: `PLAN.md` §1; contest strategy `PLAN.md` §2). See `PLAN.md` for scope and `ARCHITECTURE.md` for product and service boundaries. Repo: `github.com/haitham72/dubai-io` (private).
 
 ## Orient — read only what your task needs
 
@@ -53,8 +53,8 @@ apps/api/app/lab/  Headless Know / Notice / Do pipeline (extraction skills: chat
 apps/mobile/       Dubai-io client: iPhone via Expo Go + website via Expo web
 apps/desktop/      Dubai-io Electron desktop client
 apps/memory/       temporal_note memory engine (guide apps/memory/CLAUDE.md; tracker apps/memory/upgrade/)
-apps/community/    Community, half of Dubai-io Social (Societal, D23); mobile/ + desktop/ shells
-apps/messenger/    Messenger, half of Dubai-io Social (Societal, D23); mobile/ + desktop/ shells
+apps/community/    Community, half of Majlis (Societal, D27); mobile/ + desktop/ shells
+apps/messenger/    Messenger, half of Majlis (Societal, D27); mobile/ + desktop/ shells
 apps/api/app/identity, apps/api/app/memory_bridge   shared per-user layer (all three products)
 apps/site/         Paused Next.js client (UI paused 9 Nov)
 apps/web/          Original mobile app PWA — FROZEN, the reference (tag mobile-pwa-baseline-2026-10-23), embedded at /?devices
@@ -73,15 +73,15 @@ design/            Screen references (founder files), locked Quest references (`
 - Validate generated content by assertion (counts, schema, loader, tests) — never re-read bulk output back into context.
 - Never rotate, edit or expose credentials/keys without an explicit ask. Keys stay server-side.
 
-## Contest submissions (updated 9 Dec 2026, D23–D25)
+## Contest submissions (updated 9 Dec 2026, D23–D27)
 
-Three entries for the January 2027 submission (`docs/plan/README.md`). **Dubai-io** (Personal) and the Societal entry (direction open, D25) share one verified `user_id` and `temporal_note` memory; the fleet entry (Business) lives in its own repo (`github.com/haitham72/HAV`) with zero personal memory. The harness is part of Dubai-io as a secondary capability (D25).
+Three entries for the January 2027 submission (`docs/plan/README.md`). **Dubai-io** (Personal) and the Societal entry (Majlis, D27) share one verified `user_id` and `temporal_note` memory; the fleet entry (Business) lives in its own repo (`github.com/haitham72/HAV`) with zero personal memory. The harness is part of Dubai-io as a secondary capability (D25).
 
 | Track | Entry (Working Name) | Folder / Pack |
 |---|---|---|
 | Shared: identity, memory bridge, cross-app contract | — | `apps/api/app/identity`, `apps/api/app/memory_bridge`, `docs/submissions/shared/` |
 | Best Personal AI Agent | Dubai-io | `apps/mobile`, `apps/desktop`, `apps/api`, `apps/memory`, `docs/plan/personal/`, `docs/plan/personal/application.md` |
-| Best Business AI Agent | Luna Fleet (working name) | Separate repo `github.com/haitham72/HAV` (next phase: `Plan/plans/FLEET_LIVE_OPS_PHASE_03.md`); pack `docs/plan/business/application.md` |
-| Best Societal AI Agent | Open (D25): "/dubai" story | `apps/community`, `apps/messenger`; pack `docs/plan/societal/application.md` (rewrite once decided) |
+| Best Business AI Agent | Masar | Separate repo `github.com/haitham72/HAV` (next phase: `Plan/plans/FLEET_LIVE_OPS_PHASE_03.md`); pack `docs/plan/business/application.md` |
+| Best Societal AI Agent | Majlis (D27) | `apps/community`, `apps/messenger`; plan + pack `docs/plan/societal/` |
 
 Start every feature branch from `main`. The integrator verifies the applicable gates and merges finished branches into `main` (D16). Available agents: Gemini, Codex (half volume), Devin; Muse is unavailable. Read `docs/plan/README.md` and the entry's folder first; the Messenger naming gate is in `docs/plan/societal/plan.md` §6. Founder answers: `docs/submissions/shared/founder-decisions.md`. Rules 1–10 apply to every entry.
