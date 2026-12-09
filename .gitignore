@@ -54,3 +54,5 @@ docs/Researches/quest - info/
 # Build caches
 *.tsbuildinfo
 apps/desktop/renderer/dist/
+
+.DS_Store

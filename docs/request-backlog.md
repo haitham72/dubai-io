@@ -79,6 +79,7 @@ Written by the `feature-ledger` skill (`.claude/skills/feature-ledger/SKILL.md`)
 
 | date | feature | decision | note | status |
 |---|---|---|---|---|
+| 9 Dec | Contest registration (one-time participant form) | done | Founder submitted it 9 Dec with Dubai-io's answers, all three categories ticked, the newcomer-story "Why join". Answers: `docs/plan/personal/application.md`. Open: organiser email (deadline day, adding entries 2–3); fleet and social names (suggested Qafila, Hayy). | done |
 | 9 Dec | Docs consolidation: one `docs/plan/` folder per entry, 1–3 files each | implement (done) | D26. `docs/` went from 159 tracked files to about 20; older docs in tag `archive/docs-2026-12-09`. No new docs without founder OK. | done |
 | 9 Dec | Dubai-io skills for the user's business/freelance work (mail, calendar, work chat such as Slack) via the harness | implement | D26. Queued with the harness slices; the contest pitch stays personal; rules 6–7 apply. Concept: `design/09-12-2026/round2/r2_07b_business_skills.png`. | queued |
 | 9 Dec | Personal (D25): Dubai-io + desktop status bar (Windows/macOS) + the harness as a secondary capability ("builds small personal tools from your memory") | implement | Supersedes D24's harness line. The January video shows the harness only if one personal tool works end to end by about 20 Dec. Working doc: `docs/plan/personal/` (review in addendum §15). | active |

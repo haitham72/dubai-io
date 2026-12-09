@@ -4,6 +4,7 @@ Single current-state file. Scope: `PLAN.md`. Open requests: [request-backlog.md]
 
 ## Direction (9 Dec 2026, D26)
 
+- **9 Dec 2026:** contest registration submitted by the founder (one-time participant form; all three categories). Next: email the organisers for the exact deadline and how to add the 2nd and 3rd entries; pick the fleet and social names; record videos 22–26 Dec; submit by ~30 Dec.
 - **9 Dec 2026 (D26):** `docs/` consolidated to about 20 files (`docs/plan/` = one folder per entry; older docs in tag `archive/docs-2026-12-09`). Registration is a one-time sign-up with Dubai-io's answers; entries are submitted separately later. Fleet not deployed.
 - **9 Dec 2026 (D25):** Personal = `Dubai-io` + desktop status bar, with the harness as a secondary capability (`plan/personal/`); Business = the fleet in `HAV` (phase 02 planning merged through 2C, phase 03 live operations proposed); Societal = open ("/dubai"). Founder-decisions D25.
 - **9 Dec 2026 (D24):** January portfolio locked: Personal = `Dubai-io` (memory + Grok-style chat + Dots, no harness); Business = `Luna Fleet`; Societal = `Dubai-io Social`. The harness + IDE is LATER. Founder-decisions D24.
@@ -18,7 +19,7 @@ All 3 products and 9 client targets (Expo Go iPhone, website, Electron desktop f
 - **Docs cleanup (`baf70a6`):** tracked markdown reduced from 330 to 175 files.
 
 - **GrepMem pilot (`G:\Haitham\lab-data\grepmem-pilot\`, outside git):** standalone harness verified (8/8 synthetic). Per-export 7-day snapshot rebuilt on isolated owner `grepmem-pilot-2611` across 2 scoped chats (271 messages imported, 4 skipped; Chrome history: no; founder written OK for `claude -p` Haiku medium for this pilot only). Currently **blocked** on 8 extraction jobs stuck leased by Docker workers (`temporal-memory-worker-p0-1`, `worker-p1-1`, `beat-1`), which lack host `claude` CLI (`FileNotFoundError: 'claude'`). Fix: stop Docker worker/beat containers and run host Celery workers (`scripts/dev/start-all.ps1` does this automatically), requeue the 8 jobs until `facts > 0` + idle, redraft 24 prompts, then founder approval -> benchmark -> Lower pilot owner -> aggregate report to Claude.
-- **Waiting on founder:** 13-check closed-Wi-Fi 3×3 test run (`apps/memory/upgrade/prompts/HANDOFF_integrator_2026-11-26b_testing.md` §3), GrepMem prompt approval after redraft, contest portal registration + prayer widget wording, and OpenAI model selection (`gpt-6-luna` is latest `luna`; `gpt-6.2-sol` / `gpt-6.2-astra` available).
+- **Waiting on founder:** 13-check closed-Wi-Fi 3×3 test run (`apps/memory/upgrade/prompts/HANDOFF_integrator_2026-11-26b_testing.md` §3), GrepMem prompt approval after redraft, prayer widget wording (contest registration **submitted 9 Dec**: one form, Dubai-io's answers, all three categories), and OpenAI model selection (`gpt-6-luna` is latest `luna`; `gpt-6.2-sol` / `gpt-6.2-astra` available).
 - **Next queue (post-testing):** `dev/dubai-io` desktop screen-time widget then Google Drive + memory; `dev/community` fail-closed `demo_fixture` guard follow-up from PR #15; `dev/messenger` idle.
 
 Engine: `temporal_note` (`docs/plan/Memory/memory.md` §18). Delivery matrix: `PLAN.md` §0. Treat the 16–18 Nov lab results below as historical.
