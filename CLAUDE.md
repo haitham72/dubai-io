@@ -6,9 +6,9 @@ This monorepo contains the contest workspace for **Dubai-io** (Personal: memory 
 
 - **Canon, in order:** this file → `PLAN.md` (identity, founder decisions, IN / LATER / NEVER, contest facts, demo arc) → `ARCHITECTURE.md` (contracts, state machine, memory §7) → `docs/status.md` (current state, run commands, keys). Open founder requests: `docs/request-backlog.md`.
 - **Active build (17 Nov):** the headless Know / Notice / Do pipeline — guide `apps/api/app/lab/CLAUDE.md`.
-- **Specs on demand:** `docs/docs-map.md` §4–5 says which spec to read for which piece.
+- **Plans:** `docs/plan/README.md`: one folder per contest entry (`personal/`, `business/`, `societal/`), 1–3 files each. Shared memory design: `docs/plan/Memory/memory.md`.
 - **Nested folder guides:** `apps/api/CLAUDE.md`, `apps/site/AGENTS.md`, `apps/web/CLAUDE.md` (frozen tree), `supabase/CLAUDE.md`, `design/CLAUDE.md` (read before any design frame), `docs/CLAUDE.md`, `docs/connectors/README.md`, `docs/services/intake.md`.
-- **`docs/archive/` is historical** — don't read it unless the founder asks. Old versions of rewritten docs: `git show main:<path>`.
+- **Older docs** (specs, reviews, handoffs, the former `docs/archive/`) left `main` on 9 Dec (D26) and live in git tag `archive/docs-2026-12-09`: `git show archive/docs-2026-12-09:<path>`. Don't read them unless the founder asks.
 
 Do not read every doc up front. Nested `CLAUDE.md` files govern their folder; the rules below always apply. Done work lives in git history; this file stays a router.
 
@@ -61,8 +61,7 @@ apps/web/          Original mobile app PWA — FROZEN, the reference (tag mobile
 apps/ios/          Native SwiftUI client — STOPPED 23 Oct (history only; iPhone is now apps/mobile in Expo Go)
 scripts/           Local ingestion pipelines (Gmail 50k tokens, YouTube 4-feed, local browser history, dev sessions, two-tower)
 supabase/          Migrations, local project config
-docs/              Status, backlog, specs, services/
-docs/archive/      Historical docs — not authoritative
+docs/              Status, backlog, plan/ (one folder per entry), services/, connectors/ (~20 files; no new docs without founder OK)
 design/            Screen references (founder files), locked Quest references (`design/references/quest/`), interactive demo mockups (`design/demo/`)
 ```
 
@@ -76,13 +75,13 @@ design/            Screen references (founder files), locked Quest references (`
 
 ## Contest submissions (updated 9 Dec 2026, D23–D25)
 
-Three entries for the January 2027 submission (`docs/submissions/jan-2027/README.md`). **Dubai-io** (Personal) and the Societal entry (direction open, D25) share one verified `user_id` and `temporal_note` memory; the fleet entry (Business) lives in its own repo (`github.com/haitham72/HAV`) with zero personal memory. The harness is part of Dubai-io as a secondary capability (D25).
+Three entries for the January 2027 submission (`docs/plan/README.md`). **Dubai-io** (Personal) and the Societal entry (direction open, D25) share one verified `user_id` and `temporal_note` memory; the fleet entry (Business) lives in its own repo (`github.com/haitham72/HAV`) with zero personal memory. The harness is part of Dubai-io as a secondary capability (D25).
 
 | Track | Entry (Working Name) | Folder / Pack |
 |---|---|---|
 | Shared: identity, memory bridge, cross-app contract | — | `apps/api/app/identity`, `apps/api/app/memory_bridge`, `docs/submissions/shared/` |
-| Best Personal AI Agent | Dubai-io | `apps/mobile`, `apps/desktop`, `apps/api`, `apps/memory`, `docs/plan/dubai-io harness/`, `docs/submissions/jan-2027/01-personal-dubai-io.md` |
-| Best Business AI Agent | Luna Fleet (working name) | Separate repo `github.com/haitham72/HAV` (next phase: `Plan/plans/FLEET_LIVE_OPS_PHASE_03.md`); pack `docs/submissions/jan-2027/02-business-luna-fleet.md` |
-| Best Societal AI Agent | Open (D25): "/dubai" story | `apps/community`, `apps/messenger`; pack `docs/submissions/jan-2027/03-societal-dubai-io-social.md` (rewrite once decided) |
+| Best Personal AI Agent | Dubai-io | `apps/mobile`, `apps/desktop`, `apps/api`, `apps/memory`, `docs/plan/personal/`, `docs/plan/personal/application.md` |
+| Best Business AI Agent | Luna Fleet (working name) | Separate repo `github.com/haitham72/HAV` (next phase: `Plan/plans/FLEET_LIVE_OPS_PHASE_03.md`); pack `docs/plan/business/application.md` |
+| Best Societal AI Agent | Open (D25): "/dubai" story | `apps/community`, `apps/messenger`; pack `docs/plan/societal/application.md` (rewrite once decided) |
 
-Start every feature branch from `main`. The integrator verifies the applicable gates and merges finished branches into `main` (D16). Available agents: Gemini, Codex (half volume), Devin; Muse is unavailable. Read `docs/submissions/README.md` and `docs/submissions/CLAUDE.md` first: entry guides, owned vs read-only paths, gates, and the Messenger's IP and naming gate. Founder answers: `docs/submissions/shared/founder-decisions.md`. Rules 1–10 apply to every entry.
+Start every feature branch from `main`. The integrator verifies the applicable gates and merges finished branches into `main` (D16). Available agents: Gemini, Codex (half volume), Devin; Muse is unavailable. Read `docs/plan/README.md` and the entry's folder first; the Messenger naming gate is in `docs/plan/societal/plan.md` §6. Founder answers: `docs/submissions/shared/founder-decisions.md`. Rules 1–10 apply to every entry.

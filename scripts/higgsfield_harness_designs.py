@@ -1,6 +1,6 @@
 """Generate Dubai-io harness/expansion design concepts with the Higgsfield CLI (gpt_image_2_5, flare).
 
-Run from anywhere: python3 scripts/higgsfield_harness_designs.py
+Run from anywhere: python3 scripts/higgsfield_harness_designs.py [round1|round2|round2fix]
 Outputs PNGs to design/09-12-2026/higgsfield/; raw CLI JSON goes to a temp dir (not the repo).
 First set: 9 Dec 2026, ~2.25 credits per image. Edit JOBS/STYLE to regenerate.
 """
@@ -8,7 +8,8 @@ import json, re, subprocess, sys, tempfile, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "design" / "09-12-2026" / "higgsfield"
+SET = sys.argv[1] if len(sys.argv) > 1 else "round1"
+OUT = Path(__file__).resolve().parents[1] / "design" / "09-12-2026" / {"round1": "higgsfield", "round2": "round2", "round2fix": "round2"}[SET]
 RAW = Path(tempfile.gettempdir()) / "higgsfield_raw"
 OUT.mkdir(parents=True, exist_ok=True); RAW.mkdir(parents=True, exist_ok=True)
 
@@ -48,8 +49,73 @@ JOBS = {
      "Under them a thin policy rail: Retrieve first → Typed slots → Verify → Honest status. Title 'One harness, templates at every level'. Ivory background, near-black ink, sand-gold accent, flat line icons."),
 }
 
+
+# Round 2 (9 Dec, later): iOS-modern like the Claude/ChatGPT desktop apps; fixes the review in
+# docs/plan/personal/architecture.md §15.3 (synthetic user, no brand or government marks, honest statuses).
+STYLE2 = (" Modern 2026 macOS desktop app UI screenshot in the style of the Claude and ChatGPT desktop apps: iOS-modern, calm neutral light greys and white, "
+          "SF-style system font, left sidebar with recent sessions, centered content column, optional right inspector, subtle 1px separators, 12px rounded corners, "
+          "absolutely no drop shadows, generous whitespace, crisp legible English text, 16:9. Synthetic demo user named Karim shown as an initials avatar (no real face photo). "
+          "A small 'Demo data' pill in the header. No real brand logos or product names, no government emblems or logos, no flags, no religious symbols, no city skyline banners.")
+JOBS2 = {
+ "r2_01_today": ("Desktop 'Today' screen of a personal AI assistant for Dubai residents. Sidebar: New task, Today (active), Assistant, Memory, Workspace, Skills, Sources. "
+     "Header 'Wed 9 Dec' and 'Good morning, Karim', a composer 'Ask or delegate anything…'. A 'Needs you' row with two items: 'Approval needed — Fine appeal inquiry: draft ready' and 'Car insurance renews in 5 days'. "
+     "Then a 2-column feed of compact cards with small neutral illustrations: 'Your game's new season patch is live — 3 changes to your main role', 'New open-source agent framework matches your Projects notebook', "
+     "'Electricity and water bill due Thu · AED 412 estimate', 'Team sync 10:00 · Business Bay', and a card 'I noticed you watched motorsport videos this week — more of this?' with buttons Confirm and Not really. "
+     "Right inspector 'Why this appeared' with rows 'Mail · 2 messages', 'Calendar · Thu 10:00', 'Watch history · 6 videos this week' and buttons Useful, Not interested, Lower."),
+ "r2_02_status_bar": ("A macOS desktop with an abstract soft gradient wallpaper. Just below the menu bar at top centre, a small black rounded pill reading 'Next: Car insurance · 5 days'. "
+     "Next to it the same pill expanded into a compact panel: 'Next deadline — Car insurance renews Mon 14 Dec', 'Today's Dots — 3 new', 'Running — Fine appeal: waiting for your approval' with a Review button, and 'Quiet hours 22:00–07:00'. "
+     "A smaller inset at bottom right shows the same pill floating above a Windows 11 taskbar. Caption text 'Desktop status bar'. Minimal, elegant, iOS-modern."),
+ "r2_03_task_honest": ("Desktop Assistant session. A tinted user message box: 'I got a parking fine I think is wrong. Can you help me appeal?'. The assistant replies in plain text with a short plan: "
+     "'Found the fine notice in Mail (1 message)' with a check, 'Drafted an inquiry' with a check, 'Send — needs your approval', 'Track the reply'. "
+     "Below it a white approval card listing exactly what will be sent: 'To: customer-service address from the fine notice', 'Subject: Request to review fine', a short body preview, attachments 'fine_notice.pdf' and 'photo.jpg', buttons 'Send inquiry' and 'Edit'. "
+     "Right inspector 'Task' with a vertical timeline: Request received, Information gathered, Draft ready, 'Awaiting your approval' highlighted as current, then a greyed 'Waiting for reply'. A status chip 'Awaiting approval'. No success or confirmed state anywhere."),
+ "r2_04_personal_tool": ("Desktop Workspace in a simple resident view, not a code editor: tabs Plan, Preview, Review. Left chat: user asks 'Track my renewals'. "
+     "Plan list: 'Use a tested tracker template' with a check, 'Fill from your memory: Emirates ID — expires 15 Mar 2027 (You told me), Car registration — 10 Jan 2027 (from Mail), Car insurance — 14 Dec 2026 (from Mail)', 'Add a reminder 7 days before each'. "
+     "Centre: live preview of a clean 'Renewals' tracker app with three rows and coloured due-date chips. Right 'Review' panel titled 'Allow these changes?' listing 'Create a renewals tracker (3 files)', 'Save 3 items from memory', 'Checks: 3 of 3 passed', with buttons Allow and Not now."),
+ "r2_05_memory": ("Desktop 'Memory' screen. Left list of seven notebooks with counts: Career, Learning, Projects, People, Events, Home & money, Travel. "
+     "Centre: the 'Home & money' notebook with a short summary, a section 'You told me' with two fact rows each with a small source chip, and a section 'I noticed' with three guess rows, each showing confidence (low or medium), an evidence count, and buttons Confirm, Edit, Not true, Lower. "
+     "Right panel 'Sources' with timestamped rows (Mail, Calendar, Chat export). Calm, readable, iOS-modern."),
+ "r2_06_sources": ("Desktop 'Sources & privacy' screen with simple generic icons only. Rows: 'Mail — read-only · connected · last sync 08:10', 'Calendar — connected · last sync 08:10', "
+     "'Chat export — manual import · 57 weeks · voice and media not read', 'Watch history — imported file · 2 Dec', 'Browser history — this computer only · selected sites', "
+     "'Work chat — available as a skill · not connected'. Each row with a toggle or a Manage button. Right panel 'What I remember' with actions Lower, Export, and 'Delete my data'."),
+ "r2_07_business_skills": ("Desktop 'Skills' screen of the same personal assistant, split into two sections 'Personal' and 'For your business'. Cards: 'Freelance invoices from Mail → tracker', 'Weekly work-chat digest', "
+     "'Client follow-up reminders', 'Receipts to an expense sheet', 'Bill due dates to calendar'. Each card shows small input chips (Mail, Calendar, Work chat) and a badge 'Asks before sending'. "
+     "A selected skill opens a right panel with its steps and the exact permissions it needs. Generic icons only."),
+ "r2_08_iphone": ("Two iPhone screens side by side on a light neutral canvas, iOS-modern like a modern AI chat app on iPhone. Left phone: 'Today' with a 'Needs you' row and three compact Dots cards. "
+     "Right phone: a chat where the assistant shows a white approval card 'Send inquiry?' with the exact recipient, subject and attachments and buttons Send and Edit. Synthetic user Karim, initials avatar."),
+}
+
+# Round 2 fixes (9 Dec): weekday, AED + 2026, skill sections, true iPhone layout.
+STYLE_PHONE = (" Modern 2026 iPhone app UI, iOS-modern like a modern AI chat app on iPhone: single-column layout, large title, bottom tab bar, "
+               "SF-style system font, calm neutral light greys and white, 1px separators, rounded cards, absolutely no drop shadows, crisp legible English text. "
+               "Synthetic demo user named Karim shown as an initials avatar. A small 'Demo data' pill. No real brand logos, no government emblems, no flags, no religious symbols.")
+JOBS2_FIX = {
+ "r2_02b_status_bar": ("A macOS desktop over an abstract soft gradient wallpaper, no app window open. The menu bar clock reads 'Wed 9 Dec 10:24'. Just below the menu bar at top centre, "
+     "floating over the wallpaper, a small black rounded pill reading 'Next: Car insurance · 5 days'. Beside it the same pill expanded into a compact panel with rows: "
+     "'Next deadline — Car insurance renews Mon 14 Dec', 'Today's Dots — 3 new', 'Running — Fine appeal: waiting for your approval' with a Review button, and 'Quiet hours 22:00–07:00'. "
+     "A smaller inset at bottom right shows the same pill floating above a plain Windows-style taskbar with generic icons and the clock 'Wed 9 Dec'. Caption 'Desktop status bar'."),
+ "r2_05b_memory": ("Desktop 'Memory' screen. Left list of seven notebooks with counts: Career 42, Learning 28, Projects 36, People 24, Events 18, Home & money 33, Travel 21. "
+     "Centre: the 'Home & money' notebook with a one-paragraph summary. Section 'You told me' with two fact rows, each with a chip 'You said in chat · 2 Dec 2026': "
+     "'You rent your apartment for AED 7,000 a month' and 'You are saving AED 90,000 for a home deposit'. Section 'I noticed' with three guess rows, each with confidence Low or Medium, "
+     "a line 'Seen on 2 separate days' and buttons Confirm, Edit, Not true, Lower: 'You may be spending more on food delivery than you intend', "
+     "'You may want to compare car insurance quotes before 14 Dec', 'Your electricity and water bill rose in November'. "
+     "Right panel 'Sources' with rows dated Nov–Dec 2026 (Mail, Calendar, Chat export), all amounts in AED."),
+ "r2_07b_business_skills": ("Desktop 'Skills' screen of a personal assistant with two sections. Section 'Personal': cards 'Bill due dates to calendar' and 'Receipts to an expense sheet'. "
+     "Section 'For your business': cards 'Freelance invoices from Mail → tracker', 'Weekly work-chat digest', 'Client follow-up reminders'. "
+     "Each card shows small input chips (Mail, Calendar, Work chat, Tracker) and a badge 'Asks before sending'. The selected card 'Freelance invoices from Mail → tracker' "
+     "opens a right panel with 4 numbered steps and 'Required permissions': 'Read your mail (read-only)' and 'Add rows to your tracker'. Generic icons only."),
+ "r2_08b_iphone": ("Two iPhone screens side by side on a light neutral canvas, each a true iPhone layout with a bottom tab bar (Today, Chat, Memory, Skills) and no sidebar. "
+     "Left phone: large title 'Today', a 'Needs you' card 'Fine appeal — draft ready, needs your approval', then three Dots cards: 'Car insurance renews in 5 days', "
+     "'Electricity and water bill due Thu · AED 412 estimate', 'Your game's new season patch is live'. "
+     "Right phone: a chat; a tinted user bubble 'Help me appeal my parking fine'; the assistant's plain-text reply; a white approval card 'Send inquiry?' with "
+     "'To: customer-service address from the fine notice', 'Subject: Request to review fine', attachments 'fine_notice.pdf' and 'photo.jpg', and buttons Send and Edit."),
+}
+SETS = {"round1": (JOBS, STYLE), "round2": (JOBS2, STYLE2), "round2fix": (JOBS2_FIX, STYLE2)}
+
+ACTIVE_JOBS, ACTIVE_STYLE = SETS[SET]
+
 def run(name):
-    cmd = ["higgsfield", "generate", "create", "gpt_image_2_5", "--prompt", JOBS[name] + STYLE,
+    cmd = ["higgsfield", "generate", "create", "gpt_image_2_5", "--prompt", ACTIVE_JOBS[name] + (STYLE_PHONE if "iphone" in name else ACTIVE_STYLE),
            "--aspect_ratio", "16:9", "--quality", "high", "--resolution", "2k", "--variant", "flare",
            "--wait", "--wait-timeout", "10m", "--json"]
     p = subprocess.run(cmd, capture_output=True, text=True)
@@ -63,5 +129,5 @@ def run(name):
     return f"{name}: {dst}"
 
 with ThreadPoolExecutor(8) as ex:
-    for r in ex.map(run, JOBS):
+    for r in ex.map(run, ACTIVE_JOBS):
         print(r, flush=True)

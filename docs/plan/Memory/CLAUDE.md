@@ -16,7 +16,7 @@
 | `ARCHITECTURE.md` §7 | Memory contracts |
 | `apps/api/app/lab/CLAUDE.md` | Lab pipeline + mamty-hindsight playbook |
 | `docs/plan/Memory/memory.md` §20 | Historical backfill queue (lab and older backfill/brief docs are context only) |
-| `docs/plan/morning-brief.md` §8 | Cards, ScopeGuard, generators |
+| `docs/plan/personal/plan.md` §8 | Cards, ScopeGuard, generators |
 | `docs/references/residence-ontology-tree.md` | Fine topic spine IDs |
 | `docs/references/recommender-plan.md` | Interest weights (superseded in part by morning-brief) |
 

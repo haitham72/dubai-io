@@ -27,7 +27,7 @@ Every step reads the previous step's output from `<dir>`, writes readable report
 | `tree` | Two-step label-only assignment (`tree_assign.py`: label → group → 7 life themes + `Everyday life`/`Other`), outputs `tree.md` (Mermaid mindmap), `graph.md` (Mermaid co-occurrence graph), and `graph.json` | **Built** |
 | `eval-quality`, `eval-queries`, `eval-search` | Structural checks + LLM judge + 12 query-layer invariants + S0–S5 self-retrieval benchmark across EN/AR/KW queries (`evaluate.py`) | **Built** |
 
-**Next steps (per `PLAN.md` §2, 16 Nov):** (1) Thin end-to-end slice on the 10-table Postgres schema (`docs/Researches/memory-research-2026-11.md`) · (2) Hindsight/Graphiti verdict step (`unrelated | repeats | changes | ends`) with end-dates · (3) Minimal UI (progress bar, tree, ask box, Confirm/Forget) · (4) Live Gmail + Calendar join · (5) Daily Notice push / Morning Brief (`docs/plan/morning-brief.md` §8 proactive card generators + `ScopeGuard`) · (6) Do task threads (`docs/plan/journeys.md`).
+**Next steps (per `PLAN.md` §2, 16 Nov):** (1) Thin end-to-end slice on the 10-table Postgres schema (`docs/Researches/memory-research-2026-11.md`) · (2) Hindsight/Graphiti verdict step (`unrelated | repeats | changes | ends`) with end-dates · (3) Minimal UI (progress bar, tree, ask box, Confirm/Forget) · (4) Live Gmail + Calendar join · (5) Daily Notice push / Morning Brief (`docs/plan/personal/plan.md` §8 proactive card generators + `ScopeGuard`) · (6) Do task threads (`docs/plan/personal/plan.md`).
 
 Score every run into `<dir>/scores/<date>-<step>.json` so a prompt or model change gives a number. Compare a cheap and a strong model on the same chat before choosing.
 
@@ -37,7 +37,7 @@ Score every run into `<dir>/scores/<date>-<step>.json` so a prompt or model chan
   - **Calendar (`.ics`):** Unfold RFC 5545 continuation lines (`\r?\n[ \t]`), scan `BEGIN:VEVENT...END:VEVENT`, extract `SUMMARY`, `DTSTART`, `RRULE`, `UID`, and `DESCRIPTION` into `connector_records` (`source='google_calendar'`, `source_ref='{file}#{UID}'`).
   - **Contacts (`.vcf`):** Scan `BEGIN:VCARD...END:VCARD`, extract `FN`, `BDAY` (normalised to `YYYY-MM-DD` dated birthday facts with `fact_key='{person}|birthday'`), and `NOTE` (`source='google_contacts'`).
   - **My Activity (`MyActivity.json`, if opted-in for activity counts per `PLAN.md` §2):** Parse `{header, title, titleUrl, time}` into activity counts (counted per channel/month, not narrated).
-  - **External signal feed (`signals_feed.jsonl`):** Normalised `{time, title, url, kind: 'price'|'program'|'news', product, price}` rows for matching against owned devices and implied wishlists in `docs/plan/morning-brief.md` §8.
+  - **External signal feed (`signals_feed.jsonl`):** Normalised `{time, title, url, kind: 'price'|'program'|'news', product, price}` rows for matching against owned devices and implied wishlists in `docs/plan/personal/plan.md` §8.
 - **Forward/reply-normalised content hash dedupe:** Compute `content_hash = sha1(norm_text[:500] + "|" + YYYY-MM-DD)` (after stripping `^(re|fwd?):\s*` and collapsing whitespace) so forwarded messages, quoted replies, or re-exported files link via `duplicate_of` instead of double-counting.
 - **Persistent `forget_rules` ingestion blocklist:** Store user forget rules in `forget_rules(id, kind, value, created_at)` where `kind IN ('item', 'person', 'entity', 'category', 'thread', 'text')`. Apply rules both retroactively (`forgotten_at` + vector purge) and at ingestion (`is_blocked()`) so a forgotten person, thread, or phrase is never re-ingested on a subsequent export or sync. (Per `§R-ND`, never auto-delete items by age; age uses decay with a floor.)
 - **Append-only fact supersession (`fact_key` / `superseded_by`):** When a newly ingested item carries `(fact_key, fact_value)` that contradicts the latest active row for the same `fact_key` (`prev.fact_value != new.fact_value`), set `prev.superseded_by = new.id` and `prev.superseded_at = now` while keeping the older row queryable for `fact_history(fact_key)` and `{domain}.change` cards.
@@ -73,7 +73,7 @@ Rule 9 (hypotheses only; never infer health, religion, ethnicity, nationality-as
 
 - 16 Nov memory benchmark & 10-table Postgres DDL: `docs/Researches/memory-research-2026-11.md`
 - Fine taxonomy + never-infer leaves + theme rollup: `docs/references/residence-ontology-tree.md`
-- Morning brief & daily-card ranker: `docs/plan/morning-brief.md`, `docs/references/recommender-plan.md`, `docs/references/reading-source-register.md`
+- Morning brief & daily-card ranker: `docs/plan/personal/plan.md`, `docs/references/recommender-plan.md`, `docs/references/reading-source-register.md`
 - Connectors & provider policy: `docs/connectors/README.md`, `docs/references/api-catalog.md`, `ARCHITECTURE.md` §14
-- Do-pillar journeys, Sam Resident pack & 17-ask dogfood matrix: `docs/plan/journeys.md`, `docs/plan/domain-agents.md`
+- Do-pillar journeys, Sam Resident pack & 17-ask dogfood matrix: `docs/plan/personal/plan.md`, `docs/plan/personal/plan.md`
 - Every doc and its status: `docs/docs-map.md`

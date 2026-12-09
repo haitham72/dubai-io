@@ -255,7 +255,7 @@ def test_ac2_card_lifecycle_state_machine_and_honest_reminder_label():
     assert reminder["label"] == "reminder saved — delivery not yet enabled"
     assert "reminder set" not in reminder["label"].lower()
 
-    brief_doc = (REPO_ROOT / "docs" / "plan" / "morning-brief.md").read_text(encoding="utf-8")
+    brief_doc = (REPO_ROOT / "docs" / "plan" / "personal" / "plan.md").read_text(encoding="utf-8")
     assert "reminder saved — delivery not yet enabled" in brief_doc
     for st in ("new", "seen", "actioned", "dismissed", "resolved"):
         assert st in brief_doc
