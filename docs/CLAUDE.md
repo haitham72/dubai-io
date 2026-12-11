@@ -11,7 +11,7 @@ Canon lives at the repo root (`CLAUDE.md`, `PLAN.md`, `ARCHITECTURE.md`, `README
 | Founder decisions D1–D27, cross-app memory contract | `submissions/shared/` | Add decisions at the end; mark superseded ones, never delete. |
 | Connectors | `connectors/README.md` | A test checks it against the registry. |
 | Service intake and cases | `services/` | Follow `services/intake.md`; never write a case into `PLAN.md`. |
-| External review prompts and reports (temporary) | `reviews/` | `README.md` holds the 3 prompts; reports land as `<project>-<llm>.md`. Claude synthesises them into each `plan.md`, then removes the reports from `main`. |
+| External review prompts and reports (temporary) | `reviews/` (flushed 11 Dec; recreate only for a new review round) | Prompts: `git show fd6bb96:docs/reviews/README.md`. Reports land as `<project>-<llm>.md`. Claude synthesises them into each `plan.md`, then removes the reports. Earlier rounds: commits `b569dae`, `fd6bb96`. |
 | Contest rules (official text) | `Researches/contest.md` | Input, not canon. |
 | Privacy and memory FAQ | `PRIVACY_AND_MEMORY_FAQ.md` | Rule 9 cites it. |
 

@@ -5,7 +5,7 @@ Consolidated 9 Dec 2026 (D26). Each entry keeps 1–3 files. Every older plan, s
 | Folder | Entry | Files |
 |---|---|---|
 | [`personal/`](personal/) | Best Personal AI Agent: **Dubai-io** | [plan.md](personal/plan.md) · [architecture.md](personal/architecture.md) (harness + desktop) · [application.md](personal/application.md) |
-| [`business/`](business/) | Best Business AI Agent: **Masar** (the fleet) | [application.md](business/application.md). Plans and architecture live in the `HAV` repo |
+| [`business/`](business/) | Best Business AI Agent: **Masar** (proposed 11 Dec, draft D29: a Dubai company operations agent; fleet is the first pack) | [plan.md](business/plan.md) · [application.md](business/application.md). Code-level fleet plans stay in the `HAV` repo |
 | [`societal/`](societal/) | Best Societal AI Agent: **Majlis** (community agent + local makers, D27) | [plan.md](societal/plan.md) · [application.md](societal/application.md) · [ip-and-baseline.md](societal/ip-and-baseline.md) |
 | [`Memory/`](Memory/) | Shared memory engine (Personal + Societal) | `memory.md`, `CLAUDE.md`, `_archive/` (**protected Quest references; never move**) |
 
@@ -82,3 +82,12 @@ Verify every item below before clicking Submit on any entry:
 - [ ] **T&C §2 Data Protection:** Zero real personal, customer, or organizational data in screenshots or demo videos. All demo datasets carry visible `Demo data` / `Synthetic dataset` indicators.
 - [ ] **Honest Claims:** Never claim a live government integration (e.g., UAE MIRA, RTA, DEWA, UAE PASS) or live payment where only a sandbox or draft handoff exists.
 - [ ] **Dubai Trade License Note (T&C §1):** Not needed to apply or compete; only required if selected as a category winner to disburse the USD 150,000 grant.
+
+## 5. Integrator pre-merge checklist (January recording builds)
+
+Moved here from `docs/reviews/README.md` when `docs/reviews/` was flushed on 11 Dec. The review prompts are at `git show fd6bb96:docs/reviews/README.md`.
+
+- **Before merging:** before merging any review branch or recording build into `main`, the integrator runs a local `/code-review` pass on the branch diff (any plan; no hosted setup needed).
+- **Record:** the branch, the findings count by severity, and what happened to each finding (fixed, or accepted with a reason).
+- **Scope:** the pass covers bugs and vulnerabilities only. The report-format checks (claims vs code, T&C scrub gates, tests run) still apply unchanged, and a clean review approves nothing by itself.
+- **Hosted Code Review:** stays a post-contest decision. If it is ever enabled, bill it to a personal organisation, not an employer's (T&C 10.4).

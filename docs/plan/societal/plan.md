@@ -1,6 +1,6 @@
 # Majlis (Societal entry) — Plan
 
-**Status:** locked 9 Dec 2026 (D27)
+**Status:** locked 9 Dec 2026 (D27); January cut and review findings merged 11 Dec (two review batches, last section)
 **Track:** Best Societal AI Agent (`docs/Researches/contest.md`)
 **Older docs:** live in git tag `archive/docs-2026-12-09`. Read one with `git show archive/docs-2026-12-09:<path>`.
 
@@ -55,15 +55,21 @@ Built status comes from the earlier plan, the READMEs and the founder logs (24 N
 
 ### To build by about 20 Dec
 
-| Job | Build | Reuses |
-|---|---|---|
-| 1 | Retrieval over residents' posts, citation chips, "not enough evidence" path, route the open question to a group. | Community Answer, Discovery |
-| 2 | Help-request object created from a post or chat; routing to a group or opt-in volunteers; approval card; chat opens from the post; scheduler follow-up. | Group Organizer, Messenger chat, scheduler/outbox |
-| 3 | Safety pass before publish with a visible reason, held state, reviewer queue and log. One visible false positive handled well. | `moderation.py`, `sensitive.py` |
-| 4 | Thread summary with message-level citations. | Messenger Decision Keeper |
-| 5 | Maker profile, licence confirmation step, campaign posts from the maker's own photos and templates, shop page with fixed prices, order request as a chat the maker confirms. | Community publish flow, Messenger chat |
-| 6 | Opt-in matching profile (interests, neighbourhood, life stage, languages, "community you'd like to connect with"), mutual-opt-in check, coarse area only, "Because…" chip. No inference from names, photos, language or messages. | Two-tower recommender, memory bridge |
-| All | Metrics panel fed by real events; `Demo data` on every seeded number. | Community API |
+Listed in build order. Status is from the 10 Dec reviews (commit 1738724).
+
+| Job | January | Status (10 Dec) | Build | Reuses |
+|---|---|---|---|---|
+| 3 | Must ship, first | Partly. Reports, flags and human resolve exist, but a post is written straight to `cm_posts`. `apps/api/app/community/routes.py:614-630`; `moderation.py:1-4` ("FLAGS ONLY"). | Safety pass before publish with a visible reason, held state, reviewer queue and log. One visible false positive handled well. | `moderation.py`, `sensitive.py` |
+| 1 | Must ship | Not found. Drafts cite an official-site allowlist, not residents' posts. `agents.py:53-56,411-424`. | Retrieval over residents' posts, citation chips with post IDs, "not enough evidence" path, route the open question to a group after approval. | Community Answer, Discovery, `/api/community/search` |
+| 5 | Must ship, third; thin slice | Not found. No maker, licence, shop or order code in `apps/api/app/community` or `apps/api/app/messenger`. | One maker template, licence tap with sourced wording, shop page with fixed prices, order card listing exact items and price, chat request, maker confirm or decline. No payment status. | Community publish flow, Messenger chat |
+| 2 | Conditional: route and open chat only | Not found. `agents.py:22` ("No messenger: no DM endpoints"); no help-request object; the community server mounts no scheduler or outbox (`apps/api/app/community/server.py`; `app/proactive` is not included). | Help-request object, routing to a group or opt-in volunteers, approval card, chat opens from the post, closes on a human reply plus the requester's "resolved". Scheduler follow-up only if the outbox pattern is copied in. | Group Organizer, Messenger chat, `app/proactive` pattern |
+| 4 | Cut from the video | Stub. Returns scope and citation IDs, no text. `apps/api/app/messenger/business.py:12-18`; decision keeper is a keyword stub. | If kept: a short summary where every line cites a message ID. | Messenger Decision Keeper |
+| 6 | Deferred to May | Not found. | Opt-in matching profile (interests, neighbourhood, life stage, languages, "community you'd like to connect with"), mutual-opt-in check, coarse area only, "Because…" chip. No inference from names, photos, language or messages. | Two-tower recommender, memory bridge |
+| All | Conditional | Not built. | Metrics panel fed by real events, never hand-typed; `Demo data` on every seeded number. | Community API |
+
+**January cut (all reviewers, 10 Dec).** Build 3, then 1, then 5. Job 2 (route and open chat) only if all three are green at 19 Dec. Not in January: job 6, job 4 on video, voice and video calls (legacy `call_log` stays frozen, D3), an Erlang/OTP chat backend (Messenger realtime stays FastAPI WebSocket, shared contract §2.3), push infrastructure, E2EE, AI stickers or images (D7), payments, P2P DMs in Community (D3), WhatsApp automation (manual export only), bidding, government integrations, ads.
+
+If time slips, cut in this order: job 2, the metrics panel, then the maker campaign down to one shop page. Always keep one cited answer, one held post with a human release, and one order that stays "Order requested" until the maker confirms.
 
 Known gaps from the sources: Community memory toggles were UI-only in the preview; Messenger was run on the founder's PC only (D13); the Messenger product name was never finalised and its retired name must not ship (D1); live cloud features were not re-verified after the rebrand.
 
@@ -90,6 +96,23 @@ There is no "Paid", "Delivered" or "Refunded" state in January. Handover and pay
 2. A model layer reads the post only to give the reason text. It cannot release a held post.
 3. A held post goes to the reviewer queue with the reason, the rule and the author's right to appeal.
 4. Every decision is logged. The metrics panel counts held, upheld and released.
+5. Direct posts and the agent's approved post (`agents.py:501-539`) go through one server-side hold decision. A held item stays out of the feed, search and source retrieval until a human releases it. If the screen is unavailable, it fails closed.
+6. Show it as a rule check with an appeal, never as a judiciary.
+
+### Answer path (job 1)
+
+- Retrieve permission-checked residents' posts by ID. Cite those IDs.
+- Post the draft only after approval of one named destination. Reuse the existing approved-draft action.
+- Private memory is not needed to answer a public question, so this path can be built while the memory proof runs.
+
+### Libraries (add nothing)
+
+- Retrieval: SQLite FTS5 or Postgres `tsvector` over `cm_posts`. No vector database.
+- Chat: the existing FastAPI WebSocket hub, `apps/api/app/messenger/hub.py`. No Matrix, ejabberd, Rocket.Chat, Stream or Sendbird.
+- Scheduler: copy the outbox pattern from `app/proactive` (`dedupe_key`, consent, quiet hours). No second scheduler.
+- Safety: `sensitive.py` and `moderation.py`. No third-party moderation API; a model never decides a verdict.
+- Maker: Next.js templates and the existing photo pipeline. No image generation, no payments.
+- Tests: pytest, Playwright and vitest, already in the tree.
 
 ### Matching safeguards (job 6)
 
@@ -106,17 +129,23 @@ There is no "Paid", "Delivered" or "Refunded" state in January. Handover and pay
 - `git diff --quiet mobile-pwa-baseline-2026-10-23 HEAD -- apps/web` passes: the original mobile app is not touched.
 - No screen shows "Paid", "Delivered" or an unearned "Confirmed". Every seeded number shows `Demo data`.
 - Founder visual sign-off on the demo screens (still open).
+- The touched suites are re-run on the recording commit. Quote only counts reproduced there (reviewers' counts differ, see the last section).
+- The scrub list (last section) is clear on the recorded commit, including frames, captions, voices, sample links and the deck.
+- Adult access is enforced in the backend on every demo surface, Messenger chat included, not only in memory (`apps/api/app/messenger/routes_chat.py:30-68`).
+- Demo isolation: a separate synthetic owner and database; never the founder's real vault; the video must not imply one continuous user across Dubai-io, Majlis and Masar. The bridge may default to a fake client (`apps/api/app/memory_bridge/config.py:24-49`). If cross-app consent is shown, run the HTTP bridge on Postgres with a consent and a revocation check. If not, keep Majlis off personal memory.
+- Internal checkpoint 18 Dec: footage of jobs 3 and 1 and a small tester run.
+- The organisers' written answer on earlier code is in hand, or the 10.4 declaration is held (open question 7).
 
 ## 4. January demo script
 
 One end-to-end story. Synthetic users only. Every seeded item wears `Demo data`; any trigger the user did not cause wears `Demo trigger`.
 
 1. **Job 1.** A synthetic newcomer asks, "How do I find a good family doctor near Dubai Marina?" Majlis answers from two residents' posts with citation chips. A second question has no good source. Majlis says so and routes it to the right group.
-2. **Job 2.** The newcomer asks for help moving house. Majlis proposes a group and two opt-in volunteers, shows the approval card with the exact fields shared, and opens a chat on approval. The next day a follow-up reminder lands in the chat. The request closes only when a human replies and the requester marks it resolved.
+2. **Job 2 (conditional, route and chat only).** The newcomer asks for help moving house. Majlis proposes a group and two opt-in volunteers, shows the approval card with the exact fields shared, and opens a chat on approval. The request closes only when a human replies and the requester marks it resolved. The next-day follow-up reminder is shown only if the outbox is built (`Demo trigger`); skip the chat hand-off if it is incomplete.
 3. **Job 5.** A synthetic home baker uploads her own photos. Majlis writes three campaign posts and a shop page with fixed prices. It asks her to confirm she holds a valid home-business licence before the shop goes live. A neighbour sends an order as a chat request. The status reads "Order requested" until the baker confirms. Nothing says "Paid".
-4. **Job 3.** A scam post and a political post are held before publishing, each with its reason. A moderator releases one false positive. The count updates.
+4. **Job 3.** A synthetic scam-pattern post and an innocuous post that trips a rule are held before publishing, each with its reason. A moderator releases the false positive. The count updates. No political or religious content on camera (T&C 2.5); political cases are tested, not shown (recommendation).
 
-Close on the metrics panel and the architecture card (approval, provenance, visible memory).
+Close on the metrics panel (only if it runs on real events) and the architecture card (approval, provenance, visible memory). Hide Stories and Feed chrome that reads as a WhatsApp or Meta clone, and voice and call chrome, so the agent is on screen.
 
 ## 5. Measurable impact
 
@@ -134,13 +163,15 @@ All numbers carry `provenance` and `as_of`. Seed numbers are `demo_fixture` and 
 | Families introduced to a community they chose | Mutual opt-in introductions that led to a chat |
 | Honesty counters | "No answer" cases, approval rejections, released false positives |
 
+Validation to record on synthetic cases (Codex): citation correct or honest abstention, time to route, held false positives and moderator releases. These are targets, not outcomes, until measured.
+
 ## 6. Rules
 
 | Rule | What it means for Majlis |
 |---|---|
 | T&C 2.4 | No copying or imitating third-party products. Independent look, names and copy. No third-party marks. |
-| T&C 2.5 | No political, religious or immoral content, and UAE law applies. Demo content stays neutral. The safety pass is a core job. |
-| T&C 10.4 | Sole ownership. No office-owned code, brand or assets (D1) and nothing from the contested sticker Builder (D6). |
+| T&C 2.5 | No political, religious or immoral content, and UAE law applies. Demo content stays neutral; a hold can be shown with an innocuous policy test. The safety pass is a core job, never shown as a judiciary. |
+| T&C 10.4 | Sole ownership. No office-owned code, brand or assets (D1) and nothing from the contested sticker Builder (D6). Keep a ledger of code, media, model weights, voices and dependencies (source revision, owner or permission, notices). Get the organisers' written answer on the pre-contest Messenger snapshot and on one shared platform behind three entries before attesting. |
 | Rule 1, 2 | No "Confirmed", "Paid" or "Delivered" without an authoritative event. Every number has provenance. Fixtures show `Demo data`. |
 | Rule 5 | Must never look official: independent identity, no government marks, no claim of a government integration. Say "built by a resident for residents". |
 | Rule 6, 7 | Every post, send, share or order request needs an approval card listing the exact fields. The agent fills data only. |
@@ -152,6 +183,7 @@ All numbers carry `provenance` and `as_of`. Seed numbers are `demo_fixture` and 
 | Payments | None in January. No "Paid" state. Fixed prices only: no bidding, quotes or negotiation (NEVER list). |
 | Licence check | The agent asks each maker to confirm a valid home-business licence before the shop goes live. It never invents licence names or requirements. |
 | D14 | Native social-app look, light mode, no shadows. |
+| Isolation | Majlis recordings use synthetic posts and a synthetic owner, even with cross-app consent off. Masar never reads `cs_*` or `temporal_note`; there is no Masar app id (`apps/api/app/identity/models.py:7-15`). |
 
 ## 7. May roadmap
 
@@ -164,9 +196,14 @@ All numbers carry `provenance` and `as_of`. Seed numbers are `demo_fixture` and 
 
 | When | What |
 |---|---|
-| By about 20 Dec | Demo path built; gates verified. |
-| 22 to 26 Dec | Record the video (prototype, pitch deck and demo video; English only). |
-| About 30 Dec | Submit. Submissions are due in January 2027 (day not stated). |
+| 10 to 11 Dec | Scrub (last section). Job 3 hold works end to end: reason, queue, release. |
+| 12 to 15 Dec | Job 1: one question answered from two resident posts; a second with no source routes to a group after approval. Failure path: no invented answer. |
+| 15 to 19 Dec | Job 5: licence pending vs live, shop page, order card, chat request, maker confirm or decline. Failure path: no "Paid", no live shop without the licence tap. |
+| 18 Dec | Internal checkpoint: footage of jobs 3 and 1, small tester run. |
+| 19 to 20 Dec | Job 2 route-and-chat only if 3, 1 and 5 are green (decide on 19 Dec after job 5, recommendation). Gates (3b) on the exact recorded commit. About 20 Dec is the cut line. |
+| 21 to 23 Dec | Freeze the recording build. |
+| 22 to 26 Dec | Record the video (prototype, pitch deck and demo video; English only). Keep a clean fallback take. |
+| About 30 Dec | Internal submit target. Submissions are due in January 2027 (day not stated). Verify the portal's cutoff, formats and multi-entry mechanics; keep one receipt per entry. |
 | Jan to Mar 2027 | 24 semi-finalists, then 12 finalists. March: semi-final pitch day. |
 | First week of May 2027 | Grand Final, live. |
 
@@ -180,7 +217,7 @@ Dates for build, recording and submission come from the planning brief, not from
 4. **Chat hand-off:** one chat screen inside the merged app, in place of the hand-off frame in the Community design (D3 is superseded).
 5. **Sources:** keep the allowlisted official-page answers beside residents' posts, or drop them?
 6. **Ages:** is 18+ final for May?
-7. **Earlier code:** has the organisers' answer on reusing pre-contest code been asked (D10, D12)? T&C 2.4 and 10.4 apply (`ip-and-baseline.md`).
+7. **Earlier code:** has the organisers' answer on reusing pre-contest code been asked (D10, D12)? T&C 2.4 and 10.4 apply (`ip-and-baseline.md`). Ask in writing, and include the pre-contest Messenger snapshot and the shared platform behind three entries.
 8. **Testers and hosting:** who recruits 5+ consenting adult testers, and is the tunnel from the founder's PC still the plan (D10, D13)?
 
 ## Review findings (9 Dec 2026)
@@ -232,4 +269,55 @@ Codex correction on item 5: Muse cited `diwan.py:1-8`, but that file is not in `
 
 - Only the `diwan.py` file reference (untracked). Codex added the UAE PASS mock and the "Sheikh Rashid bin Saeed Al Maktoum death anniversary" copy at `ARCHITECTURE.md:97`. Codex also notes docs still discuss the retired name (`docs/submissions/shared/founder-decisions.md`, `ip-and-baseline.md`): keep them out of the video and public pack. The pre-contest import still awaits the organisers' answer (D10, D12).
 
-Full reports: git history, commit b569dae (docs/reviews/).
+## Second review batch (10 Dec 2026, commit 1738724)
+
+**Reviewers:** a Majlis plan review, a portfolio review (both "subq"), and a portfolio review by Codex. All three keep **Not ready** for the six-job plan and **ready with fixes** if cut to jobs 3, 1, 5. Codex fit scores: category 5, identify 4, build 2, validate 2, originality 3. Subq overall: 3 of 5 ("only 2 of 6 jobs have working agent code"). The cut and schedule are merged into sections 3, 3b, 4 and 8. New fixes beyond the 9 Dec list:
+
+| # | Severity | Fix | Evidence | Source |
+|---|---|---|---|---|
+| 11 | blocker | One server-side hold for direct and agent publishing; held items hidden from feed, search and source retrieval until release | `agents.py:501-539`; `moderation.py:1-14`; `routes.py:614-630` | Codex |
+| 12 | major | Community mounts no scheduler: copy the outbox pattern or cut the follow-up | `apps/api/app/community/server.py` (no `app/proactive`) | Majlis review |
+| 13 | major | Adult gate in the backend on chat and post surfaces, not only memory (extends item 6) | `routes_chat.py:30-68`; `apps/api/app/identity/models.py:60-74` | Codex |
+| 14 | major | Keep demo rows out of recommendations outside demo mode; resident retrieval permission-checked | `apps/api/app/memory_bridge/bridge.py:1625-1641` | Codex |
+| 15 | major | Bridge may default to a fake client; Majlis demo must not write to the founder's vault | `memory_bridge/config.py:24-49` | Codex, subq |
+| 16 | minor | Community memory toggles are UI-only: keep them off camera or wire them to the bridge | `apps/community/README.md:22` | Majlis review |
+
+**Also scrub before recording (adds to items 4, 5, 7, 9):** `config.py:87,105-116`; `.env.example:44-52`; `stt.py:62`; test fixtures; `DynamicIsland.tsx:199`; `ARCHITECTURE.md:87,97` (Sheikh Rashid anniversary copy). All paths under `apps/messenger/` except `ARCHITECTURE.md`. Also off camera: Stories and Feed chrome that reads as a WhatsApp or Meta clone, voice and call chrome, Instagram or government marks, unlabelled seeded numbers.
+
+### To-do in other files (not edited here)
+
+`docs/plan/societal/application.md`:
+
+- Lines 20-25, 95-97: six jobs read as completed. State what is built in January and what is May.
+- Lines 73-78, 99-108: maker campaign, shop, licence, orders. Keep only if the thin slice runs; otherwise move to May.
+- Lines 74-75, 110-111: "before a post goes live", reason, human decides. Keep only once the hold works.
+- Lines 89-97: "10 synthetic users and 7 groups" are fixture design, label them so.
+- Lines 113-122: metrics are targets, not outcomes.
+- Reword "Adults only (18+)", "no live government integration", "no AI-generated images" until the scrub and backend gate land. Drop the thread-summary claim. Never describe the safety pass as a judiciary.
+
+`docs/plan/societal/ip-and-baseline.md`:
+
+- The table rows for the Diwan client and Nadi say "keep"; the 23 Nov founder section says drop. Make the table match the section, then record that the code is still in the tree (paths above).
+- Add rows for the UAE PASS e-sign mock, the island component, the dead sticker generate call and the "Messenger Builder" UI, and the watermark-cleaner doc rows (`ARCHITECTURE.md:57`, `agents/README.md:17`, `README.md:29,74`).
+- Add the written organiser question (earlier demos and imports, one shared platform) and the ownership ledger from section 6.
+- Keep this file and `founder-decisions.md` out of the public pack and video (they discuss the retired name).
+
+### Where reviewers disagree
+
+| Point | Views | Call |
+|---|---|---|
+| Job 5 in January | Majlis review: must ship. Codex: May roadmap unless the whole flow (licence, fixed price, buyer approval, maker confirm) works. | Build it third. Film it only if every step passes by 19 Dec; else one shop page, then drop (recommendation). |
+| Job 2 | Majlis review: route and chat only, if 1, 3, 5 are green. Codex: skip the chat hand-off if incomplete. Subq: "answer + route" only. | Routing to a group stays inside job 1. Job 2 is conditional as in section 3 (recommendation). |
+| Hold on video | Subq: scam post held. Codex: one innocuous synthetic hold. Majlis review: tests include a political post upheld. | Scam pattern and an innocuous false positive on video; political only in tests (recommendation). |
+| Test counts | 9 Dec: 234 passed, 1 failed (`numpy`). Subq 10 Dec: 235 passed, 4 skipped, `numpy` did not reproduce. Codex 10 Dec: 316 passed, 4 skipped on a wider file set (adds `tests/test_actions.py`, `test_tasks.py`, E2/E4 files). | Different file sets, same 4 live-Supabase skips. Re-run on the recording commit and quote only that (recommendation). |
+| Gates "red" | Majlis review calls them red (ERESOLVE, `numpy`, `python-multipart`), citing 9 Dec. Both 10 Dec runs passed community `npm test` (58, 8 files; Codex used an existing install). | Fresh `npm install` ERESOLVE and full-suite `python-multipart` errors are not re-checked; fix the environment and record it (recommendation). |
+| Checkpoint timing | Codex: initial footage on 18 Dec. Majlis review: job 5 runs to 19 Dec. | 18 Dec checkpoint shows jobs 3 and 1 only (recommendation). |
+
+### Tests as reported (10 Dec)
+
+- `apps/api` community, messenger, identity and memory_bridge files: 235 passed, 4 skipped (subq); 316 passed, 4 skipped with actions, tasks and E2/E4 files added (Codex).
+- `cd apps/community && npm test`: 58 passed (both). `cd apps/messenger && npm run test:store && npm run test:photo-window`: all passed (subq).
+- `git grep -n -i -e "m[i]rsal" -- apps/messenger apps/api/app/messenger`: no output (both), but it does not catch the Diwan, Nadi, UAE PASS or Builder references. `git diff --quiet mobile-pwa-baseline-2026-10-23 HEAD -- apps/web`: unchanged (subq).
+- Not run: memory tests on Postgres, Messenger agents tests, live Supabase tests, the live three-server stack, the founder PC and tunnel (D13).
+
+Full reports: git history, commits b569dae and fd6bb96 (docs/reviews/).

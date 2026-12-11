@@ -205,4 +205,4 @@ Public- and private-sector fleet organizations operate across thousands of trips
 
 - Essentially none. The only difference is the 1963-test count (unconfirmed by Codex) and Codex's wider list of royal and government names.
 
-Full reports: git history, commit b569dae (docs/reviews/).
+Full reports: git history, commits b569dae and fd6bb96 (docs/reviews/). Current plan: `docs/plan/business/plan.md`.

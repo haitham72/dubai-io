@@ -1,6 +1,6 @@
 # Dubai-io (Personal entry) — Plan
 
-Status: consolidated 9 Dec 2026 (D25)
+Status: consolidated 9 Dec 2026 (D25); second external review batch (10 Dec) merged 11 Dec 2026. This is the single plan for Dubai-io.
 
 Older docs live in git tag `archive/docs-2026-12-09` (`git show archive/docs-2026-12-09:<path>`). Paths are listed in the footer.
 
@@ -34,10 +34,10 @@ D25 (9 Dec 2026): the headline is **memory + chat + daily Dots + desktop status 
 
 | Item | January video and submission | By the May live final |
 |---|---|---|
-| Memory (`temporal_note`): connect, reveal, confirm, forget, Vault | Shown, on real data from the E0–E4 round | Polished; more sources |
+| Memory (`temporal_note`): connect, reveal, confirm, lower, Vault | Shown. Rehearsed on real data from the E0–E4 round; recorded on a synthetic owner with `Demo data` pills (§7). Gmail + Calendar carry the main journey | Polished; more sources |
 | Chat grounded in memory, with "You told me" vs "I noticed" | Shown | More connectors; voice only if honest |
 | Daily Dots feed (Today) | Shown, with "Because…" chips; any non-user trigger labelled `Demo trigger` | Scheduled delivery; richer sources |
-| Desktop status bar (Windows and macOS) | Shown only if working; otherwise a clearly labelled mock | Working on both |
+| Desktop status bar (Windows and macOS) | Windows pill first; shown only if working, otherwise a clearly labelled mock. No two-platform claim until both builds are verified | Working on both |
 | Task thread to an honest terminal state | One thread (draft, Waiting, Blocked or `UNKNOWN_STATUS`) | More registered actions |
 | Harness / personal tools | Shown only if ONE tool works end to end by about 20 Dec (§3.5) | More tested assets, Workspace pane, preview |
 | Skills for the user's own business (§4) | Not in the January video; may appear as one line | A small set built through the harness |
@@ -46,6 +46,14 @@ D25 (9 Dec 2026): the headline is **memory + chat + daily Dots + desktop status 
 Finalists must show a fully working agent live, not an MVP (`PLAN.md` §5). Plan the May demo on real data, not fixtures.
 
 Cut line: if 20 Dec passes without one tool working, the January video drops the harness and nothing else changes.
+
+**Cut order if time slips** (10 Dec reviews):
+
+1. Harness and Workspace.
+2. Any unverified desktop shot or macOS claim.
+3. Extra connector footage, the extended people-map tour, news, maps and secondary journeys.
+
+Never cut the spine: one sourced Vault reveal and Lower action, one Dots card, one cited answer, one honest task outcome. If the approval UI slips, show a real saved draft or blocker only if that screen works, and narrow the narration to what it proves.
 
 ## 3. Surfaces
 
@@ -69,9 +77,9 @@ The daily feed. Proposed design; headless first in `apps/api/app/lab/`.
 
 - Optional, opt-in, in-app. Default time 08:00 Asia/Dubai inside the 07:00–22:59 window, with a 30-day opt-in renewal.
 - Up to five fresh, verified stories picked from the user's confirmed interests. A request such as "show me today's brief" uses the same pipeline and does not turn the routine on.
-- Public news is cached and shared across users. Private profile, ranking, feedback and delivery history stay per user. No user identifiers, raw queries or memory rows go to a search provider.
+- Public news is cached and shared across users. Private profile, ranking, feedback and delivery history stay per user. No user identifiers, raw queries or memory rows go to a search provider. Gap: Today builds provider queries from a memory-derived label and an area hint (`apps/api/app/today_feed.py:548-557,706-716`). Send only public topic terms and keep private ranking local.
 - Retrieval: subject filter + Postgres full-text + pgvector, merged by reciprocal rank fusion. Score: 35% relevance, 25% affinity, 20% freshness, 15% source quality, 5% novelty. Freshness, permission and evidence are eligibility checks first. A large profile weight cannot make an old or unverified story eligible.
-- Providers proposed: Tavily (primary), SerpApi Google News (fallback), approved RSS. Provider terms and publisher rights are checked per source. Start with metadata and original short summaries only.
+- Providers proposed: Tavily (primary), SerpApi Google News (fallback), approved RSS. Provider terms and publisher rights are checked per source. Start with metadata and original short summaries only. Reuse the existing reading adapter (`apps/api/app/reading.py:180`). If RSS replaces custom parsing, use `feedparser` on a public feed allowlist. A news card earns time only after the spine works.
 - Feedback: Follow topic, Save, Less like this, Hide this story. A single click never becomes "you like this".
 - Honest empty states: "no verified updates" is different from "sources unavailable".
 - Run key `morning-brief:{routine_id}:{local_date}`. A stale worker cannot commit private results.
@@ -94,6 +102,9 @@ Shared design: [`../Memory/memory.md`](../Memory/memory.md). Summary only:
 - Family, faith and health are never inferred and never shown as plain facts (`apps/api/app/lab/sensitive.py`).
 - Lower sets weight to floor `0.01`. The item stays callable on request. "Delete my data" purges external queries and Redis at once and keeps a de-identified backup as disclosed in the FAQs (D19).
 - Memory is shared with the Societal entry through `memory_bridge` with explicit opt-in. The business entry gets none.
+- January proof path (10 Dec): `consented ingest → verified user_id → HTTP memory_bridge → temporal_note/Postgres → Vault, Chat, Today`. Keep lab persistence and `mem_*` outside the flow. The bridge default can select a fake client (`apps/api/app/memory_bridge/config.py:24-49`), so a missing bridge must fail visibly.
+- One record must be tested through ingest, citation, Lower, explicit recall and account deletion, including stale jobs, caches and a second user. Also cover the family-filter gap, two-visit qualification and outbound Today search. D19 supersedes the old item/source "Forget" wording (`docs/submissions/shared/founder-decisions.md`, D19).
+- Chat ingest badge treats a successful reply as proof of ingest (`apps/mobile/src/components/ChatView.tsx:90`). Separate reply from ingest proof.
 
 ### 3.4 Desktop status bar (Windows and macOS)
 
@@ -102,7 +113,8 @@ Shared design: [`../Memory/memory.md`](../Memory/memory.md). Summary only:
 - Built in `apps/desktop` (Electron). P0 desktop surface per `architecture.md` §15.1.
 - Content comes from the scheduler and outbox, not from LLM polling (rule 8). Time-based nudges are labelled and respect quiet hours.
 - No background geofencing.
-- State: not built as of 9 Dec. Windows is the primary Electron target; macOS is new work.
+- State: not built as of 9 Dec. Windows is the primary Electron target; macOS is new work (`apps/desktop/electron/main/window.ts:11-18`, `electron-builder.yml:10-14`).
+- January target: one working Windows pill (next deadline, Dots, task status) on the existing scheduler/outbox. Reuse Electron `BrowserWindow`, `safeStorage` and the allowlisted preload; keep context isolation and sandbox on.
 
 ### 3.5 Workspace and personal tools (secondary)
 
@@ -111,7 +123,10 @@ Shared design: [`../Memory/memory.md`](../Memory/memory.md). Summary only:
 - Start with 1–3 foundations. "50–100 shells" is a target, not a prerequisite. Nothing comes from the contested sticker Builder (D6, NEVER). Record licence and source for every asset.
 - Designed slices H1–H5: H1 shell registry + deterministic composer (no LLM), H2 selection, H3 Workspace pane in `apps/desktop`, H4 write the gaps, H5 benchmark evidence. No harness code is built as of 9 Dec.
 - The one-tool January slice is defined in [`architecture.md` §15.2](architecture.md): the user asks "track my renewals", the assistant picks one tested tracker asset, fills slots from confirmed memory (each with its source), shows a preview, the user approves the exact file changes, tests pass, and the tool is saved.
-- Founder-reported numbers (SQLAlchemy 80 s to under 0.9 s, the League of Legends feed anecdote) stay founder-reported until reproduced.
+- Founder-reported numbers (SQLAlchemy 80 s to under 0.9 s, the League of Legends feed anecdote) stay founder-reported until reproduced. Keep them out of the pack.
+- Boundary: the addendum's broad P0 screen inventory, full desktop shell, old Hindsight/AC assumptions, IDE and asset library (`architecture.md` §4, §15.1) are not a January queue. January is §15.2 only: one pinned asset and deterministic slot filling. Workspace, coding-agent integration and benchmark suite wait.
+- 11 Dec 2026: Masar proposes its own company-setup engine inside `apps/masar/` (draft D29, `docs/plan/business/plan.md`). The Dubai-io harness stays "personal tools from your memory". Dubai-io may say it created another entry only with a build-time receipt (source revision, approvals, tests, artifact hash).
+- Parent-platform claim (portfolio review, 10 Dec): "Dubai-io will create the other 2 solutions" has no assembly log or artifact (`PLAN.md:9-15`, `architecture.md:485-501`; `git ls-tree -d HEAD apps/masar` printed nothing). D25 describes one optional personal tool (`docs/submissions/shared/founder-decisions.md:248-254`). If the claim is ever made, the receipt is a build-time step outside any running app: pinned first-party code, a person approves the exact diff, existing test/build tools run, and the record keeps source revision, assets and rights, approvals, test results and artifact digest. No runtime dependency of Masar on Personal.
 
 ## 4. Skills, including for the user's business
 
@@ -179,7 +194,7 @@ Government-concierge framing is retired after MIRA (D23). Dubai-io does not pitc
 
 1. Connect Google (Gmail and Calendar) and import an exported chat.
 2. The reveal: what I learned, with sources.
-3. Confirm two items; show Lower and Forget.
+3. Confirm two items; show Lower and Restore (D19; "Forget" wording retired for items).
 4. The people map.
 5. The next morning's Dots card with a "Because…" chip (labelled `Demo trigger` if fast-forwarded).
 6. Ask the chat a real question; show a "You told me" vs "I noticed" answer.
@@ -202,6 +217,9 @@ Demo rules:
 - A demo thread is fully scripted end to end. It never opens with a blank question such as "What's your gym called?".
 - Staged replies carry the `Demo` label. Fixtures carry `Demo data`.
 - The earlier visitor arc (late-night DXB arrival) is retired.
+- Record on a separate synthetic owner, its own store, caches and browser session. Real founder data stays in the private E0–E4 rehearsal (`apps/memory/upgrade/prompts/E0_real_data_round.md:9-24`). Never show the founder's real Vault in a frame, and do not imply one continuous user across the three products.
+- Check every frame, voice, caption, email, map and sample link before recording. Show no government or UAE PASS marks, no "Dynamic Island" wording (T&C 2.5, rule 5).
+- Keep a complete fallback take (18 Dec). Narration may only describe what the take shows.
 
 ## 8. Domain agents
 
@@ -224,9 +242,12 @@ Orchestrator: classify the request, fan out to agents in parallel where steps ar
 
 | Date | Milestone |
 |---|---|
-| 9 Dec 2026 (today) | D25 locked; this plan consolidated |
-| By about 20 Dec | Decide whether the one-tool harness slice works. If not, the January video omits it |
-| 18 Dec | Internal target for deck, video, hosting or tunnel and a small user test (`PLAN.md` §5) |
+| 9 Dec 2026 | D25 locked; this plan consolidated |
+| 10–12 Dec | Shared scrub gates (D1 grep, `apps/web` diff). E1–E2 green on the founder's PC and a physical iPhone. Explicit HTTP memory backend, owner isolation, reproducible test setup |
+| 13–16 Dec | E3–E4 with Gmail + Calendar first: one source through Vault, a cited Chat answer, a Dots card. Approval/task screen with its failure paths (fix #1) |
+| 17–18 Dec | Complete fallback take and small user test (`PLAN.md` §5). Time one source-backed admin decision against a manual lookup and record citation correctness. Rehearse the D13 tunnel. Bring deck and report into line with the take |
+| 19–20 Dec | Separate go/no-go for the Windows pill and for the one-tool harness. The tracker must pass preview, approval, tests and save |
+| 21–23 Dec | Freeze the recording build, rerun the gates, start capture |
 | 22–26 Dec | Record the video (about 2:45, per `application.md`) |
 | By about 30 Dec | Submit prototype, deck, video and summary report |
 | January 2027 | Official window. Exact day unpublished. One third-party listing says 1 Jan 2027 23:59 GST. Treat that as the safe date. Confirm in the participant portal |
@@ -234,7 +255,7 @@ Orchestrator: classify the request, fan out to agents in parallel where steps ar
 | March 2027 | Semi-final pitches; 12 finalists |
 | First week of May 2027 | Live final; a fully working agent is required |
 
-Eligibility notes: original work, protect personal and organisational data, English only, at most 6 team members, idea to early-MVP stage. Winners need a Dubai trade licence before funding (no licence needed to enter). Check the full terms before ticking T&C 10.4 (sole ownership).
+Eligibility notes: original work, protect personal and organisational data, English only, at most 6 team members, idea to early-MVP stage. Winners need a Dubai trade licence before funding (no licence needed to enter). Check the full terms before ticking T&C 10.4 (sole ownership). Terms 2.4 and 5 also need original work, responsibility for third-party parts and a prior-use declaration. Keep a ledger of code, media, model weights, voices and dependencies (source revision, owner or permission, notices). Get a written organiser answer on the founder's earlier demo, imports and use of one build platform for three entries before attesting (`docs/plan/societal/ip-and-baseline.md:3-42`, D10, D12). Terms: [§§2.3–2.5, 5, 10.4](https://www.dubaichamberdigital.com/en/create-ai-agents-register-your-interest).
 
 ## 10. Competition and risks
 
@@ -259,17 +280,24 @@ Risks:
 6. Live-demo fragility from external media or search APIs. Cache and have a fallback.
 7. Multi-agent coding orchestration (parallel sessions, worktrees, file locks) is LATER (D25). Do not start it.
 8. Faith or political content in anything submitted: review against the terms before including it.
+9. Pack overstates readiness (status bar, harness, follow-up, tests, "creates the other entries"). Mitigation: the application.md to-do below; revise portal, deck, report and captions together.
+10. No release rehearsal. E1–E4 merges are recorded but the founder-PC live-card check is outstanding (`apps/memory/upgrade/reports/STATUS.md`). Mitigation: extend `scripts/dev/README.md#run` with a pinned revision, clean start and health commands, Postgres on `:5442`, host workers and one beat, OAuth reconnect, LAN/QR pairing, recovery for leased jobs and provider outages. Rerun API and memory pytest on Postgres, mobile Jest, desktop Vitest and one physical-iPhone smoke on that revision. Save results with the commit and label live, mocked or fixture.
+11. Test environments differ by machine (numpy, `python-multipart`, Postgres refused, missing `node_modules`). Quote only counts reproduced on the pinned revision.
+12. Origin and IP: prior-use declaration, ownership ledger, "Zero Copied Codebases" is unverified (see §9 eligibility notes).
+13. Weakest judging criterion is Validate (reviewer score 2 of 5): no measured outcome yet. Mitigation: the timed manual-vs-agent check on 17–18 Dec.
+14. Contest fit as scored on 10 Dec: SubQ gives Personal 4 of 5 overall. Codex gives category 5, identify 4, build 3, validate 2, originality 4. The creator claim needs build evidence (§3.5).
 
 ## 11. Open questions
 
 1. Exact submission day and cutoff time. Sources conflict: the original announcement says December registration closure; the current page says January; one listing says 1 Jan 2027 23:59 GST.
-2. Does the status bar need a working macOS build for January, or is Windows enough for the video?
+2. Does the status bar need a working macOS build for January, or is Windows enough for the video? (recommendation: Windows only; reviewers propose Windows-first, and the two-platform claim waits for verified builds)
 3. Which one tool is the January harness slice (renewals tracker per `architecture.md` §15.2), and who builds it?
 4. Are business skills (§4) mentioned in the January pitch, or kept for May?
 5. Is a real merchant available to answer on video before the May final, or do we use the labelled sandbox merchant?
 6. Conflict: `application.md` says "Prototyping" and quotes passing test counts. Re-verify the counts before the deck. `PLAN.md` §2 still lists older entries (the excluded sticker studio, a single Personal focus) as superseded. Confirm nothing in the pack still uses them.
 7. Conflict: the mobile design spec lists a Quests tab. D25 headlines memory, chat and Dots. Keep Quests in the demo or hide it?
 8. Contested ownership of the sticker Builder (D6): leave it fully out of Personal.
+9. Written organiser answer on prior demos, imports and common-platform reuse, and on how the portal accepts three separate packs (one receipt per entry). Exact cutoff and formats are confirmed in the participant portal.
 
 ## Consolidated from
 
@@ -290,10 +318,10 @@ Risks:
 
 Not consolidated, linked only: `docs/plan/Memory/memory.md`.
 
-## Review findings (9 Dec 2026)
+## Review findings (9 and 10 Dec 2026)
 
-**Merged verdict: Ready with fixes.** The Know / Notice backend is real (approval engine, provenance, fail-closed gates), but the January video as scripted cannot be recorded: the Do moment has no UI in the shipping clients.
-**Reviewers:** SubQ Savant 1.4 Free (commit cf64f40) and Codex second opinion (commit 4fefc97, verified the first pass).
+**Merged verdict: Ready with fixes.** The Know / Notice backend is real (approval engine, provenance, fail-closed gates), but the January video as scripted cannot be recorded: the Do moment has no UI in the shipping clients. The 10 Dec batch (Codex Dubai-io and portfolio reviews at commit 1738724, SubQ portfolio review) gives the same verdict for Personal; the portfolio as a whole is "Not ready today".
+**Reviewers:** SubQ Savant 1.4 Free (commit cf64f40) and Codex second opinion (commit 4fefc97, verified the first pass); second batch 10 Dec: Codex and SubQ.
 
 ### Ranked fix list for January
 
@@ -309,6 +337,12 @@ Not consolidated, linked only: `docs/plan/Memory/memory.md`.
 | 8 | minor | Delete or rename the dead tasks `GET /api/today` handler. Codex's correction: this is NOT a live routing collision (the feed route wins, and a test asserts that); not a demo blocker. AC-2 persisted card state is still unbuilt | `today_feed.py:640`, `main.py:158,164`, `tasks.py:466`, `tests/test_e4_chat_today.py:626-661`, `docs/request-backlog.md:33` | Corrected by Codex |
 | 9 | minor | Close the lab layer-1 `family` gap | `apps/api/app/lab/sensitive.py:15-23,40-51` | Both |
 | 10 | minor | Re-measure tests on a complete venv plus Postgres; quote only those counts; fix stale paths in `apps/api/app/lab/CLAUDE.md:74-79` | See test results below | Both |
+| 11 | major | Approval test set for #1: changed fields invalidate approval, duplicate taps, reload during dispatch, missing adapter (Draft or Blocked), ambiguous response (`UNKNOWN_STATUS`) | `apps/api/app/actions.py:308-346` | Codex (10 Dec) |
+| 12 | major | Fail visibly on a missing memory bridge; prove the HTTP memory path and a second-owner check (§3.3) | `apps/api/app/memory_bridge/config.py:24-49`, `apps/api/app/identity/models.py:7-15` | Codex (10 Dec) |
+| 13 | major | Today search sends memory-derived labels (§3.1); Chat ingest badge is wrong (§3.3) | `today_feed.py:548-557,706-716`, `ChatView.tsx:90` | Codex (10 Dec) |
+| 14 | major | Release rehearsal on a pinned revision (risk 10) | `scripts/dev/README.md:24-39`, `apps/memory/upgrade/reports/STATUS.md:46-61` | Codex (10 Dec) |
+| 15 | major | Creator claim has no build receipt (§3.5) | `PLAN.md:9-15`, `architecture.md:485-501` | Codex portfolio |
+| 16 | minor | Shared scrub before recording: UAE PASS mock, island naming, dead sticker call live in Messenger, but must stay out of every Personal frame and the deck | SubQ portfolio #4 (`Document.tsx:25-28,108`, `DynamicIsland.tsx:8,193-199`) | SubQ only |
 
 ### Claims to change or remove in the application copy
 
@@ -323,17 +357,45 @@ Not consolidated, linked only: `docs/plan/Memory/memory.md`.
 | Chat "inline provenance & repair cards" | Partly: provenance not rendered; repair card is local state only (`ProactiveRepairCard.tsx:21-32`). |
 | "Zero Sensitive Inference" | Partly: lab layer 1 has no family category; relies on layer 2 and confirmation. |
 | "Durable task threads ... single-tap approval" | Backend only; no shipping-client UI. |
+| "Dubai-io will create the other 2 solutions" | Not found. No assembly log or artifact; `apps/masar/` absent on reviewed `main`. Needs a build-time receipt (§3.5). |
+| "connects only the sources a user approves" (Gmail, Calendar, YouTube, imports) | Partly. Scoped connectors exist (`apps/api/app/connectors/e3_google.py:15-24,122-136`, `apps/api/tests/test_e3_ingest.py:138-238`); no complete first-party run yet. |
+| Daily Dots feed | Request-driven today (`today_feed.py:640`). Scheduled daily delivery needs separate evidence. |
+| "Zero Copied Codebases", productivity and commercial claims | Unverified. Separate pricing and roadmap from evidence. |
+| "complements ... MIRA", March 2027 | Verified as framing and announced rollout. No integration is claimed for the demo. |
+
+### To-do for `application.md` (do not edit from here)
+
+Lines per the reviews: `application.md:15,64,78-79,81-85,106-109,127,148`.
+
+- [ ] Replace "follows up until a real answer" with "schedules a check-back you asked for".
+- [ ] Strike or soften the Windows and macOS status bar until a verified build exists.
+- [ ] Replace "assembled from tested building blocks" with what the demo shows; drop harness footage if cut.
+- [ ] Remove "572", "~700" and "1,270+" tests; quote only counts reproduced on the pinned revision, with the command.
+- [ ] Reword chat "inline provenance & repair cards", "Zero Sensitive Inference" and "single-tap approval" to match the shipped clients.
+- [ ] Remove or prove "creates the other 2 solutions"; drop "Zero Copied Codebases" without an ownership audit.
+- [ ] Drop unmeasured productivity, commercial and market numbers; keep pricing apart from evidence.
+- [ ] Keep "Prototyping" wording consistent; no daily-delivery claim without scheduler evidence.
+- [ ] Align portal copy, report, deck, captions and video script in one pass.
 
 ### Test results as reported
 
 - API, fresh venv (SubQ Savant): `cd apps/api && .venv/bin/python -m pytest -q` gave 3 failed, 696 passed, 23 skipped. Failures: two `test_live_hindsight_llm.py` tests (missing `docs/plan/backfill-agent.md`) and `test_community_two_tower.py::test_benchmark_2000_posts_under_150ms_and_trained_weights` (`ModuleNotFoundError: numpy`; numpy is not in `requirements.txt`).
 - API, existing venv (Codex): the same command was interrupted with 8 collection errors (`python-multipart` missing). Scoped community / messenger / identity / memory_bridge tests: 1 failed (the numpy test), 234 passed, 4 skipped.
 - Memory: SubQ Savant 10 failed, 359 passed, 32 skipped, 187 errors (Postgres on :5442 refused). Codex: 22 collection errors.
-- Mobile Jest and desktop Vitest: not run (no `node_modules`).
+- Mobile Jest and desktop Vitest: not run on 9 Dec (no `node_modules`).
+- 10 Dec reruns, scoped, not the full gates. Codex: API actions, tasks, e2/e4 and identity, bridge, community, messenger tests gave 316 passed, 4 skipped, 0 failed (SQLite, no live Supabase); `apps/memory` `tests/test_privacy.py` 96 passed; `apps/mobile` Jest (`jest --runInBand --no-cache`) 50 passed in 10 suites; `apps/desktop` `npm run test:main` 32 passed in 6 files. SubQ: the community, messenger, identity and bridge files gave 235 passed, 4 skipped; the `numpy` failure did not reproduce. Not run: memory against Postgres `:5442`, desktop renderer, physical iPhone.
 
 ### Disagreements between reviewers
 
 - Dual `/api/today`: SubQ Savant called it a collision and an AC-2 gap; Codex refuted it as a live bug (dead handler only).
 - API test count: 696 reproduced by one reviewer, not by the other (environment, not code).
+- Recording data (10 Dec). This plan's January row said "real data"; Codex wants real data only in the private rehearsal, and SubQ says never show the founder's real Vault. Both are kept; (recommendation): rehearse on real data, record on a synthetic owner with `Demo data` pills (§7).
+- Go/no-go date. SubQ puts the Windows pill and harness call at 17–18 Dec; Codex at 19–20 Dec as two separate calls. (recommendation): keep the 20 Dec cut line, use 18 Dec as an early warning check on the fallback take.
+- Desktop. Codex treats the status bar as a D25 headline with a working-build gate; SubQ says build one pill or strike the claim. (recommendation): Windows pill with a 20 Dec gate; strike macOS and "always-on" wording unless verified.
+- Harness. Codex: keep the tracker on its own go/no-go. SubQ: cut it from the video if not working. Same action in practice; plan keeps the 20 Dec cut line.
+- Test env. SubQ (10 Dec) did not hit the `numpy` failure; Codex's earlier venv hit `python-multipart` collection errors. Environment, not code; quote only pinned-revision counts.
+- Scores. SubQ 4 of 5 for Personal; Codex Build 3 and Validate 2. Not a conflict in action: the gap is the approval UI and measured outcome.
 
-Full reports: git history, commit b569dae (docs/reviews/).
+Left out on purpose: Majlis and Masar findings (they belong in their own plans), Masar HAV counts and voice-asset items, and the Majlis hold and citation fixes.
+
+Full reports: git history, commit b569dae (docs/reviews/) and commit fd6bb96.
