@@ -1,3 +1,4 @@
+import { FEED_NAME } from "@dubai-io/design-tokens";
 import { OFFLINE_ASSISTANT_REPLY, demoRepair } from "./fixtures";
 import type { ChatCitation, LifeTheme, MemoryTurnConfirmation, Provenance, RepairPing, TodayCard } from "./types";
 
@@ -349,7 +350,7 @@ function parseProvenance(value: unknown): Provenance {
   return typeof value === "string" && allowed.includes(value as Provenance) ? (value as Provenance) : "inferred";
 }
 
-/** E4 Today feed: GET /api/today with X-App-Session header. R3.1(c): demo flag is server-driven. */
+/** E4 daily feed (FEED_NAME): GET /api/today with X-App-Session header. R3.1(c): demo flag is server-driven. */
 export async function getTodayFeed(
   baseUrl: string,
   input: { sessionToken?: string | null },
@@ -359,7 +360,7 @@ export async function getTodayFeed(
     return { cards: [], emptyReason: "Connect to your API server in Connect.", asOf: null, status: "offline", demo: false };
   }
   if (!input.sessionToken) {
-    return { cards: [], emptyReason: "Sign in on Connect to load your Today feed.", asOf: null, status: "unauthenticated", demo: false };
+    return { cards: [], emptyReason: `Sign in on Connect to load your ${FEED_NAME}.`, asOf: null, status: "unauthenticated", demo: false };
   }
   try {
     const res = await request(

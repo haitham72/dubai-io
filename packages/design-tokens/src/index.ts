@@ -66,6 +66,14 @@ export const typography = {
   brand: 22,
 } as const;
 
+/**
+ * R3.5 / D30: the daily feed's display name. "Today" stays the navigation
+ * label; this names the feed itself. Interim value until the Dubai Daybook
+ * checks (trademark, app stores, domain) complete — the final rename is a
+ * one-line edit here. Python twin: apps/api/app/feed_name.py (tests fail on drift).
+ */
+export const FEED_NAME = "Daily feed";
+
 /** 3:4 portrait cards. */
 export const cardAspectRatio = 3 / 4;
 export const cardViewportWidth = 0.78;

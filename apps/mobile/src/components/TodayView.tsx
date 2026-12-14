@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { cardViewportWidth, colors, noShadow, radii, spacing, typography } from "@dubai-io/design-tokens";
+import { FEED_NAME, cardViewportWidth, colors, noShadow, radii, spacing, typography } from "@dubai-io/design-tokens";
 import { getTodayFeed, type TodayFeedResponse } from "../lib/api";
 import { useApiSettingsOptional } from "../lib/api-settings";
 import { useAuthOptional } from "../lib/auth";
@@ -143,7 +143,7 @@ export function TodayView({
         <View style={styles.hero} testID="today-feed-not-ready">
           <Text style={styles.heroTitle}>Feed not ready</Text>
           <Text style={styles.heroBody}>
-            {feed?.emptyReason || "Your personalized Today feed will appear here once your memory and feed generator are ready."}
+            {feed?.emptyReason || `Your personalized ${FEED_NAME} will appear here once your memory and feed generator are ready.`}
           </Text>
           <Pressable accessibilityRole="button" onPress={onOpenSettings} style={styles.watch} testID="today-open-connect">
             <Text style={styles.watchText}>Open Connect</Text>

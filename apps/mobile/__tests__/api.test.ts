@@ -71,7 +71,7 @@ describe("API client", () => {
 });
 
 describe("R3.1(c) server-driven demo flags", () => {
-  it("marks the Today feed demo only when the server says so", async () => {
+  it("marks the daily feed demo only when the server says so", async () => {
     const demoFetch = (async () => jsonResponse(demoFeedBody(true))) as unknown as typeof fetch;
     const flagged = await getTodayFeed(DEMO_BASE, { sessionToken: DEMO_TOKEN }, { fetchImpl: demoFetch });
     expect(flagged.status).toBe("ok");
