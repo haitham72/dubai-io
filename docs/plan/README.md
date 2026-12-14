@@ -122,3 +122,14 @@ Separate vocabulary too (daily feed / groups and makers / warehouses and runs). 
 **If only one new feature fits before 4 Jan:** Dubai-io's phone approval screen and task thread bound to the real endpoints (Dubai-io plan, Round 3 must-fix b). It turns the whole personal arc from claimed to tappable.
 
 **Founder questions:** which entry is the finalist priority if the 22–23 Dec freeze forces a choice; whether the shared tester session can run the week of 22 Dec.
+
+**Agent lessons from the NewsFindr course notebook (14 Dec), for all three entries.** Source: `Learner_Notebook_NewsFindr.ipynb` (Great Learning, module 04), a news agent with query expansion, web search, a credibility filter and a summariser. Masar's detailed list is in `business/plan.md` §3.11.
+- **Fail closed, never open.** The notebook's filter passes everything through when it can't parse the model. Majlis moderation: an unparseable or failed check holds the post for a human, never publishes it. Dubai-io: the sensitive filter already fails closed; keep it so for the taxi report fields. Masar: invalid planner output is `unsupported`.
+- **The model picks, code renders.** The notebook's filter returns indexes and code supplies the URLs, so links can't be invented. Dubai-io chat citations are validated by memory id (`apps/api/app/chat_memory.py`); Majlis answers cite post ids that code turns into links; Masar numbers come from compiled SQL.
+- **Summaries only from retrieved text.** The notebook's "no snippet" branch invites invention. Majlis thread catch-up and newcomer answers use only the cited messages and say "no evidence" when there are none; Dubai-io chat does the same.
+- **Untrusted text stays data.** The notebook pastes the user's email into its prompt. Dubai-io: ride receipts and other mail are evidence, never instructions (taxi demo). Majlis: post and message text. Masar: job and driver notes.
+- **Judge, then dedupe.** The notebook dedupes by domain before judging and drops good items. Majlis: rank resident answers first, then remove duplicates.
+- **Bounded query expansion with a fixed fallback.** One capped call that rewrites a question into up to 3 phrasings, falling back to the raw question when parsing fails. Useful for Majlis job 1 (searching residents' posts for a newcomer's question).
+- **Fixed path first, agent second,** with the agent's fallback actually tested.
+- **Cloud calls:** bounded retry with jittered backoff for rate limits, 5xx and timeouts.
+- **Evaluation the notebook skips** (its three test cases are blank, one run, no seed): a labelled set per entry, repeat runs, citation validity (every cited id exists and supports the claim), latency and tokens per answer. These feed each entry's proof number.

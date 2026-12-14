@@ -80,6 +80,7 @@ Written by the `feature-ledger` skill (`.claude/skills/feature-ledger/SKILL.md`)
 
 | date | feature | decision | note | status |
 |---|---|---|---|---|
+| 14 Dec | Dubai-io coding menu in VS Code: an orchestrator that talks to multiple agents signed in via hooks (Claude, Codex, Gemini, OpenCode) | later (March) + review now | Founder chose "review now, build for March". Stays LATER for January (D25; personal/plan.md "do not start it"). Design: personal/architecture.md §4.5, §5, §7. Review in 4 slices + Claude seam pass (docs/reviews/README.md round 3b). | queued (review) |
 | 14 Dec | Round 3 expansion merged into all three plans (Dubai-io, Majlis, Masar) and a portfolio playbook | implement (plan all) | Founder: "just plan all, after build I will review". Ideas are planned in as proposals; founder reviews after the build. Sources in git (docs/reviews/*-ideas-*.md). | queued |
 | 14 Dec | Dubai-io January demo: lost item in a taxi, traced by the agent (find the trip, fill the report, approve one action, follow up, honest Found / Not recovered) | implement | Founder: "lost my items in taxi, and dubai-io agentically trace it with rta". No RTA adapter: draft + official handoff (rule 4); never send to RTA's real address in rehearsal. Plan: docs/plan/personal/plan.md Round 3. | queued |
 | 14 Dec | Dubai-io daily feed name candidate: Dubai Daybook | other (check first) | Replaces "Dots" (D30) if trademark, app-store and domain checks pass; marks with "Dubai" may be referred to Dubai DET. | open |

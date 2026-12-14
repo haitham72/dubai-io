@@ -4,7 +4,7 @@
 **For:** the founder, the agents that build Masar, and external reviewers
 **Status:** D29 and D31 are recorded (`docs/submissions/shared/founder-decisions.md`). Founder, 14 Dec: "just plan all, after build I will review", so the round-3 ideas below are planned in; everything is still a proposal until the founder reviews the build. Code-level plans live in the HAV repo (`Plan/plans/`).
 **Labels:** **[Built]** in code today · **[Partly]** · **[New]** not built · **[Unverified]** not checked
-**Sources:** round-3 expansions by Muse Max (`docs/reviews/masar-ideas-muse.md`) and Astra 6.3 high with GPT-6.2 Sol (`docs/reviews/masar-ideas-sol.md`); both removed after merge, kept in git history. Feature tags like (M#7) or (S#1) name the reviewer's feature number. The 11 Dec company-operations plan is a May option only: `git show ccb06b2:docs/plan/business/plan.md`.
+**Sources:** round-3 expansions by Muse Max (`docs/reviews/masar-ideas-muse.md`), Astra 6.3 high with GPT-6.2 Sol (`docs/reviews/masar-ideas-sol.md`) and subq-savant-1.4 via OpenCode (`docs/reviews/masar-ideas-subq.md`); all removed after merge, kept in git history. Feature tags like (M#7), (S#1) or (Q#5) name the reviewer's feature number. The 11 Dec company-operations plan is a May option only: `git show ccb06b2:docs/plan/business/plan.md`.
 
 ---
 
@@ -54,11 +54,12 @@
 | Proposal → read-back → confirm, idempotent, fingerprinted; model cannot confirm | **[Built]** | `proposals/service.py` |
 | Plan and proposal visibility | **[Built]**, creator/task-owned | `_visible_plan` (`routing/plans.py:818`), `_visible_proposal` (`proposals/service.py:943`): a second persona cannot approve another's draft without a new reviewer grant |
 | Routing phase 02: depots, jobs, plans, runs; OSRM matrix; VROOM; checker; API | **[Partly]** | `create_draft` narrows to open jobs at one depot and date (`plans.py:703`); `cancel_plan` cancels a draft or a confirmed plan and reopens its jobs (`plans.py:1392`); `edit_plan` edits drafts only. **The independent checker is not called from `plans.py` or the route API** (tests only). Default matrix provider is `unconfigured_matrix` (`routing/providers.py:74`). `pyvroom` does not import on the Windows PC. Wiring commit `13e135b` missing here |
+| Jobs intake | **[New]** | No API creates route jobs: nothing in `backend/app/api/v1/` touches `RouteJob`; jobs exist only from the seed (`routing/seed.py`). Verified 14 Dec (Q, gap 1) |
 | Driver binding | **[Partly]** | `RouteRun.driver_beneficiary_id` exists (`models/routing.py:155`); **no driver role** (`authz/policy.py:17`) |
 | Statuses | **[Built]** | jobs `open → planned → done / cancelled`; plans `draft → confirmed → cancelled / expired`. No per-stop progress, proof, manifest or positions |
 | Stop redaction | **[Partly]** | `routing/redaction.py` treats passenger and VIP/staff-transport stops as private; ordinary residential delivery drops may fall outside it (S, gap 4) |
 | Live ops (tracking, ETAs, alerts, re-plan) | **[New]** | Plan file `FLEET_LIVE_OPS_PHASE_03.md` only on the Mac |
-| Phone access | **[Built]** | Web dashboard mobile layout over LAN HTTPS (PR #235). Native app dropped (D-78, D-82) |
+| Phone access | **[Built]** | Web dashboard mobile layout over LAN HTTPS (PR #235). Native app dropped (D-78, D-82). A browser phone frame exists for demos (`frontend/src/routes/phone/PhoneFrame.tsx`) |
 | Bilingual voice | **[Built] but blocked** | Arabic TTS reference is a real person's sample: scrub |
 | `apps/masar/` in the monorepo | **Absent** | D28: import only after the HAV scrub |
 | `application.md` copy | **Outdated** | Predates D29/D31; mixes proposed features with readiness and time-saving claims (S, gap 8) |
@@ -69,7 +70,11 @@
 
 ### 3.1 Notice: the morning card (M#7 + S#1)
 
-Each morning a deterministic compiled check runs (a watch rule, not an LLM poll). January has one rule: **open deliveries by warehouse against eligible free vans**. It raises a card with numbers rendered by code: "Warehouse B: 14 open deliveries for today, 1 eligible standby van. Review a run?" The card shows the rule's definition, clock and `as_of`. The manager can open it, edit it or dismiss it. More rules (repeat-late stop, capacity crunch, fine cluster) in March.
+Each morning a deterministic compiled check runs (a watch rule, not an LLM poll). January has one rule: **open deliveries by warehouse against eligible free vans**. It raises a card with numbers rendered by code: "Warehouse B: 14 open deliveries for today, 1 eligible standby van. Review a run?" The card shows the rule's definition, clock and `as_of`. The manager can open it, edit it or dismiss it. More rules (repeat-late stop, capacity crunch, fine cluster, week-over-week failure change) in March.
+
+The same card carries a **driver and vehicle readiness** line (Q#10): each driver picked for today checked for licence validity on the date, reservation overlap and missing run assignment; each vehicle for its blocked reason. It reuses `_check_drivers` (`routing/plans.py:506`) and `availability()` / `blocked_reasons` (`routing/availability.py`), and states each reason and who owns it. January, small.
+
+**"I noticed" chips after an answer (Q#7):** after a compiled answer, code (not the model) checks the result against the same fixed rules, for example idle vans while stops are waiting at that warehouse, and shows a chip with the exact numbers, period and definition plus **Propose a fix**, which drafts a plan action for approval. A noticed fact never changes a status.
 
 ### 3.2 Ask: question → QuerySpec → compiled SQL (D29)
 
@@ -79,6 +84,7 @@ Each morning a deterministic compiled check runs (a watch rule, not an LLM poll)
 4. Numbers in the answer come from code. Ties are shown. "Change meaning" sits beside every answer.
 5. Four different outcomes, never confused (S#1, S#9): **answer**; **zero** ("No open deliveries", only with known source coverage); **unsupported** (reason shown, question logged); **data error** ("Couldn't check deliveries. Retry." with no number and no action). Only an answer can lead to an action.
 6. **Report wrong answer** freezes the disputed result and blocks any action built on it.
+7. **Provenance panel and drill-down (Q#8, January):** under any number: metric definition, clock column, attribution rule, `as_of`, row count, read path and query hash; **Show rows** opens the matching filtered list, masked by role. "Why can't you answer?" shows the unsupported reason and the backlog id. A judge can test trust by clicking one number.
 
 **January metrics (one family, done properly, S top-3 #1):** open deliveries (count of distinct job ids with current status open) by warehouse and day, with ranking; eligible free vans by warehouse (reconciled with `routing/availability.py`); delivered and not-delivered counts from driver events (for the closing refresh). **March:** on-time rate, planned vs actual km and minutes, capacity used, idle vehicles, failed-reason trends.
 
@@ -86,8 +92,9 @@ Each morning a deterministic compiled check runs (a watch rule, not an LLM poll)
 
 Every unsupported, clarified or wrong-flagged question lands in a manager-visible list with its count and reason. Each shipped metric names the questions it unlocked, so coverage visibly grows. Triage per family: if a hand-filled valid form answers correctly, improve planner examples; if the form cannot express it, propose a reusable primitive through the `composable-sql` skill; if the hand-filled form gives a wrong number against the base-table oracle, disable that family until fixed. January: the list plus one manual skill review of one family. March: in-product queue; the skill's failure log gains a reviewer-confirmed **family key** (metric, scope, grouping, period, missing operation) and keeps each occurrence's status and execution path, wrong numbers first.
 
-### 3.4 Plan: warehouse → vehicles → routes (M#1, S#1)
+### 3.4 Plan: jobs in → warehouse → vehicles → routes (M#1, S#1, Q#1)
 
+- **Jobs intake (January, thin; it is a blocker because orders exist only as seed data):** the manager pastes or uploads the day's delivery list (CSV), or tells the agent "add these 12 stops for tomorrow". Each row is parsed, its place resolved against known places (the agent asks when ambiguous), de-duplicated against that date's jobs, and flagged if its window can't be served from the warehouse, with the reason. Every row stays a draft until the manager submits the list (an explicit action). March adds the dispatcher role, row-level exception screens and a named reviewer (S#4).
 - From the card or an answer, the manager taps **Review a run**. A second scoped read fetches the matching job references at the same snapshot; a changed count forces a refresh.
 - The preview checks vehicles and named drivers, then runs the solver (OSRM matrix + VROOM). **The independent checker is wired into preview and confirmation** (today it runs only in tests).
 - Read-back lists the run, ordered stops and unassigned jobs with reasons (capacity, window, unmapped warehouse). An unavailable van stays blocked; an eligible standby van is used.
@@ -96,7 +103,7 @@ Every unsupported, clarified or wrong-flagged question lands in a manager-visibl
 
 ### 3.5 Departure manifest (M#2, S#2)
 
-The confirmed run's manifest: vehicle, driver, quantities by unit, ordered stop references, missing values flagged. In January the manager marks **Staged** or **Hold** after reviewing that exact run version; **Start journey** is blocked on Hold, with the reason shown to the driver. Warehouse-staff role, counted units and release/hold by staff in March (S#5).
+The confirmed run's manifest: vehicle, driver, quantities by unit, stop references **in reverse stop order** (the order they must be loaded, Q#3), bays used vs `depots.bays`, missing values flagged. In January the manager marks **Staged** or **Hold** after reviewing that exact run version; **Start journey** is blocked on Hold, with the reason shown to the driver. Warehouse-staff role, counted units and release/hold by staff in March (S#5).
 
 ### 3.6 Run the day: driver app (D31, M#3, S#3)
 
@@ -104,7 +111,9 @@ The confirmed run's manifest: vehicle, driver, quantities by unit, ordered stop 
 2. *Start journey*: names who can see the position and when sharing ends; foreground sharing with a "Location on" indicator; pauses when the page is hidden or the phone locks; the manager sees last fix and its age.
 3. Per stop: *Arrived* (optional); *Delivered* previews the chosen proof (one method in January: photo or signature) and submits a stop event; *Not delivered* takes a reason.
 4. Events carry an id: a retry reuses it, a conflicting payload fails. A failed upload stays **Pending upload** with Retry and the proof kept; the server receipt replaces it. The driver can End journey at any time, even with an event pending.
-5. *End journey*: sharing stops.
+5. *End journey*: sharing stops, and the driver sees a run summary.
+6. **Day close-out (Q#5, January thin):** the run summary shows delivered, not delivered by reason, items returned, planned vs actual km and minutes, and proof coverage. The manager reviews and closes the day; each job moves to `done` or `cancelled` exactly once, only from stop events plus that close. A saved close-out report is March.
+7. **Report a problem (Q#4, March):** recipient absent, wrong address, no access, damaged items, accident with photo (linked to the existing accident and dashcam evidence); an offline tap queue with idempotent replay.
 
 **Data:** stop status `planned → en_route → arrived → delivered / failed (reason)`, append-only events with actor and time; run status `confirmed → in_progress → completed`; positions keyed by run, written only while in progress; proof stored as evidence media. Retention: founder to set.
 
@@ -119,9 +128,9 @@ The confirmed run's manifest: vehicle, driver, quantities by unit, ordered stop 
 
 Every Delivered keeps its proof; every Not delivered keeps its reason. The manager filters proofs by run, driver and day; reason counts come from events only, with denominators. January stretch; trends in March.
 
-### 3.9 Rehearsal mode (M#12)
+### 3.9 Rehearsal mode and deterministic demo day (M#12, Q#12)
 
-One command resets the demo database to the seeded fixture and, if needed, replays the demo drive on fixed positions labelled Demo data. The demo script runs twice with identical numbers before recording.
+One command resets the demo database to the seeded fixture. A scripted clock and a scripted driver actor can then advance the day (depart, drive, arrive, deliver, fail, break down) so the map, alerts and recovery show within two minutes. Every status change comes from a scripted tap labelled `Demo trigger`, never from the clock; replayed positions are labelled `Demo data`. The demo script runs twice with identical numbers before recording. For the video, the driver screen is either a real phone or the browser phone frame, labelled.
 
 ### 3.10 Rules that apply everywhere
 
@@ -130,6 +139,20 @@ One command resets the demo database to the seeded fixture and, if needed, repla
 - Location only between Start and End, only while the page is open; no background tracking (rule 8).
 - Plans, re-plans, holds and messages change nothing until a person confirms (rule 6). Only registered actions execute (rule 7).
 - Masar shares no code, data, identity or memory with Dubai-io or Majlis.
+
+### 3.11 Lessons from the NewsFindr agent notebook (14 Dec)
+
+Source: the founder's course project `Learner_Notebook_NewsFindr.ipynb` (Great Learning, module 04): a ReAct news agent with one SQL-toolkit lookup and four tools (query expansion, web search, credibility filter, summary). Read by Claude on 14 Dec. What Masar takes from it:
+
+- **Deterministic first, agent second.** The notebook asks the SQL agent first and falls back to a direct query. Masar does the reverse: router fast paths and the 110 templates first; the planner only where they don't cover; fallback only to templates, recorded as the read path in the results envelope. Never fall back to free SQL.
+- **Schema contract test.** The notebook sets `EMAIL_COL = "email_id"`, but the `customers` table's column is `email` (checked read-only on 14 Dec). Its SQL agent quietly worked around the wrong name, so the direct-query fallback was never exercised and would have crashed. Masar adds a test that checks every registry source view, clock column and compiler column against `information_schema` on the seeded test database, and a test that actually runs each fallback path.
+- **Fail closed.** The notebook's credibility filter returns the unfiltered results when it can't parse the model output. In Masar an unparseable or invalid planner output after one repair is `unsupported`, never a default form, and nothing unscoped or unmasked is ever returned.
+- **The model returns choices, code makes the content.** The notebook's filter returns index numbers and code fetches the URLs from its cache. Same principle here: clarification picks are indexes; numbers, labels and evidence come from code.
+- **No large data through the model, no regex parsing of model text.** The notebook passes search results through the model and re-parses them with a non-greedy regex that breaks on a `]` inside text. Masar keeps results out of the model and uses strict JSON-schema output (`agent/providers_http.py`).
+- **Untrusted text stays data.** The notebook pastes the user's email into the agent prompt. In Masar, job notes, customer names, addresses and driver notes enter prompts only as quoted data, and every value reaches SQL as a bound parameter.
+- **Budgets in one config:** prompt tokens, repair limit, statements per answer, agent loop cap.
+- **Cloud calls get bounded retry with jittered backoff** for rate limits, 5xx and timeouts (the skill's proposal call and the cloud provider). The local planner needs none, and the notebook's rolling 60-second token budget is not worth it here.
+- **Evaluation the notebook lacks:** a labelled question set, fixed seeds and temperature, repeat runs, latency and tokens per answer. Covered by §4 and §5's gates.
 
 ---
 
@@ -153,15 +176,15 @@ One command resets the demo database to the seeded fixture and, if needed, repla
 |---|---|---|
 | 14–16 Dec | From the Mac: push QuerySpec stage 2, routing wiring, wizard, phase 03 plan. Start the HAV DB. Create the skill denylist. HAV scrub. Assign builders. Prove the matrix provider and solver on the recording machine | One machine has everything; scrub grep clean |
 | 17 Dec | Q&A: pre-contest code, prototype format, edits after submit | Answers in `docs/Researches/contest.md` |
-| 16–22 Dec, track A (agent) | Open-deliveries family + eligible vans in the registry; base-table oracles; planner shadow → serve for that family; morning card; "can't answer yet" list; one skill review | Two identical cache-bypassed runs, 0 wrong numbers, no scope leak, no regression |
-| 16–22 Dec, track B (driver) | Driver role and binding; driver page; stop events with ids and retry; proof (one method); positions only in journeys; residential redaction | Happy- and failure-path tests; duplicate retry counted once |
-| 16–22 Dec, track C (plan and watch) | Review a run from the card; checker wired into preview and confirm; manifest + Staged/Hold; live map + freshness + 3 alerts; cancel → reopen → re-plan recovery; rehearsal mode | Stale confirmation rejected; Hold blocks Start |
+| 16–22 Dec, track A (agent) | Open-deliveries family + eligible vans in the registry; base-table oracles; planner shadow → serve for that family; morning card with readiness; "I noticed" chip; provenance panel; "can't answer yet" list; one skill review | Two identical cache-bypassed runs, 0 wrong numbers, no scope leak, no regression |
+| 16–22 Dec, track B (driver) | Driver role and binding; driver page; stop events with ids and retry; proof (one method); positions only in journeys; residential redaction; run summary and day close-out | Happy- and failure-path tests; duplicate retry counted once |
+| 16–22 Dec, track C (plan and watch) | Jobs intake (paste/CSV, drafts, submit); review a run from the card; checker wired into preview and confirm; manifest + Staged/Hold; live map + freshness + 3 alerts; cancel → reopen → re-plan recovery; rehearsal mode | Stale confirmation rejected; Hold blocks Start |
 | 23–24 Dec | Freeze. Full script twice, identical numbers, incl. one stale confirmation and one repeated delivery retry | Every step passes twice |
 | 25–28 Dec | Consenting-adult session; fixes; mentor (closes 29 Dec) | Notes saved |
 | 29–31 Dec | Record 2:00 and 6:00; deck; update `application.md` | Every figure has saved output |
 | 1 Jan / 2–4 Jan | Submit / buffer | Receipt saved |
 
-**Cut order if behind on 22 Dec:** (1) proof gallery → roadmap; (2) live map alerts → freshness only; (3) real phone GPS → replayed drive labelled Demo data; (4) Arabic → text only; (5) morning card → ask-only entry. **Never cut:** compiled answer with honest refusal; checked plan approved; driver Start and Delivered with proof.
+**Cut order if behind on 22 Dec:** (1) proof gallery → roadmap; (2) live map alerts → freshness only; (3) real phone GPS → replayed drive labelled Demo data; (4) Arabic → text only; (5) "I noticed" chip → morning card only; (6) jobs intake → a labelled CSV import script; (7) morning card → ask-only entry. **Never cut:** compiled answer with honest refusal; checked plan approved; driver Start and Delivered with proof.
 
 **Open:** import into `apps/masar/` before recording (D28) or after the deadline.
 
@@ -199,8 +222,9 @@ One command resets the demo database to the seeded fixture and, if needed, repla
 - Dispatcher intake (CSV preview, row exceptions) and a named-manager reviewer grant (S#4).
 - Warehouse role: counted units, Release/Hold, short-load proposals (S#5); return count and reattempt handoff (S#7, M#6).
 - Exception desk with owner and next step (S#8).
-- Customer delivery window and change request via a scoped, expiring link, approved sends only (S#6); doorstep card (M#10).
-- Executive weekly brief (M#8); more watch rules; more metrics (on-time, km, capacity, idle); in-product question-family queue (S#9).
+- Customer delivery window and change request via a scoped, expiring link, approved sends only (S#6); a read-only customer delivery page with window and masked vehicle, never a live driver position, expiring at end of day (Q#9; needs the founder to lift "no customer-facing tracking"); doorstep card (M#10).
+- Exception inbox with one proposed fix per exception (Q#6, S#8); driver "Report a problem" and offline queue (Q#4); saved close-out report (Q#5).
+- Morning briefing per role: dispatcher, manager, driver, executive (Q#11). Executive weekly brief (M#8); more watch rules; more metrics (on-time, km, capacity, idle); in-product question-family queue (S#9).
 - Arabic voice with a consented voice.
 
 **May (final, fully working live):**
@@ -210,7 +234,7 @@ One command resets the demo database to the seeded fixture and, if needed, repla
 - Telematics and fuel-card read-only adapters; more QuerySpec domains through the same gates; one real pilot route if eligibility allows.
 - The company-operations direction only if the founder chooses it.
 
-**Parked:** background tracking with the phone locked (rule 8); automatic re-routing or customer messages (rule 6); inferring Delivered from location (rule 1); individual driver scoring (surveillance, gameable); native driver app, business packs and general analytics in January (scope); customer live-tracking link (privacy); commercial pilot during the contest (D26); dynamic pooling, VIP pooling, trucks (phase 02 §11); payments, filing, registration (never).
+**Parked:** background tracking with the phone locked (rule 8); automatic re-routing or customer messages (rule 6); inferring Delivered from location (rule 1); individual driver scoring (surveillance, gameable); native driver app, business packs and general analytics in January (scope); customer live-tracking link (privacy); commercial pilot during the contest (D26); dynamic pooling, VIP pooling, trucks (phase 02 §11); payments, filing, registration (never); turn-by-turn navigation inside Masar (hand off to the phone's own maps app); cash on delivery (record the amount to collect, never show Paid); an AI judging delivery photos (a photo is evidence for a person, rule 1); driver gamification.
 
 ---
 
@@ -244,6 +268,11 @@ One command resets the demo database to the seeded fixture and, if needed, repla
 9. Which recurring failure seeds the first skill review: a misunderstood question, a missing combination or a wrong figure?
 10. What counts as a ready load, and who may approve a return discrepancy (March)?
 11. Who runs the timed spreadsheet procedure for the paired planning-time test?
+12. Is the driver page part of the same dashboard or a separate installable page (changes auth and the demo)?
+13. Does the demo company have a warehouse-staff persona in January, or does the manager do the loading check?
+14. Which "I noticed" rules ship: idle vans while stops wait, week-over-week failure change, capacity near limit?
+15. Real phone or the browser phone frame (`PhoneFrame.tsx`) in the video?
+16. Is a read-only customer page allowed in March, given "no customer-facing tracking" in January?
 
 ---
 
