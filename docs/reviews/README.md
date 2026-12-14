@@ -66,6 +66,21 @@ The opening hook, the "wow" moment, and the one number that proves value.
 
 ---
 
+## Round 3b: Dubai-io coding orchestrator, 4 slices (14 Dec)
+
+Founder, 14 Dec: Dubai-io's coding menu in VS Code should have an orchestrator that talks to multiple agents signed in via hooks; "review now, build for March" (it stays LATER for January, D25). Design: `docs/plan/personal/architecture.md` (§4.5 Workspace, §5 harness, §7 adapters, §15 Claude's 9 Dec review), concept images in `docs/plan/dubai-io harness/`.
+
+Every slice reviewer reads the **whole** `architecture.md` but writes only about its slice. Reply format: Block A, with two changes: section 4 is "Top 3 for the March build" (not before 4 Jan), and add a final section `## 9. Seams`: anything that depends on another slice (contracts, events, approvals, memory) so Claude can join the four replies.
+
+| Slice | Covers | Reviewer | Writes |
+|---|---|---|---|
+| Runtime | Orchestrator loop (classify, split, fan out, merge), adapter lifecycle for Claude Code, Codex, Gemini and OpenCode CLIs, detecting install and sign-in without reading credentials, hooks and event streams, cancel/resume, token and cost tracking, provider terms for automating signed-in CLIs | Astra 6.3 high | `docs/reviews/dubai-io-orch-runtime-astra.md` |
+| Product | Where the coding menu lives (VS Code extension, Electron Workspace or Code-OSS), the user flow (goal → proposed split → pick agents → run → review queue → merge), why it is a *personal* agent feature, the 7 concept images (keep / fix / drop, with §15.3), the March pitch beat | Muse Max | `docs/reviews/dubai-io-orch-product-muse.md` |
+| Safety | One writer per workspace, worktrees and file locks, approval before merge / push / send, secrets never passed to agents, one agent's output treated as data by the next (no prompt injection across agents), budgets and a kill switch, failure paths, completeness of §10.1 tests, mapping to rules 1–10 | DeepSeek 4 (OpenCode) | `docs/reviews/dubai-io-orch-safety-deepseek.md` |
+| Repo fit | What exists today (`apps/desktop` Electron and its IPC allowlist, `apps/api` tasks and actions, memory bridge), the January one-tool slice vs the March orchestrator, contradictions between `architecture.md`, `PLAN.md` and code, build order and test plan; the founder's Claude Report extension (`g:\Haitham\VsCode\ide-companio`, read-only) as a reusable piece for activity and status | Codex | `docs/reviews/dubai-io-orch-repo-codex.md` |
+
+---
+
 ## Entry directions
 
 ### Masar (Business)
