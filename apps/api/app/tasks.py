@@ -17,6 +17,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from . import proactive
 from .actions import InputValue, PrepareIn, annotate, engine, fingerprint, require_verified_owner
 from .identity.models import VerifiedPrincipal
+from .taxi_lost import DEMO_TRIGGER_LABEL, is_rta_sender, reply_says_found
 
 router = APIRouter(tags=["tasks"])
 clock = lambda: datetime.now(timezone.utc)
@@ -100,12 +101,15 @@ class TaskChanges(BaseModel):
 
 class TaskCommand(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["edit", "pause", "resume", "reopen", "cancel", "complete", "staged_next", "collect", "check_back"]
+    kind: Literal["edit", "pause", "resume", "reopen", "cancel", "complete", "staged_next", "collect", "check_back", "rta_reply"]
     expected_revision: int = Field(ge=1)
     command_key: str = Field(min_length=8, max_length=100)
     changes: TaskChanges | None = None
     result: str | None = Field(default=None, max_length=1000)
     at: AwareDatetime | None = None  # check_back only; null clears it
+    reply_sender: str | None = Field(default=None, max_length=320)  # rta_reply only
+    reply_text: str | None = Field(default=None, max_length=2000)  # rta_reply only
+    demo: bool = False  # rta_reply only: no real RTA mailbox connector exists
 
     @model_validator(mode="after")
     def validate_command(self):
@@ -119,6 +123,15 @@ class TaskCommand(BaseModel):
             self.result = self.result.strip()
         elif self.result is not None:
             raise ValueError("Only completion accepts a result")
+        reply_fields = {"reply_sender", "reply_text"} & self.model_fields_set
+        if self.kind == "rta_reply":
+            if not (self.reply_sender or "").strip() or not (self.reply_text or "").strip():
+                raise ValueError("An RTA reply needs its sender and quoted text")
+            if not self.demo:
+                raise ValueError("Only demo RTA replies are accepted: no real RTA mailbox connector exists")
+            self.reply_sender, self.reply_text = self.reply_sender.strip(), self.reply_text.strip()
+        elif reply_fields or self.demo:
+            raise ValueError("Only an RTA reply accepts reply fields")
         return self
 
 
@@ -299,6 +312,22 @@ class Tasks:
                         raise HTTPException(409, "Collection can be chosen once, after the staged reply")
                     task["next_step"] = COLLECT_STEP
                     event_data["choice"] = "collect"
+            elif kind == "rta_reply":
+                item = self.linked_item(owner, task)
+                if not item or item["capability_id"] != "recovery.rta" or task["status"] != "WAITING_USER":
+                    raise HTTPException(409, "RTA replies apply only to an active lost-item report")
+                quote = " ".join(body.reply_text.split())[:200]
+                found = is_rta_sender(body.reply_sender) and reply_says_found(body.reply_text)
+                task["recovery"] = "found" if found else "waiting"
+                task["rta_reply"] = {"sender": body.reply_sender, "quote": quote,
+                                     "provenance": "demo_fixture", "trigger_source": "demo",
+                                     "label": DEMO_TRIGGER_LABEL, "as_of": clock().isoformat()}
+                task["next_step"] = (f"RTA says: \u201c{quote}\u201d " +
+                    ("Bring the booking reference and an ID to collect it." if found
+                     else "Keep this task open; the next check-back will remind you."))
+                event_data = {"actor": "demo", "provenance": "demo_fixture", "trigger_source": "demo",
+                              "label": DEMO_TRIGGER_LABEL, "sender": body.reply_sender,
+                              "text": body.reply_text[:1000], "recovery": task["recovery"]}
             elif kind == "check_back":
                 if task["status"] != "WAITING_USER":
                     raise HTTPException(409, "Resume the task before scheduling a check-back")
@@ -326,10 +355,19 @@ class Tasks:
                 raise HTTPException(409, "This task changed. Reload it before applying your edit.")
             self.event(owner, task, body.command_key, digest, {"edit": "edited", "pause": "paused", "resume": "resumed",
                        "reopen": "reopened", "cancel": "cancelled", "complete": "completed", "staged_next": "staged_reply",
-                       "collect": "collection_chosen", "check_back": "check_back_set" if body.at else "check_back_cleared"}[kind], event_data)
+                       "collect": "collection_chosen", "rta_reply": "rta_reply",
+                       "check_back": "check_back_set" if body.at else "check_back_cleared"}[kind], event_data)
+            notified = False
+            if kind == "rta_reply":
+                # The demo reply arrives through the consented outbox like any
+                # trigger (rule 8). No consent is fabricated: without it the
+                # reply stays attached to the task but no message is queued.
+                notified = proactive.enqueue(self.store, owner, f"rta-reply:{task_id}:{digest[:8]}", "rta_reply",
+                                             f"{DEMO_TRIGGER_LABEL}: RTA replied on \u201c{task['outcome'][:120]}\u201d: {event_data['text'][:200]}",
+                                             "demo", proactive.after_quiet(clock().astimezone(proactive.DUBAI)))
             if kind in ("check_back", "pause", "cancel", "complete"):
                 sync_check_back(self.store, owner, task, kind)
-            return {"task": task, "replayed": False}
+            return {"task": task, "replayed": False, **({"notified": notified} if kind == "rta_reply" else {})}
 
     def activity(self, owner, task_id, before=None):
         sql = "SELECT seq,kind,at,data FROM task_events WHERE owner=? AND task_id=?"

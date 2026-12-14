@@ -1,0 +1,17 @@
+From: Harbor Cabs receipts <receipts@harbor-cabs-demo.invalid>
+To: synthetic.owner@demo.invalid
+Subject: Your Harbor Cabs ride receipt - HCD-2026-8841
+Date: Thu, 10 Dec 2026 19:42:00 +0400
+Message-ID: <ride-a-8841@harbor-cabs-demo.invalid>
+Content-Type: text/plain; charset=utf-8
+
+Thank you for riding with Harbor Cabs (demonstration company).
+
+Trip time: 10 Dec 2026 19:15 Dubai time
+Pickup: Mall of the Emirates, taxi rank
+Drop-off: Al Barsha South, Street 12
+Plate: DMO 1001
+Fare: AED 34.50
+Booking: HCD-2026-8841
+
+This is a synthetic rehearsal receipt. Harbor Cabs does not exist.
