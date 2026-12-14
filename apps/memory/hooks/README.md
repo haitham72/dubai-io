@@ -29,6 +29,16 @@ Copy the hook configuration from `hooks/session_end_hook.example.json` into `~/.
 
 ## Running the Host-Side `agent_worker.py` Loop
 
+Prefer `--token-stdin` over `--token`: argv is visible to other local processes (ps), while piped stdin is not. The desktop owner hook always uses `--token-stdin`. Example:
+
+```bash
+printf '%s\n' "$TM_WORKER_TOKEN" | python hooks/agent_worker.py \
+  --url http://127.0.0.1:8000/mcp \
+  --token-stdin \
+  --model claude-sonnet-4-5 \
+  --once
+```
+
 For `worker` tokens claiming from the `internal` pool (e.g. weekly batch evaluation with `--model` recorded on every `job_attempts` row):
 
 ```bash

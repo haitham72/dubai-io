@@ -9,6 +9,7 @@ import os
 import re
 import shlex
 import subprocess
+import sys
 import time
 from typing import Any, Callable
 
@@ -375,6 +376,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Temporal Memory external agent-CLI MCP worker.")
     parser.add_argument("--url", default=os.environ.get("TM_MCP_URL", "http://127.0.0.1:8000/mcp"))
     parser.add_argument("--token", default=os.environ.get("TM_MCP_TOKEN", ""))
+    parser.add_argument(
+        "--token-stdin",
+        action="store_true",
+        help="Read the bearer token from the first line of stdin instead of argv (preferred: argv is visible to other local processes).",
+    )
     parser.add_argument("--model", required=True, help="Explicit model name recorded on every attempt.")
     parser.add_argument("--command", default=os.environ.get("TM_AGENT_CLI_CMD", DEFAULT_CLI_CMD))
     parser.add_argument("--owner", default=None, help="Optional owner id filter.")
@@ -389,15 +395,29 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def resolve_token(args: argparse.Namespace) -> str:
+    """Return the bearer token, preferring piped stdin when --token-stdin is set."""
+    if args.token_stdin:
+        token = sys.stdin.readline().strip()
+        if not token:
+            raise ValueError("--token-stdin set but stdin carried no token")
+        return token
+    return str(args.token or "")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if not args.token:
+    try:
+        token = resolve_token(args)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if not token:
         parser.error("--token (or TM_MCP_TOKEN) is required")
 
     verdicts = run_worker(
         url=args.url,
-        token=args.token,
+        token=token,
         model=args.model,
         command=args.command,
         owner=args.owner,
