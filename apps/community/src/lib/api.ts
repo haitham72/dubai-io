@@ -719,3 +719,123 @@ export const setUsageSettings = async (
     method: "PUT",
     body: j({ context_aware_enabled: contextAwareEnabled }),
   });
+
+// ---------------------------------------------------------------- Impact Strip (Majlis)
+export interface ImpactMetric {
+  key: string;
+  label: string;
+  category: "win" | "honesty" | string;
+  count: number;
+  live_count: number;
+  demo_count: number;
+  has_demo_data: boolean;
+  provenance: string;
+  as_of: string;
+}
+
+export interface ImpactSummary {
+  metrics: ImpactMetric[];
+  as_of: string;
+  source?: string;
+}
+
+export interface ImpactEventItem {
+  id: string;
+  metric_key: string;
+  entity_type: string;
+  entity_id: string;
+  actor: string;
+  summary: string;
+  provenance: string;
+  as_of: string;
+}
+
+export const getImpactSummary = async (): Promise<ImpactSummary> =>
+  request<ImpactSummary>("/api/community/impact/summary");
+
+export const getImpactEvents = async (metric: string, limit = 50): Promise<ImpactEventItem[]> =>
+  (
+    await request<{ events?: ImpactEventItem[] }>(
+      `/api/community/impact/events?metric=${encodeURIComponent(metric)}&limit=${limit}`,
+    )
+  ).events ?? [];
+
+// ---------------------------------------------------------------- Newcomer Starter Path (Job 1)
+export interface ResidentCitation {
+  post_id: string;
+  author_owner: string;
+  author_handle: string;
+  group_id?: string | null;
+  excerpt: string;
+  provenance: string;
+  as_of: string;
+}
+
+export interface StarterAnswer {
+  answered: boolean;
+  summary: string | null;
+  citations: ResidentCitation[];
+  honest_notice: string | null;
+  provenance: string;
+}
+
+export interface StarterSuggestedGroup {
+  id: string;
+  name: string;
+  handle: string;
+  description: string;
+  member_count: number;
+  is_member: boolean;
+  why_this: string;
+  provenance: string;
+  as_of: string;
+}
+
+export interface StarterPlanResult {
+  draft_id: string;
+  revision: number;
+  snapshot_hash: string;
+  district: string;
+  languages: string[];
+  weekly_need: string;
+  question: string;
+  answer: StarterAnswer;
+  suggested_groups: StarterSuggestedGroup[];
+  posted: boolean;
+  auto_joined: boolean;
+  provenance: string;
+  as_of: string;
+}
+
+export interface StarterPostResult {
+  post: Post;
+  held: boolean;
+  moderation_event?: ModerationEvent | null;
+  rule_name?: string | null;
+  reason?: string | null;
+  answer: StarterAnswer;
+  suggested_groups: StarterSuggestedGroup[];
+  idempotent: boolean;
+}
+
+export const planStarter = async (input: {
+  district: string;
+  languages: string[];
+  weekly_need: string;
+  question: string;
+}): Promise<StarterPlanResult> =>
+  request<StarterPlanResult>("/api/community/starter/plan", {
+    method: "POST",
+    body: j(input),
+  });
+
+export const postStarter = async (input: {
+  draft_id: string;
+  snapshot_hash: string;
+  group_id?: string | null;
+  approved: boolean;
+}): Promise<StarterPostResult> =>
+  request<StarterPostResult>("/api/community/starter/post", {
+    method: "POST",
+    body: j(input),
+  });

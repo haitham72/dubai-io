@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import DemoPill from "@/components/DemoPill";
+import ImpactStrip from "@/components/ImpactStrip";
 import PostCard from "@/components/PostCard";
 import RealPostCard from "@/components/RealPostCard";
 import * as api from "@/lib/api";
@@ -82,6 +83,7 @@ export default function FeedScreen() {
   const [trendingTags, setTrendingTags] = useState<TrendingTag[]>([]);
   const [unread, setUnread] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
+  const [impactTick, setImpactTick] = useState(0);
 
   // Opt-in Context Envelope state (Rule 8/9: foreground-only opt-in, pauseable)
   const [areaChoice, setAreaChoice] = useState<string>("");
@@ -171,6 +173,7 @@ export default function FeedScreen() {
       setForyouWhy({});
     }
     setLoading(false);
+    setImpactTick((n) => n + 1);
   }, [sort]);
 
   useEffect(() => {
@@ -514,6 +517,17 @@ export default function FeedScreen() {
           </div>
         )}
         {state !== "demo" && <SortPills sort={sort} onSort={setSort} />}
+        {state !== "demo" && signedIn && (
+          <div style={{ padding: "0 12px" }}>
+            <ImpactStrip refreshKey={impactTick} />
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+              <Link href="/starter" className="v2-pill">Newcomer Starter</Link>
+              <Link href="/moderation" className="v2-pill">Moderation</Link>
+              <Link href="/makers" className="v2-pill">Makers</Link>
+              <Link href="/volunteers" className="v2-pill">Volunteers</Link>
+            </div>
+          </div>
+        )}
         {contextControls}
         {feedBody}
         <nav className="v2-tabbar" aria-label="Primary">
@@ -562,6 +576,18 @@ export default function FeedScreen() {
             <UserRound size={18} aria-hidden="true" />
             Me
           </Link>
+          <Link href="/starter" className="v2-navlink">
+            Starter
+          </Link>
+          <Link href="/makers" className="v2-navlink">
+            Makers
+          </Link>
+          <Link href="/volunteers" className="v2-navlink">
+            Volunteers
+          </Link>
+          <Link href="/moderation" className="v2-navlink">
+            Moderation
+          </Link>
           <Link href="/create" className="v2-postbtn">
             <PenLine size={18} aria-hidden="true" />
             Post
@@ -606,6 +632,7 @@ export default function FeedScreen() {
             )}
           </div>
           {contextControls}
+          {state !== "demo" && signedIn && <ImpactStrip refreshKey={impactTick} />}
           {state === "demo"
             ? demoDesktop.map((post) => (
                 <PostCard key={post.id} post={post} header="community" />
