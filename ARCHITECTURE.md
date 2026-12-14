@@ -154,7 +154,7 @@ Sources: (a) a reminder the user asked for, (b) order state changes (live over S
 
 ## 9. Security and privacy
 
-Anonymous cookie sessions own their actions, profile and threads; merchants see only their provider's orders and the approved fields; operator triggers need a merchant session. Keys stay server-side. Snapshots in the browser hold plain text and structured data, never raw HTML or OAuth tokens. Google OAuth grants (identity scopes plus optional `gmail.readonly`) are encrypted server-side; live use needs the founder's OAuth setup (§14). `/api/ops/*` needs `X-Ops-Token`; the token is never logged.
+The verified `user_id` owns actions and tasks (R3.1(a)); anonymous cookie sessions still own profile, threads and scratch on the paths not yet migrated. Merchants see only their provider's orders and the approved fields; operator triggers need a merchant session. Keys stay server-side. Snapshots in the browser hold plain text and structured data, never raw HTML or OAuth tokens. Google OAuth grants (identity scopes plus optional `gmail.readonly`) are encrypted server-side; live use needs the founder's OAuth setup (§14). `/api/ops/*` needs `X-Ops-Token`; the token is never logged.
 
 ### 9.1 Threat model
 
@@ -172,7 +172,7 @@ Anonymous cookie sessions own their actions, profile and threads; merchants see 
 ### 9.2 Data preservation and abuse limits
 
 - **DB-02:** never reset or delete the original (unhealthy) Postgres volume; no destructive repair. Supabase is a new target, not its recovery. Before any import: consistent export, owner/action/fact/outbox/checkpoint inventory, source-vs-target counts and a conflict report. Never overwrite new records or merge owners by display name. Old SQLite checkpoints were archived, not imported. If the old source is unreadable, document the limit.
-- **No public `tester` owner override.** Server-owned cookie sessions stay the identity until real auth exists.
+- **No public `tester` owner override.** Server-owned sessions stay the identity: the verified principal for actions/tasks/Chat/Today, the cookie session on the paths not yet migrated.
 - **REV-01:** before public exposure, paid Places/Routes/static-map/photo proxies need owner checks, quotas, bounded validation and honest upstream timeouts (a working key settles nothing), and the sandbox merchant PIN needs attempt throttling. Production merchant/operator roles are separate work; never weaken ownership checks because there is one tester. Fix connection lifecycle and multi-worker turn/forget coordination before claiming production readiness.
 
 ### 9.3 Verified cross-app identity (`apps/api/app/identity/`)
@@ -257,7 +257,7 @@ Code today: `tasks.py` adds `AND status IN ('WAITING_USER','PAUSED')`; the `stal
 
 ### 11.5 Implemented task contracts (`tasks.py`, `projects.py`)
 
-- **Routes:** owner from the cookie session; callers cannot set owner, status or provenance; no model, connector or worker on task reads or commands; terminal tasks cannot be edited or reopened.
+- **Routes:** owner from the verified principal (`require_verified_owner`); callers cannot set owner, status or provenance; no model, connector or worker on task reads or commands; terminal tasks accept only an explicit `reopen` command back to `WAITING_USER`.
 - **Idempotency:** create/command keys dedupe retries and reject changed payloads; replay returns current state. Task updates and events commit together under SQLite writer locks or PG owner advisory locks, with the revision predicate as final guard. `ActionStore` owner transactions also fence action claim/result writes, task commands and merchant receipts; adapter calls stay outside the claim transaction.
 - **Source links:** `from-action` validates action ownership and creates or reopens one task per source; `from-report` prepares the fixed unconnected recovery capability and tracks it. Neither approves or dispatches. `task.source` is an immutable action ID; tracking changes never touch the source action.
 - **Task focus in chat:** the client sends only task ID, revision and selection time; the server resolves ownership, rejects stale revisions, expires it after 30 minutes and passes task data via `AssistantContext`, outside checkpoints, with no authority.
@@ -278,11 +278,11 @@ Code today: `tasks.py` adds `AND status IN ('WAITING_USER','PAUSED')`; the `stal
 
 | Surface | Endpoint(s) | Contract |
 |---|---|---|
-| Today / Needs you | `GET /api/today` | `needs_you.tasks[].decision` = `{kind: approve\|check\|deadline, title, detail, action_id, revision, snapshot_hash?, amount_aed?, earlier_target?}`. One lane per task (needs_you, running, scheduled, on_list, paused, completed); `counts` = needs_you, running, on_list, paused; `scheduled.tasks` carry `check_back_at`. Running work joins tracked tasks to canonical actions without dispatching; source status shows apart from task status |
+| Today / Needs you | `GET /api/tasks/today` (lanes; R3.1(d) moved them off the duplicate `GET /api/today`, which serves the live interest feed) | `needs_you.tasks[].decision` = `{kind: approve\|check\|deadline, title, detail, action_id, revision, snapshot_hash?, amount_aed?, earlier_target?}`. One lane per task (needs_you, running, scheduled, on_list, paused, completed); `counts` = needs_you, running, on_list, paused; `scheduled.tasks` carry `check_back_at`. Running work joins tracked tasks to canonical actions without dispatching; source status shows apart from task status |
 | Decision card | `GET /api/actions/{id}`, `POST /api/actions/{id}/approve` (Idempotency-Key, `snapshot_hash`, `revision`), `POST /api/actions/{id}/cancel`, `POST /api/tasks/from-action` (Not now) | Context chip, amount, title, Will be shared / Never shared, note, Approve, Not now (keeps it), Discard. Approve sends the exact revision on screen; 409 means reload |
 | Result card | client | Context, title, verdict first, `Updated hh:mm`, Keep on Today (`from-action` / `from-report`), Open. Pinning is device-local and never changes the source |
-| Brief | `GET /api/today`, `GET/PUT /api/routines/brief` | "N moving · N need you", one line per item led by a chip. Deterministic, never model text |
-| Task commands | `POST /api/tasks/{id}/commands` | edit, pause, resume, cancel, complete, `check_back` (`at` or null), `staged_next`, `collect`; always `expected_revision` + `command_key` |
+| Brief | `GET /api/tasks/today`, `GET/PUT /api/routines/brief` | "N moving · N need you", one line per item led by a chip. Deterministic, never model text |
+| Task commands | `POST /api/tasks/{id}/commands` | edit, pause, resume, reopen, cancel, complete, `check_back` (`at` or null), `staged_next`, `collect`; always `expected_revision` + `command_key` |
 | Messages | `GET /api/messages`, `/api/messages/stream` | Outbox only (consented, deduped, quiet hours). `task_checkback` carries `task_id`. No LLM decides timing |
 | Follow-up mode | `GET/PUT /api/assist` | `ask \| auto \| learn`; `offer_auto` drives Learn's one-time offer. No mode sends, shares or pays |
 | Lost item (TAXI-02) | task commands | Receipt-first quick replies; trip confirmed before the report; staged replies labelled at every step; collection only, delivery shown unavailable |
