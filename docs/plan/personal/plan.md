@@ -12,12 +12,102 @@ Related files:
 - Founder's harness addendum and its 9 Dec review (§15): [`architecture.md`](architecture.md)
 - Shared memory design (not consolidated here): [`../Memory/memory.md`](../Memory/memory.md)
 
+## Round 3 (14 Dec): January scope, demo and new features
+
+Merged from the round-3 expansion by Codex (`docs/reviews/dubai-io-ideas-codex.md`, removed after merge; in git history). Founder, 14 Dec: "just plan all, after build I will review." Proposals only; nothing here is claimed as built. Where this section conflicts with §2, §7 or §9, this section wins and the old line is marked `(superseded 14 Dec, see Round 3)`. Feature numbers (#1–#11) are the reviewer's. In new text the daily feed is "the daily feed (name pending: Dubai Daybook)"; "Today" stays the navigation label (D30 replaces "Dots").
+
+### R3.1 January must-fix (verified by Claude in code, 14 Dec)
+
+- **(a) One identity for tasks and Today.** `apps/api/app/tasks.py` takes its owner from the older cookie (imports `COOKIE` from `actions`), while Today uses the verified principal (`apps/api/app/today_feed.py:643`, `require_verified_owner`). Move the personal task path to the verified principal. Test reopen, sign-out, a second account and deletion.
+- **(b) The phone app has no task save or approval call** (nothing in `apps/mobile/src` calls them). Add one approval screen and one task thread in `apps/mobile`, bound to the real endpoints, with failure paths: changed fields invalidate the approval, duplicate taps return the same task, missing adapter gives Draft/Blocked, an ambiguous response gives `UNKNOWN_STATUS`. This is also the portfolio review's single most valuable feature (ranked fix #1, #11).
+- **(c) Demo mode skips the live Today fetch** (`apps/mobile/src/components/TodayView.tsx:40`) and a confirmation path in `apps/mobile/src/lib/api.ts` sets `demo: false`. Run the real computation on an isolated synthetic owner and carry the `Demo data` label through every screen and the reopened result.
+
+### R3.2 January demo case: lost item in a taxi, traced by the agent
+
+Founder, 14 Dec: "lost my items in taxi, and dubai-io agentically trace it with rta". This is the must-survive case (C6). It replaces the §7 eight-step demo arc for the 2:00 video; the arc stays as the product tour and the 6:00 pitch outline.
+
+Facts. RTA's lost-and-found team handled 104,162 taxi lost-property reports in 2025 ([Dubai Media Office, 19 Jan 2026](https://www.mediaoffice.ae/en/news/2026/january/19-01/rta-handles-over-104000-lost-property-reports-in-taxis-during-2025)). Reporting channels per consumer guides, **UNVERIFIED against an official RTA page**: RTA's own app (Feedback, then Lost and Found), 800 9090, ask@rta.ae. Details asked: trip time, pickup and drop-off, roof colour, plate. Follow-up by SMS. One guide mentions a 7-working-day window (UNVERIFIED).
+
+Flow:
+
+1. User: "I left my phone in a taxi." The agent finds the ride receipt in connected mail and shows trip time, pickup, drop-off and plate, each with its source and date.
+2. Two rides that evening: the user taps the other one ("Use once" correction, feature #2) and the fields update. The agent asks only for what is missing (for example roof colour).
+3. Exact report preview. The user approves ONE action: send it from their own mail account, or open the official channel with the details ready to paste.
+4. Task thread "Waiting for RTA" with a follow-up reminder on a schedule the user chooses (scheduler/outbox, rule 8).
+5. When RTA's reply arrives in mail, the agent attaches it as evidence and proposes the next step, quoting RTA's instructions. "Found" only when RTA's own message says so; "Not recovered" when the user closes it. Dubai-io never pays.
+
+Limits. No RTA adapter exists, so rule 4 applies: draft plus official handoff, never "Reported to RTA ✓". Dubai-io cannot search RTA's system or locate the taxi. **Rehearsal and recording never send to RTA's real address**: use a synthetic test mailbox. A synthetic RTA reply in the video is labelled `Demo trigger`. No RTA logos or app look (rule 5).
+
+2:00 beats:
+
+| Time | Beat |
+|---|---|
+| 0:00–0:12 | Hook: "104,162 items were left in Dubai taxis last year. I just added one." |
+| 0:12–0:35 | Find the trip, with sources |
+| 0:35–0:55 | Correct the ride; one missing field |
+| 0:55–1:20 | Approve the exact report and its one action; task "Waiting for RTA" |
+| 1:20–1:45 | `Demo trigger`: reply arrives, attached as evidence, next step proposed |
+| 1:45–2:00 | Reopen: thread intact; what is live vs what is next |
+
+Out of the 2:00 video (kept in product and roadmap): the daily-feed tour, the desktop status bar, tool building. The 6:00 pitch may show the status bar briefly only if it works.
+
+### R3.3 January stretch (cut first)
+
+- Reviewer #1 "Which slot fits?" (compare offered times against the calendar).
+- Reviewer #3 "Save the request I can actually use", as a second example of the same save path as R3.1(b).
+
+### R3.4 Proof number
+
+Median seconds saved per correct, reopened result versus doing it manually. Paired trials, alternate method order, log sample size and failed attempts. No claim without valid pairs, and none if the agent loses (reviewer §5). Never turn an estimate into time saved.
+
+### R3.5 Daily feed name
+
+Founder picked **Dubai Daybook** to check first (14 Dec); the reviewer's other candidates were My Next Move and Day Ahead. Checks: UAE Ministry of Economy IP portal, app stores, domain. Risk: a 2026 circular from the UAE branch of AIPPI says trademark applications containing "Dubai" may be referred to Dubai's Department of Economy and Tourism ([source](https://atblegal.com/?p=990152)); the same applies to "Dubai-io". Keep "Today" as the navigation label. Replace "Dots" in the deck, videos and `application.md` before recording (D30).
+
+### R3.6 March
+
+One line each, with rule notes from the review (rule numbers are the root `CLAUDE.md` rules):
+
+- **#1 Which slot fits** (if not done in January): offered times against the calendar; confirmed inputs only, Asia/Dubai, no write; private constraints never reach public search (rules 2, 3, 4, 5).
+- **#2 Durable correction edits:** "Remember for this trip" previews route, allowance and effective date before saving; cancel keeps the old fact (rules 2, 3, 5).
+- **#5 First month from one pasted move-in note:** note is untrusted evidence, shown verbatim; never infer residency status or invent requirements (rules 1, 2, 3, 5, 6).
+- **#6 Rent instalment dates and duplicates:** group by confirmed agreement and instalment reference; same amount alone never merges; no payments, no balances (rules 1, 2, 3, 5).
+- **#7 Car at the workshop vs tomorrow's trips:** handback stays an estimate; no vehicle tracking or auto-booking (rules 1, 2, 3, 4).
+- **#8 One stop on the way home:** dated estimates, unknown hours shown; no GPS, no background tracking (rules 2, 3, 4, 5).
+- **#9 Desktop notice when a moved meeting breaks a plan (Windows):** only a verified revision triggers it; a missing event in a partial sync proves no cancellation; quiet hours; details hidden until opened (rules 1, 2, 3, 4).
+- **#11 Prepare a government errand from a notice the user already has:** preparation works with no connector; MIRA portal, deep links and API access are UNVERIFIED, so without a verified route show "Online handoff unavailable" and keep the checklist; no private fields, no model-made links, no official branding (rules 1, 2, 3, 5, 6).
+
+### R3.7 May
+
+- **#4 A named helper covers a pickup (two phones):** recipient-bound, expiring invitation; each tap reports only its actor's action; silence proves nothing; no inferred relationships (rules 1, 3, 4, 5).
+- **#10 Move-out evidence checklist:** separate user report, source document and verified response; no refund or legal-entitlement claims (rules 1, 2, 3, 5).
+- **#11 Handoff only to a verified destination:** show the destination and ask before opening externally; opening a page leaves the task open.
+- **#9 Second desktop platform:** only after a separately verified build.
+
+### R3.8 Parked (review §7)
+
+- A universal government transaction button: access is UNVERIFIED; reopen per transaction only with a supported route and evidence.
+- Automatic "I'm running late" messages: sending unreviewed text would relax rule 3; prepare a draft instead.
+- Learning parking delays from background journeys: would change rule 4; a dated, user-supplied allowance already works.
+- Guessing who collects a child from chat history: would change rule 5; the user names the helper and the shared fields.
+- A full personal tool studio or business dashboard in the pitch: D25 keeps tools secondary; neither is needed to prove the outcome.
+
+### R3.9 Open founder questions
+
+1. Review §8 Q1: which government errand have you personally wanted to start in Dubai-io (first #11 example)?
+2. Review §8 Q2: is a reopened private request the right January finish, or an approved in-app check-back as the last shot if delivery is verified? (For the taxi case: the reopened "Waiting for RTA" thread.)
+3. Review §8 Q4: for May, can a second consenting adult join a live handoff (#4), or does the solo move-out flow (#10) take priority?
+4. Which mail account or test mailbox is used for the taxi demo?
+5. Is the RTA reply in the video a labelled `Demo trigger`, or a real one from a real report?
+
+Review §8 Q3 (feed name) is answered: Dubai Daybook, checks pending (R3.5).
+
 ## 1. What Dubai-io is
 
 Dubai-io is a personal AI agent for people who live and work in Dubai. Entry: **Best Personal AI Agent**. The contest asks for agents that help "daily life, productivity, personal decision-making".
 
 - It gets to know you from sources you connect (Gmail, Calendar, YouTube, chats you export). It shows what it learned as evidence you can confirm, edit or forget.
-- Each day it brings a few things matched to where you are heading (the "Dots" feed).
+- Each day it brings a few things matched to where you are heading (the daily feed, name pending: Dubai Daybook; formerly "Dots", see Round 3).
 - You can ask it anything in a chat that answers from your confirmed memory, with sources.
 - A small desktop status bar (Windows and macOS) shows your next deadline, today's Dots and task status.
 - It builds small personal tools from your memory. This is secondary (see §2).
@@ -36,10 +126,10 @@ D25 (9 Dec 2026): the headline is **memory + chat + daily Dots + desktop status 
 |---|---|---|
 | Memory (`temporal_note`): connect, reveal, confirm, lower, Vault | Shown. Rehearsed on real data from the E0–E4 round; recorded on a synthetic owner with `Demo data` pills (§7). Gmail + Calendar carry the main journey | Polished; more sources |
 | Chat grounded in memory, with "You told me" vs "I noticed" | Shown | More connectors; voice only if honest |
-| Daily Dots feed (Today) | Shown, with "Because…" chips; any non-user trigger labelled `Demo trigger` | Scheduled delivery; richer sources |
-| Desktop status bar (Windows and macOS) | Windows pill first; shown only if working, otherwise a clearly labelled mock. No two-platform claim until both builds are verified | Working on both |
-| Task thread to an honest terminal state | One thread (draft, Waiting, Blocked or `UNKNOWN_STATUS`) | More registered actions |
-| Harness / personal tools | Shown only if ONE tool works end to end by about 20 Dec (§3.5) | More tested assets, Workspace pane, preview |
+| Daily Dots feed (Today) | Shown, with "Because…" chips; any non-user trigger labelled `Demo trigger` (superseded 14 Dec, see Round 3: kept in product, out of the 2:00 video; name pending, Dubai Daybook) | Scheduled delivery; richer sources |
+| Desktop status bar (Windows and macOS) | Windows pill first; shown only if working, otherwise a clearly labelled mock. No two-platform claim until both builds are verified (superseded 14 Dec, see Round 3: out of the 2:00 video; the 6:00 pitch may show it only if it works) | Working on both |
+| Task thread to an honest terminal state | One thread (draft, Waiting, Blocked or `UNKNOWN_STATUS`). January case: lost item in a taxi, "Waiting for RTA" (Round 3) | More registered actions |
+| Harness / personal tools | Shown only if ONE tool works end to end by about 20 Dec (§3.5) (superseded 14 Dec, see Round 3: out of the 2:00 video) | More tested assets, Workspace pane, preview |
 | Skills for the user's own business (§4) | Not in the January video; may appear as one line | A small set built through the harness |
 | Coding-session orchestration, shell library, parallel sessions | LATER (D25) | LATER unless the founder reopens it |
 
@@ -190,7 +280,7 @@ Onboarding rules:
 
 Government-concierge framing is retired after MIRA (D23). Dubai-io does not pitch itself as a way to do government transactions.
 
-**Demo arc** (from `PLAN.md` §6, adjusted for D25):
+**Demo arc** (from `PLAN.md` §6, adjusted for D25). Superseded 14 Dec for the 2:00 video, see Round 3 (lost-item-in-a-taxi trace); the arc below stays as the product tour for the 6:00 pitch:
 
 1. Connect Google (Gmail and Calendar) and import an exported chat.
 2. The reveal: what I learned, with sources.
@@ -209,7 +299,7 @@ Government-concierge framing is retired after MIRA (D23). Dubai-io does not pitc
 | Where can I go with my insurance? | Match the user's exact network category to the provider list; map matched branches | A blank cell is not approval. Network match is not confirmed eligibility |
 | Mamzar beach day | One request becomes supplies, route, parking and dinner; a change ("stay an hour longer") revises dependants only | Never invent an entry QR; a traffic estimate is never "food is ready" |
 | Moving and leaving a job bundles | Sequence building access, utilities, internet, address change | Steps with no registered adapter stay drafts |
-| Lost item in a taxi | Open with "Let's track your ride". Ride-share: pull the trip from a receipt or paste. Cash: area and time, not a plate | RTA draft stays draft, Waiting or Blocked. Never a fake "Filed" |
+| Lost item in a taxi | Open with "Let's track your ride". Ride-share: pull the trip from a receipt or paste. Cash: area and time, not a plate. Now the January demo case (Round 3, R3.2) | RTA draft stays draft, Waiting or Blocked. Never a fake "Filed" |
 | Fine appeal | One pending task: find correspondence, draft an inquiry, ask approval, track the reply | Shown only as an honest pending task. Never "cancelled" without an official reply (rules 1, 4) |
 
 Demo rules:
@@ -248,8 +338,8 @@ Orchestrator: classify the request, fan out to agents in parallel where steps ar
 | 17–18 Dec | Complete fallback take and small user test (`PLAN.md` §5). Time one source-backed admin decision against a manual lookup and record citation correctness. Rehearse the D13 tunnel. Bring deck and report into line with the take |
 | 19–20 Dec | Separate go/no-go for the Windows pill and for the one-tool harness. The tracker must pass preview, approval, tests and save |
 | 21–23 Dec | Freeze the recording build, rerun the gates, start capture |
-| 22–26 Dec | Record the video (about 2:45, per `application.md`) |
-| By about 30 Dec | Submit prototype, deck, video and summary report |
+| 22–26 Dec | Record the video (about 2:45, per `application.md`) (superseded 14 Dec, see Round 3: two videos, a 2:00 demo on the taxi case and a 6:00 pitch that includes it) |
+| By about 30 Dec | Submit prototype, deck, video and summary report (superseded 14 Dec: deadline 4 Jan 2027, 23:59 GST per the 14 Dec email; see Round 3 sources) |
 | January 2027 | Official window. Exact day unpublished. One third-party listing says 1 Jan 2027 23:59 GST. Treat that as the safe date. Confirm in the participant portal |
 | January | 24 semi-finalists; Tech Accelerator |
 | March 2027 | Semi-final pitches; 12 finalists |

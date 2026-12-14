@@ -134,6 +134,8 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 
 ## Part 4: Launch Feature Video Script (2:45 — Claude / OpenAI Style)
 
+> Superseded 14 Dec: January demo is the lost-item-in-a-taxi trace, see plan.md Round 3.
+>
 > **14 Dec:** the contest now requires two videos per entry (2:00 demo + 6:00 pitch that includes the demo). See the video guide in `docs/plan/README.md` §3; adapt this script to the 2:00 demo.
 
 - **0:00 – 0:22 | Hook (Clean Title + Split Screen):**

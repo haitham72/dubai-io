@@ -97,3 +97,28 @@ Moved here from `docs/reviews/README.md` when `docs/reviews/` was flushed on 11 
 - **Record:** the branch, the findings count by severity, and what happened to each finding (fixed, or accepted with a reason).
 - **Scope:** the pass covers bugs and vulnerabilities only. The report-format checks (claims vs code, T&C scrub gates, tests run) still apply unchanged, and a clean review approves nothing by itself.
 - **Hosted Code Review:** stays a post-contest decision. If it is ever enabled, bill it to a personal organisation, not an employer's (T&C 10.4).
+
+## 6. Portfolio playbook (round 3, 14 Dec)
+
+Merged from the portfolio expansion by Muse Max (`docs/reviews/portfolio-ideas-muse.md`, removed after merge; in git history). Founder, 14 Dec: "just plan all, after build I will review." Each entry's round-3 changes are in its own `plan.md` (Dubai-io and Majlis: "Round 3" section; Masar: whole plan).
+
+**Shared process, never shared runtime:**
+- **One recording rig:** one freeze-and-record checklist for all three (pinned revision, clean start, health commands, gates re-run on the recording commit, a fallback take). Record in one week (29–31 Dec) with the same camera, voice and caption rules; one receipt per entry.
+- **One labelling rule, three datasets:** every seeded number shows `Demo data` (Masar: `Synthetic data`), every trigger the user did not cause shows `Demo trigger`, every number carries source and date. Datasets stay separate: a synthetic Dubai-io owner, synthetic Majlis residents, Demo Water Co. Never imply one user across entries.
+- **One deck skeleton:** hook, problem, where the agent is, demo beats, how it works, trust and rules, readiness, impact, roadmap. Each entry fills it with its own story.
+- **One tester session, three scripts:** consenting adults, one consent form, separate notes per entry. Dubai-io: find the taxi trip, correct it, approve the report. Majlis: ask, route, hold and release, one maker order. Masar: manager, dispatcher and driver on a short real route (synthetic rehearsal, D26). Target: before 25 Dec, so every pitch can quote at least one real event.
+- **One scrub gate:** the same grep set before every recording (retired names, government or third-party marks, AI-image claims, Paid or Delivered without an event, unconsented voices). Masar's HAV scrub is the long pole and gates the `apps/masar/` import (D28).
+
+**Keeping three ideas clearly apart ("one idea, one category"):**
+
+| Entry | One sentence a judge repeats | Never on its screen |
+|---|---|---|
+| Dubai-io (Personal) | Private memory that answers you and drafts your next step | any group feed, shop or route map |
+| Majlis (Societal) | Neighbours helping neighbours, with safety before publishing | any personal memory vault, warehouse or driver map |
+| Masar (Business) | Warehouse to doorstep: the agent notices, you approve, the driver proves it | any personal memory or community post |
+
+Separate vocabulary too (daily feed / groups and makers / warehouses and runs). The harness appears only in Dubai-io and never claims to have built the other entries.
+
+**If only one new feature fits before 4 Jan:** Dubai-io's phone approval screen and task thread bound to the real endpoints (Dubai-io plan, Round 3 must-fix b). It turns the whole personal arc from claimed to tappable.
+
+**Founder questions:** which entry is the finalist priority if the 22–23 Dec freeze forces a choice; whether the shared tester session can run the week of 22 Dec.
