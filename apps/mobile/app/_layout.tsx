@@ -57,6 +57,7 @@ export default function RootLayout() {
             <Tabs.Screen name="quests" options={{ title: "Quests" }} />
             <Tabs.Screen name="memory" options={{ title: "Memory" }} />
             <Tabs.Screen name="connect" options={{ href: null, title: "Connect" }} />
+            <Tabs.Screen name="approval" options={{ href: null, title: "Approval" }} />
           </Tabs>
         </AuthProvider>
       </ApiSettingsProvider>
