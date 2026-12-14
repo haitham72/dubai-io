@@ -23,7 +23,7 @@ export interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-async function storageGet(key: string): Promise<string | null> {
+export async function storageGet(key: string): Promise<string | null> {
   if (Platform.OS === "web") {
     try {
       return globalThis.localStorage?.getItem(key) ?? null;
@@ -38,7 +38,7 @@ async function storageGet(key: string): Promise<string | null> {
   }
 }
 
-async function storageSet(key: string, value: string): Promise<void> {
+export async function storageSet(key: string, value: string): Promise<void> {
   if (Platform.OS === "web") {
     try {
       globalThis.localStorage?.setItem(key, value);
@@ -54,7 +54,7 @@ async function storageSet(key: string, value: string): Promise<void> {
   }
 }
 
-async function storageDelete(key: string): Promise<void> {
+export async function storageDelete(key: string): Promise<void> {
   if (Platform.OS === "web") {
     try {
       globalThis.localStorage?.removeItem(key);

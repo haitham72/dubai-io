@@ -6,6 +6,7 @@ export const ENDPOINTS = {
   lunaTurn: "/api/luna/turn",
   chatTurn: "/api/chat/turn",
   today: "/api/today",
+  demoSession: "/api/demo/session",
   memoryChatTurn: "/api/memory/chat/turn",
   memoryChatPings: "/api/memory/chat/pings",
 } as const;
@@ -97,6 +98,7 @@ interface TurnBody {
   as_of?: string;
   trust?: string;
   topic?: string;
+  demo?: boolean;
 }
 
 function parseCitations(raw: unknown): ChatCitation[] {
@@ -138,7 +140,7 @@ function readTurn(body: TurnBody, httpOk: boolean, warning: string | null): Memo
     asOf: typeof body.as_of === "string" ? body.as_of : undefined,
     trust: confirmed && typeof body.trust === "string" ? body.trust : undefined,
     topic: confirmed && typeof body.topic === "string" ? body.topic : undefined,
-    demo: false,
+    demo: body.demo === true,
     warning,
   };
 }
@@ -277,6 +279,51 @@ export interface TodayFeedResponse {
   emptyReason: string | null;
   asOf: string | null;
   status: "ok" | "not_ready" | "unauthenticated" | "offline";
+  /** True only when the server ran the feed for the synthetic demo owner. Drives the Demo data pill. */
+  demo: boolean;
+}
+
+export interface DemoSessionResponse {
+  sessionToken: string;
+  sessionId: string;
+  userId: string;
+  displayName: string | null;
+  expiresAt: string | null;
+}
+
+/** R3.1(c): mint a quest session bound ONLY to the isolated synthetic demo owner. Throws on failure. */
+export async function requestDemoSession(baseUrl: string, deps: RequestDeps = {}): Promise<DemoSessionResponse> {
+  if (!baseUrl.trim()) {
+    throw new Error("Set your API Server URL in Connect to load the demo feed.");
+  }
+  let res: Response;
+  try {
+    res = await request(
+      joinUrl(baseUrl, ENDPOINTS.demoSession),
+      { method: "POST", headers: { Accept: "application/json" } },
+      deps,
+    );
+  } catch {
+    throw new Error("Could not reach the API server for a demo session.");
+  }
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({}))) as { detail?: { message?: string } };
+    throw new Error(errBody.detail?.message ?? `Demo session failed (${res.status})`);
+  }
+  const body = (await res.json()) as Record<string, unknown>;
+  const sessionToken = typeof body.session_token === "string" ? body.session_token : "";
+  const sessionId = typeof body.session_id === "string" ? body.session_id : "";
+  const userId = typeof body.user_id === "string" ? body.user_id : "";
+  if (!sessionToken || !sessionId || !userId) {
+    throw new Error("Server returned an incomplete demo session response");
+  }
+  return {
+    sessionToken,
+    sessionId,
+    userId,
+    displayName: typeof body.display_name === "string" && body.display_name ? body.display_name : null,
+    expiresAt: typeof body.expires_at === "string" ? body.expires_at : null,
+  };
 }
 
 function toneForCategory(category: unknown, interest: unknown): LifeTheme {
@@ -302,17 +349,17 @@ function parseProvenance(value: unknown): Provenance {
   return typeof value === "string" && allowed.includes(value as Provenance) ? (value as Provenance) : "inferred";
 }
 
-/** E4 Today feed: GET /api/today with X-App-Session header. Never returns demo cards. */
+/** E4 Today feed: GET /api/today with X-App-Session header. R3.1(c): demo flag is server-driven. */
 export async function getTodayFeed(
   baseUrl: string,
   input: { sessionToken?: string | null },
   deps: RequestDeps = {},
 ): Promise<TodayFeedResponse> {
   if (!baseUrl.trim()) {
-    return { cards: [], emptyReason: "Connect to your API server in Connect.", asOf: null, status: "offline" };
+    return { cards: [], emptyReason: "Connect to your API server in Connect.", asOf: null, status: "offline", demo: false };
   }
   if (!input.sessionToken) {
-    return { cards: [], emptyReason: "Sign in on Connect to load your Today feed.", asOf: null, status: "unauthenticated" };
+    return { cards: [], emptyReason: "Sign in on Connect to load your Today feed.", asOf: null, status: "unauthenticated", demo: false };
   }
   try {
     const res = await request(
@@ -327,17 +374,19 @@ export async function getTodayFeed(
       deps,
     );
     if (res.status === 401) {
-      return { cards: [], emptyReason: "Session expired. Sign in again on Connect.", asOf: null, status: "unauthenticated" };
+      return { cards: [], emptyReason: "Session expired. Sign in again on Connect.", asOf: null, status: "unauthenticated", demo: false };
     }
     if (res.status === 404 || !res.ok) {
-      return { cards: [], emptyReason: null, asOf: null, status: "not_ready" };
+      return { cards: [], emptyReason: null, asOf: null, status: "not_ready", demo: false };
     }
     const body = (await res.json()) as {
       cards?: Array<Record<string, unknown>>;
       empty_reason?: string | null;
       as_of?: string | null;
+      demo?: boolean;
     };
     const asOf = typeof body.as_of === "string" ? body.as_of : null;
+    const feedDemo = body.demo === true;
     const rawCards = Array.isArray(body.cards) ? body.cards : [];
     const cards: TodayCard[] = rawCards.map((c, idx) => ({
       id: typeof c.id === "string" && c.id ? c.id : `card-${idx}`,
@@ -351,7 +400,7 @@ export async function getTodayFeed(
       url: typeof c.url === "string" ? c.url : null,
       because: typeof c.because === "string" ? c.because : "",
       tone: toneForCategory(c.category, c.interest),
-      demo: false,
+      demo: feedDemo,
       provenance: parseProvenance(c.provenance),
       asOf: typeof c.as_of === "string" ? c.as_of : asOf ?? "",
     }));
@@ -361,11 +410,12 @@ export async function getTodayFeed(
         emptyReason: typeof body.empty_reason === "string" ? body.empty_reason : null,
         asOf,
         status: "not_ready",
+        demo: feedDemo,
       };
     }
-    return { cards, emptyReason: null, asOf, status: "ok" };
+    return { cards, emptyReason: null, asOf, status: "ok", demo: feedDemo };
   } catch {
-    return { cards: [], emptyReason: "Could not reach the API server.", asOf: null, status: "offline" };
+    return { cards: [], emptyReason: "Could not reach the API server.", asOf: null, status: "offline", demo: false };
   }
 }
 
