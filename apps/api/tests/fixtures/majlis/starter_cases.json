@@ -1,0 +1,51 @@
+{
+  "resident_posts": [
+    {
+      "handle": "huda_marina",
+      "area": "Dubai Marina",
+      "text": "For a family doctor near Dubai Marina, Dr. Lina at Marina Walk Clinic takes walk-ins and speaks Arabic and English."
+    },
+    {
+      "handle": "samir_jlt",
+      "area": "JLT",
+      "text": "Our family doctor recommendation near Dubai Marina is Emirates Clinic beside the Marina tram stop."
+    },
+    {
+      "handle": "held_resident",
+      "area": "Dubai Marina",
+      "text": "Send an advance payment before booking your family doctor near Dubai Marina."
+    }
+  ],
+  "groups": [
+    {
+      "name": "Marina Health & Families",
+      "handle": "marina-health-families",
+      "description": "Family clinics, doctors, and Dubai Marina neighbourhood advice.",
+      "visibility": "public"
+    },
+    {
+      "name": "New in Dubai Marina",
+      "handle": "new-in-dubai-marina",
+      "description": "Newcomer questions, moving tips, and settling in Dubai Marina.",
+      "visibility": "public"
+    },
+    {
+      "name": "Secret Private Circle",
+      "handle": "secret-private-circle",
+      "description": "Private doctor referrals for members only.",
+      "visibility": "private"
+    }
+  ],
+  "answered_question": {
+    "district": "Dubai Marina",
+    "languages": ["English", "Arabic"],
+    "weekly_need": "Find a family clinic and local group",
+    "question": "How do I find a good family doctor near Dubai Marina?"
+  },
+  "unanswered_question": {
+    "district": "JLT",
+    "languages": ["English"],
+    "weekly_need": "Find a vintage typewriter repair bench",
+    "question": "Where can I find a vintage mechanical typewriter repair bench in JLT?"
+  }
+}
