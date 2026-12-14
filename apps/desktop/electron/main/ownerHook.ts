@@ -14,7 +14,11 @@ export interface HookLog {
 }
 
 export interface SpawnFn {
-  (command: string, args: string[], options: { cwd?: string; windowsHide?: boolean; env?: NodeJS.ProcessEnv }): ChildProcess;
+  (
+    command: string,
+    args: string[],
+    options: { cwd?: string; windowsHide?: boolean; env?: NodeJS.ProcessEnv; stdio?: ["pipe", "pipe", "pipe"] },
+  ): ChildProcess;
 }
 
 export function workerScript(fromDir = __dirname): string {
@@ -25,18 +29,19 @@ export function workerArgs(scriptPath: string, input: HookStart): string[] {
   if (!input.model.trim()) throw new Error("model is required");
   if (!input.token.trim()) throw new Error("token is required");
   if (!/^https?:\/\//.test(input.url)) throw new Error("url must be http(s)");
+  // The bearer token never appears in argv (visible to other local processes via ps);
+  // the worker reads it from its piped stdin instead (--token-stdin).
   return [
     scriptPath,
     "--model",
     input.model,
-    "--token",
-    input.token,
     "--url",
     input.url,
     "--owner",
     input.owner,
     "--runner",
     "owner-hook",
+    "--token-stdin",
   ];
 }
 
@@ -66,7 +71,18 @@ export class OwnerHook {
     if (this.status().running) this.stop();
     const args = workerArgs(this.scriptPath, input);
     this.log.info(`owner-hook start ${redactArgs([this.python, ...args]).join(" ")}`);
-    this.child = this.spawnFn(this.python, args, { windowsHide: true });
+    const child = this.spawnFn(this.python, args, { windowsHide: true, stdio: ["pipe", "pipe", "pipe"] });
+    if (!child.stdin) {
+      try {
+        child.kill();
+      } catch {
+        // Ignore kill errors on the failed start path.
+      }
+      throw new Error("owner-hook worker stdin is unavailable; token was not sent");
+    }
+    child.stdin.write(`${input.token}\n`);
+    child.stdin.end();
+    this.child = child;
     this.model = input.model;
     return { running: true, model: input.model };
   }
@@ -196,7 +212,7 @@ export class TokenStore {
     };
   }
 
-  /** Decrypts only for the callback that builds the worker argv. Callers must not log the value. */
+  /** Decrypts only for the callback that hands the token to the worker via piped stdin. Callers must not log the value. */
   withToken<T>(use: (token: string) => T): T {
     if (!this.blob) throw new Error("owner-device token is not stored");
     return use(this.vault.decryptString(this.blob));
