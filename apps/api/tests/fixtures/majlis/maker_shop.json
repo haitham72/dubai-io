@@ -1,0 +1,13 @@
+{
+  "shop": {
+    "name": "Nadia's Marina Bakehouse",
+    "district": "Dubai Marina",
+    "description": "Small-batch weekend loaves and pastries baked in Dubai Marina.",
+    "template_id": "home_maker_v1",
+    "photo_url": "/demo/scenes/bakehouse.jpg",
+    "items": [
+      {"title": "Date & Cardamom Loaf", "price_aed": 45.0, "unit_label": "loaf"},
+      {"title": "Pistachio Baklava Box", "price_aed": 65.0, "unit_label": "box"}
+    ]
+  }
+}

@@ -880,3 +880,112 @@ export const resolveQuestionHelper = async (
     method: "POST",
     body: j({ helper_handle: helperHandle }),
   });
+
+// ---------------------------------------------------------------- Maker Shop & Order Inbox (Stretch 4c)
+export interface MakerItem {
+  id: string;
+  title: string;
+  price_aed: number;
+  unit_label: string;
+  available: boolean;
+  provenance?: string;
+}
+
+export interface MakerShop {
+  id: string;
+  owner: string;
+  maker_handle: string;
+  name: string;
+  district: string;
+  description: string;
+  template_id: string;
+  photo_url: string;
+  campaign_posts: { template_id: string; photo_url: string; caption: string }[];
+  licence_confirmed: boolean;
+  licence_confirmed_at?: string | null;
+  licence_badge: string;
+  status: string;
+  provenance: string;
+  as_of: string;
+  items: MakerItem[];
+}
+
+export interface MakerOrderLine {
+  item_id: string;
+  title: string;
+  quantity: number;
+  unit_price_aed: number;
+  subtotal_aed: number;
+}
+
+export interface MakerOrder {
+  id: string;
+  shop_id: string;
+  shop_name: string;
+  district: string;
+  buyer_owner: string;
+  buyer_handle: string;
+  maker_owner: string;
+  maker_handle: string;
+  items: MakerOrderLine[];
+  total_aed: number;
+  note: string;
+  status: string;
+  decline_reason: string;
+  confirmed_by?: string | null;
+  decided_at?: string | null;
+  payment_status: null;
+  status_note: string;
+  provenance: string;
+  as_of: string;
+}
+
+export const listMakerShops = async (): Promise<MakerShop[]> =>
+  (await request<{ shops: MakerShop[] }>("/api/community/makers/shops")).shops ?? [];
+
+export const confirmMakerLicence = async (shopId: string): Promise<MakerShop> =>
+  (
+    await request<{ shop: MakerShop }>(
+      `/api/community/makers/shops/${encodeURIComponent(shopId)}/confirm-licence`,
+      { method: "POST", body: j({ confirmed: true }) },
+    )
+  ).shop;
+
+export const createMakerOrder = async (
+  shopId: string,
+  input: {
+    items: { item_id: string; quantity: number }[];
+    note?: string;
+    approved: boolean;
+    approved_total_aed: number;
+  },
+): Promise<MakerOrder> =>
+  (
+    await request<{ order: MakerOrder }>(
+      `/api/community/makers/shops/${encodeURIComponent(shopId)}/orders`,
+      { method: "POST", body: j(input) },
+    )
+  ).order;
+
+export const listMakerOrders = async (): Promise<{
+  inbox_orders: MakerOrder[];
+  placed_orders: MakerOrder[];
+}> =>
+  request<{ inbox_orders: MakerOrder[]; placed_orders: MakerOrder[] }>(
+    "/api/community/makers/orders",
+  );
+
+export const decideMakerOrder = async (
+  orderId: string,
+  decision: "confirm" | "decline",
+  reason?: string,
+): Promise<MakerOrder> =>
+  (
+    await request<{ order: MakerOrder }>(
+      `/api/community/makers/orders/${encodeURIComponent(orderId)}/decide`,
+      {
+        method: "POST",
+        body: j({ decision, ...(reason?.trim() ? { reason: reason.trim() } : {}) }),
+      },
+    )
+  ).order;
