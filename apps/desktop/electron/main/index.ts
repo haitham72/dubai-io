@@ -8,6 +8,7 @@ import {
   parseSignIn,
   parseResume,
   parseSessionsScan,
+  parseSessionsSend,
   parseSyncConfigure,
 } from "./ipcAllowlist";
 import {
@@ -20,7 +21,7 @@ import {
   scanSessions,
 } from "./localReader";
 import { DesktopAuthManager } from "./auth";
-import { runDesktopSync } from "./desktopSync";
+import { runDesktopSync, sendSelectedSessions } from "./desktopSync";
 import { OwnerHook, TokenStore } from "./ownerHook";
 import { ContinuousSync, filesystemPacketReader, type SyncSource } from "./continuousSync";
 import { createMainWindow, createSettingsWindow, type AppWindow } from "./window";
@@ -39,6 +40,15 @@ export function registerIpc(): void {
   ipcMain.handle(IPC.sessionsScan, async (_event, payload: unknown) => {
     const body = parseSessionsScan(payload ?? {});
     return scanSessions(body.tool, body.since, roots);
+  });
+
+  ipcMain.handle(IPC.sessionsSend, async (_event, payload: unknown) => {
+    const body = parseSessionsSend(payload ?? {});
+    const records = [
+      ...(await collectSessionRecords("claude-code", roots)),
+      ...(await collectSessionRecords("codex", roots)),
+    ];
+    return sendSelectedSessions({ tokens, apiBaseUrl: apiBaseUrl(), ids: body.ids, records });
   });
 
   ipcMain.handle(IPC.sessionsResume, async (_event, payload: unknown) => {

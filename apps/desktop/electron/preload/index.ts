@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer } from "electron";
 // tests/main/preload.test.ts asserts this table equals IPC in ../main/ipcAllowlist.
 const IPC = {
   sessionsScan: "sessions:scan",
+  sessionsSend: "sessions:send",
   sessionsResume: "sessions:resumeCommand",
   browserPreview: "browser:preview",
   browserImport: "browser:import",
@@ -20,6 +21,7 @@ const IPC = {
 
 const dubaiDesktop = {
   scanSessions: (payload: unknown) => ipcRenderer.invoke(IPC.sessionsScan, payload),
+  sendSessions: (payload: unknown) => ipcRenderer.invoke(IPC.sessionsSend, payload),
   resumeCommand: (payload: unknown) => ipcRenderer.invoke(IPC.sessionsResume, payload),
   previewBrowser: (payload: unknown) => ipcRenderer.invoke(IPC.browserPreview, payload),
   importBrowser: (payload: unknown) => ipcRenderer.invoke(IPC.browserImport, payload),

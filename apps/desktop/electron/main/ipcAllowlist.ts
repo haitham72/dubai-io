@@ -5,6 +5,7 @@
 
 export const IPC = {
   sessionsScan: "sessions:scan",
+  sessionsSend: "sessions:send",
   sessionsResume: "sessions:resumeCommand",
   browserPreview: "browser:preview",
   browserImport: "browser:import",
@@ -44,6 +45,10 @@ export type BrowserKind = "chrome" | "edge" | "brave";
 export interface SessionsScanPayload {
   tool?: AgentTool;
   since?: string;
+}
+
+export interface SessionsSendPayload {
+  ids: string[];
 }
 
 export interface ResumePayload {
@@ -102,6 +107,20 @@ export function parseSessionsScan(payload: unknown): SessionsScanPayload {
   const tool = body.tool === undefined ? undefined : asTool(body.tool);
   const since = body.since === undefined ? undefined : asDay(body.since);
   return { tool, since };
+}
+
+/** Selected session ids only (cap mirrors the server DesktopBatch max of 500). No paths or roots. */
+export function parseSessionsSend(payload: unknown): SessionsSendPayload {
+  const body = asRecord(payload);
+  rejectForbidden(body);
+  const raw = body.ids;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    throw new Error("sessions send needs at least one id");
+  }
+  if (raw.length > 500) {
+    throw new Error("sessions send carries at most 500 ids");
+  }
+  return { ids: raw.map((id) => asSessionId(id)) };
 }
 
 export function parseResume(payload: unknown): ResumePayload {

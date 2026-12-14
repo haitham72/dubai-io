@@ -32,6 +32,68 @@ export function uploadErrorMessage(status: number): string {
   return `Upload refused (${status}).`;
 }
 
+export interface SendSessionsReceipt {
+  sent: number;
+  records_added: number;
+}
+
+export interface SendSessionsDeps {
+  tokens: TokenStore;
+  apiBaseUrl: string;
+  ids: string[];
+  records: SyncRecord[];
+  fetchImpl?: typeof fetch;
+}
+
+/** Receipt numbers arrive wrapped as {value, provenance, as_of}; unwrap for display. */
+export function receiptNumber(v: unknown): number | null {
+  const n = typeof v === "number" ? v : (v as { value?: unknown } | null)?.value;
+  return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : null;
+}
+
+/**
+ * Posts only the user-selected session records and returns the server's ingest
+ * receipt. Throws — never a receipt — when sign-in, the local match, the upload,
+ * or the receipt itself is unverified, so the renderer shows "Sent" only after
+ * a real receipt (rule 1).
+ */
+export async function sendSelectedSessions(deps: SendSessionsDeps): Promise<SendSessionsReceipt> {
+  if (!deps.tokens.authStatus().signedIn) throw new Error("Sign in required");
+  const wanted = new Set(deps.ids);
+  const batch = deps.records.filter((r) => wanted.has(r.id));
+  if (batch.length === 0) throw new Error("Selected sessions were not found locally. Nothing was sent.");
+  let creds: DesktopCredentials | null = null;
+  deps.tokens.withCredentials((c) => {
+    creds = { ...c };
+  });
+  const c = creds as DesktopCredentials | null;
+  if (!c) throw new Error("Sign in required");
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const res = await fetchImpl(`${deps.apiBaseUrl.replace(/\/$/, "")}/api/ingest/desktop/agent_sessions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "X-App-Session": c.sessionToken,
+      "X-Memory-Device-Token": c.deviceToken,
+    },
+    body: JSON.stringify({ records: batch }),
+  });
+  if (!res.ok) throw new Error(uploadErrorMessage(res.status));
+  let receipt: Record<string, unknown>;
+  try {
+    receipt = (await res.json()) as Record<string, unknown>;
+  } catch {
+    throw new Error("The server did not return an ingest receipt. Nothing was confirmed sent.");
+  }
+  const added = receiptNumber(receipt?.records_added);
+  const seen = receiptNumber(receipt?.records_already_seen);
+  if (added === null || seen === null) {
+    throw new Error("The server did not return an ingest receipt. Nothing was confirmed sent.");
+  }
+  return { sent: added + seen, records_added: added };
+}
+
 /**
  * Posts redacted local records through apps/api (the single gateway) as the signed-in owner.
  * Uses the owner-scoped, revocable memory-device-token; ids are stable so repeats add nothing.
