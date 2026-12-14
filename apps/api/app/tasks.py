@@ -11,11 +11,12 @@ import json
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from . import proactive
-from .actions import COOKIE, InputValue, PrepareIn, annotate, engine, fingerprint
+from .actions import InputValue, PrepareIn, annotate, engine, fingerprint, require_verified_owner
+from .identity.models import VerifiedPrincipal
 
 router = APIRouter(tags=["tasks"])
 clock = lambda: datetime.now(timezone.utc)
@@ -99,7 +100,7 @@ class TaskChanges(BaseModel):
 
 class TaskCommand(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["edit", "pause", "resume", "cancel", "complete", "staged_next", "collect", "check_back"]
+    kind: Literal["edit", "pause", "resume", "reopen", "cancel", "complete", "staged_next", "collect", "check_back"]
     expected_revision: int = Field(ge=1)
     command_key: str = Field(min_length=8, max_length=100)
     changes: TaskChanges | None = None
@@ -248,9 +249,12 @@ class Tasks:
                 return {"task": task, "replayed": True}
             if task["revision"] != body.expected_revision:
                 raise HTTPException(409, "This task changed. Reload it before applying your edit.")
-            if task["status"] not in ACTIVE:
-                raise HTTPException(409, "A completed or cancelled task cannot be changed")
             kind = body.kind
+            if kind == "reopen":
+                if task["status"] not in {"CANCELLED", "COMPLETED"}:
+                    raise HTTPException(409, "Only a completed or cancelled task can be reopened")
+            elif task["status"] not in ACTIVE:
+                raise HTTPException(409, "A completed or cancelled task cannot be changed")
             event_data = {"actor": actor}
             if kind == "edit":
                 changes = values(body.changes, exclude_unset=True)
@@ -264,6 +268,14 @@ class Tasks:
                 if task["status"] != "PAUSED":
                     raise HTTPException(409, "Only a paused task can be resumed")
                 task["status"] = "WAITING_USER"
+            elif kind == "reopen":
+                # An explicit user tap returns a terminal task to the list. The prior
+                # outcome stays in the completed/cancelled event; the live result clears.
+                event_data["from_status"] = task["status"]
+                task["status"] = "WAITING_USER"
+                task["cancelled_at"] = None
+                task["result"] = None
+                task["check_back_at"] = None
             elif kind == "cancel":
                 task["status"] = "CANCELLED"
                 task["cancelled_at"] = clock().isoformat()
@@ -299,14 +311,21 @@ class Tasks:
                 task["result"] = {"text": body.result, "provenance": "user_supplied", "as_of": clock().isoformat()}
             task["revision"] += 1
             task["updated_at"] = task["as_of"] = clock().isoformat()
-            changed = self.store.db.execute("""UPDATE tasks SET revision=?,status=?,cancelled_at=?,updated_at=?,data=?
-                WHERE id=? AND owner=? AND revision=? AND cancelled_at IS NULL AND status IN ('WAITING_USER','PAUSED')""",
+            # The revision predicate stays the final write guard; a reopen fences on the
+            # terminal statuses (a cancelled row carries cancelled_at, so the NULL check
+            # applies to active transitions only).
+            if kind == "reopen":
+                statuses, extra = "('CANCELLED','COMPLETED')", ""
+            else:
+                statuses, extra = "('WAITING_USER','PAUSED')", " AND cancelled_at IS NULL"
+            changed = self.store.db.execute(f"""UPDATE tasks SET revision=?,status=?,cancelled_at=?,updated_at=?,data=?
+                WHERE id=? AND owner=? AND revision=? AND status IN {statuses}{extra}""",
                 (task["revision"], task["status"], task["cancelled_at"], task["updated_at"], json.dumps(task),
                  task_id, owner, body.expected_revision))
             if changed.rowcount != 1:
                 raise HTTPException(409, "This task changed. Reload it before applying your edit.")
             self.event(owner, task, body.command_key, digest, {"edit": "edited", "pause": "paused", "resume": "resumed",
-                       "cancel": "cancelled", "complete": "completed", "staged_next": "staged_reply",
+                       "reopen": "reopened", "cancel": "cancelled", "complete": "completed", "staged_next": "staged_reply",
                        "collect": "collection_chosen", "check_back": "check_back_set" if body.at else "check_back_cleared"}[kind], event_data)
             if kind in ("check_back", "pause", "cancel", "complete"):
                 sync_check_back(self.store, owner, task, kind)
@@ -323,11 +342,10 @@ class Tasks:
                 "before_seq": rows[49][0] if len(rows) > 50 else None}
 
 
-def owned(request, response):
+def owned(response, principal):
+    """R3.1(a): the personal task path is bound to the verified principal's user_id."""
     response.headers["Cache-Control"] = "private, no-store"
-    store = engine().store
-    owner = store.owner(request.cookies.get(COOKIE))
-    return Tasks(store), owner
+    return Tasks(engine().store), principal.user_id
 
 
 def present(task, at=None):
@@ -411,8 +429,8 @@ def resolve_context(store, owner, reference):
 
 
 @router.post("/api/tasks")
-def create_task(body: CreateTask, request: Request, response: Response):
-    tasks, owner = owned(request, response)
+def create_task(body: CreateTask, response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    tasks, owner = owned(response, principal)
     return presented_result(tasks.create(owner, body))
 
 
@@ -420,18 +438,18 @@ LANES = ("needs_you", "running", "scheduled", "on_list", "paused", "completed")
 
 
 @router.get("/api/today/lanes/{lane}")
-def today_lane(lane: str, request: Request, response: Response):
+def today_lane(lane: str, response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner)):
     """One Today lane in full (up to 100), with the same rules as the preview."""
     if lane not in LANES:
         raise HTTPException(404, "Unknown lane")
-    tasks, owner = owned(request, response)
+    tasks, owner = owned(response, principal)
     data = today_data(tasks, owner, preview=100)
     return {"lane": lane, "tasks": data[lane]["tasks"], "has_more": data[lane]["has_more"], "as_of": data["as_of"]}
 
 
 @router.get("/api/tasks")
-def list_tasks(request: Request, response: Response, offset: int = Query(default=0, ge=0), limit: int = Query(default=30, ge=1, le=50)):
-    tasks, owner = owned(request, response)
+def list_tasks(response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner), offset: int = Query(default=0, ge=0), limit: int = Query(default=30, ge=1, le=50)):
+    tasks, owner = owned(response, principal)
     with tasks.transaction(owner):
         rows = tasks.store.db.execute("SELECT data FROM tasks WHERE owner=? ORDER BY updated_at DESC,id DESC LIMIT ? OFFSET ?",
                                        (owner, limit + 1, offset)).fetchall()
@@ -439,14 +457,14 @@ def list_tasks(request: Request, response: Response, offset: int = Query(default
 
 
 @router.post("/api/tasks/from-action")
-def track_action(body: TrackAction, request: Request, response: Response):
-    tasks, owner = owned(request, response)
+def track_action(body: TrackAction, response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    tasks, owner = owned(response, principal)
     return presented_result(tasks.track_action(owner, body.action_id))
 
 
 @router.post("/api/tasks/from-report")
-def track_report(body: TrackReport, request: Request, response: Response):
-    tasks, owner = owned(request, response)
+def track_report(body: TrackReport, response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    tasks, owner = owned(response, principal)
     # Saving the prepared report has a stable payload key across retries/reloads.
     # The fixed capability has no adapter; this endpoint never calls approve.
     action = engine().prepare(owner, PrepareIn(capability_id="recovery.rta", fields=body.fields,
@@ -463,9 +481,11 @@ def track_report(body: TrackReport, request: Request, response: Response):
     return presented_result(result)
 
 
-@router.get("/api/today")
-def today(request: Request, response: Response):
-    tasks, owner = owned(request, response)
+@router.get("/api/tasks/today")
+def tasks_today(response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    """Task lanes preview. R3.1(d): the duplicate GET /api/today lived here and in
+    today_feed.py; the feed keeps /api/today and the lanes moved to this path."""
+    tasks, owner = owned(response, principal)
     return today_data(tasks, owner)
 
 
@@ -524,30 +544,30 @@ def today_data(tasks, owner, preview=3):
 
 
 @router.get("/api/tasks/{task_id}")
-def task_detail(task_id: str, request: Request, response: Response):
-    tasks, owner = owned(request, response)
+def task_detail(task_id: str, response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    tasks, owner = owned(response, principal)
     with tasks.transaction(owner):
         task = tasks.get(owner, task_id)
         return {"task": present(task), "linked_item": tasks.linked_item(owner, task), **tasks.activity(owner, task_id)}
 
 
 @router.get("/api/tasks/{task_id}/activity")
-def task_activity(task_id: str, request: Request, response: Response, before_seq: int = Query(ge=1)):
-    tasks, owner = owned(request, response)
+def task_activity(task_id: str, response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner), before_seq: int = Query(ge=1)):
+    tasks, owner = owned(response, principal)
     with tasks.transaction(owner):
         tasks.get(owner, task_id)
         return tasks.activity(owner, task_id, before_seq)
 
 
 @router.post("/api/tasks/{task_id}/commands")
-def task_command(task_id: str, body: TaskCommand, request: Request, response: Response):
-    tasks, owner = owned(request, response)
+def task_command(task_id: str, body: TaskCommand, response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    tasks, owner = owned(response, principal)
     return presented_result(tasks.command(owner, task_id, body))
 
 
 @router.post("/api/tasks/{task_id}/prepare-change")
-def prepare_change(task_id: str, body: ChangeProposal, request: Request, response: Response):
-    tasks, owner = owned(request, response)
+def prepare_change(task_id: str, body: ChangeProposal, response: Response, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    tasks, owner = owned(response, principal)
     with tasks.transaction(owner):
         task = tasks.get(owner, task_id)
         if task["revision"] != body.expected_revision or task["status"] not in ACTIVE:

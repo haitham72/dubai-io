@@ -17,13 +17,15 @@ from uuid import uuid4
 
 import asyncio
 
-from fastapi import APIRouter, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import catalog
 from .config import settings
 from .db import connect
+from .identity.deps import require_app_principal
+from .identity.models import VerifiedPrincipal
 
 
 class InputValue(BaseModel):
@@ -385,6 +387,11 @@ def engine():
 router = APIRouter(tags=["actions"])
 COOKIE = "dubaiio_lab_session"
 
+# R3.1(a): the personal action path is bound to the verified principal (quest app
+# session or Bearer JWT fallback), never to the anonymous lab cookie. Other cookie
+# paths (proactive, projects, Luna scratch) still use COOKIE until they migrate.
+require_verified_owner = require_app_principal("quest", allow_jwt_fallback=True)
+
 @router.get("/api/session")
 def session(request: Request, response: Response):
     owner, token = engine().store.session(request.cookies.get(COOKIE))
@@ -397,23 +404,24 @@ def capabilities():
     return {"capabilities": engine().catalog()}
 
 @router.post("/api/actions/prepare")
-def prepare(body: PrepareIn, request: Request):
-    return engine().prepare(engine().store.owner(request.cookies.get(COOKIE)), body)
+def prepare(body: PrepareIn, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    return engine().prepare(principal.user_id, body)
 
 @router.get("/api/actions")
-def list_actions(request: Request):
-    owner = engine().store.owner(request.cookies.get(COOKIE))
+def list_actions(principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    owner = principal.user_id
     with engine().store.lock:
         ids = [row[0] for row in engine().store.db.execute("SELECT id FROM actions WHERE owner=?", (owner,)).fetchall()]
         return {"actions": [engine().get(owner, action_id) for action_id in ids]}
 
 @router.get("/api/actions/{action_id}")
-def get_action(action_id: str, request: Request):
-    return engine().get(engine().store.owner(request.cookies.get(COOKIE)), action_id)
+def get_action(action_id: str, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    return engine().get(principal.user_id, action_id)
 
 @router.post("/api/actions/{action_id}/approve")
-def approve(action_id: str, body: ApprovalIn, request: Request, idempotency_key: str = Header(min_length=8, max_length=100)):
-    return engine().approve(engine().store.owner(request.cookies.get(COOKIE)), action_id, body, idempotency_key)
+def approve(action_id: str, body: ApprovalIn, principal: VerifiedPrincipal = Depends(require_verified_owner),
+            idempotency_key: str = Header(min_length=8, max_length=100)):
+    return engine().approve(principal.user_id, action_id, body, idempotency_key)
 
 
 class EarlierIn(BaseModel):
@@ -422,8 +430,8 @@ class EarlierIn(BaseModel):
 
 
 @router.post("/api/actions/{action_id}/request-earlier")
-def request_earlier(action_id: str, body: EarlierIn, request: Request):
-    return engine().request_earlier(engine().store.owner(request.cookies.get(COOKIE)), action_id, body.target)
+def request_earlier(action_id: str, body: EarlierIn, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    return engine().request_earlier(principal.user_id, action_id, body.target)
 
 
 async def change_feed(read, seconds=600):
@@ -442,11 +450,11 @@ async def change_feed(read, seconds=600):
 
 
 @router.get("/api/actions/{action_id}/stream")
-def stream_action(action_id: str, request: Request):
-    owner = engine().store.owner(request.cookies.get(COOKIE))
+def stream_action(action_id: str, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    owner = principal.user_id
     return StreamingResponse(change_feed(lambda: engine().get(owner, action_id)), media_type="text/event-stream", headers={"Cache-Control": "no-store"})
 
 
 @router.post("/api/actions/{action_id}/cancel")
-def cancel_action(action_id: str, request: Request):
-    return engine().cancel(engine().store.owner(request.cookies.get(COOKIE)), action_id)
+def cancel_action(action_id: str, principal: VerifiedPrincipal = Depends(require_verified_owner)):
+    return engine().cancel(principal.user_id, action_id)
