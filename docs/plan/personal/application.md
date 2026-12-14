@@ -1,6 +1,6 @@
 # Entry 1 Submission Pack — Best Personal AI Agent: **Dubai-io**
 
-**D30:** replace the feature name "Dots" everywhere before recording; new name pending founder choice.
+**D30 (done 14 Dec, interim name "Daily feed"):** the feature is the Daily feed everywhere below ("Today" stays the navigation label); final name pending founder choice (candidate Dubai Daybook, checks pending — one-edit rename via FEED_NAME).
 
 ## Registration form answers (9 Dec 2026)
 
@@ -31,7 +31,7 @@ Section 1 (personal details): your own details, with your **personal** email, no
 ---
 
 **Award Category:** Best Personal AI Agent  
-**Working Product Name:** `Dubai-io` *(Personal AI assistant for Dubai residents: memory + chat + daily Dots)*  
+**Working Product Name:** `Dubai-io` *(Personal AI assistant for Dubai residents: memory + chat + Daily feed)*  
 **Stage:** Working Early MVP / Prototype (Backend + Sovereign Memory Engine + Mobile/Web/Desktop Clients Built; UI Polish Continuing Post-Submission)  
 
 ---
@@ -75,9 +75,9 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 
 **Dubai-io** fills that gap with an auditable, local-first-capable personal agent:
 - **Know:** Consented connectors (Gmail, Google Calendar, YouTube signals, and exported chats) consolidate into 7 transparent life clusters (`Career`, `Learning`, `Projects`, `People & family`, `Events`, `Home & money`, `Travel`).
-- **Notice:** Proactive **"Dots"-style daily briefs** surface time-sensitive open loops and matched recommendations with explicit `"Because..."` evidence chips—never silent manipulation.
+- **Notice:** Proactive **Daily feed briefs** surface time-sensitive open loops and matched recommendations with explicit `"Because..."` evidence chips—never silent manipulation.
 - **Do:** A **chat assistant** answers from your confirmed memory with sources, and durable **task threads** execute multi-step plans while pausing at an explicit **single-tap approval card** before every external send, share, or write.
-- **On your desktop:** a small always-on status bar on Windows and macOS shows your next deadline, today's Dots and the state of your tasks.
+- **On your desktop:** a small always-on status bar on Windows and macOS shows your next deadline, the Daily feed and the state of your tasks.
 - **Tools when you need them:** ask for a tracker or a dashboard and Dubai-io assembles it from tested building blocks over your own confirmed data, then shows exactly what it will change before saving.
 
 ### Target Users & Dubai Impact
@@ -89,7 +89,7 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 ## Part 2: Summary Report (T&C §2 Deliverable)
 
 ### 1. Executive Concept
-**Dubai-io** is an original Personal AI Agent built on a strict trust architecture: **it never claims what it cannot prove, never executes a side effect without explicit user approval, and never silently infers sensitive personal attributes.** Designed to complement UAE public-service agents like MIRA, Dubai-io unifies personal life management (a memory-grounded chat, "Dots" proactive briefs and durable task threads) on a single user-sovereign memory service (`temporal_note`).
+**Dubai-io** is an original Personal AI Agent built on a strict trust architecture: **it never claims what it cannot prove, never executes a side effect without explicit user approval, and never silently infers sensitive personal attributes.** Designed to complement UAE public-service agents like MIRA, Dubai-io unifies personal life management (a memory-grounded chat, Daily feed proactive briefs and durable task threads) on a single user-sovereign memory service (`temporal_note`).
 
 ### 2. Core Components & Architecture
 
@@ -120,10 +120,10 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 | **1** | **Dubai-io: Your Sovereign Personal Agent** | Subtitle: *Know · Notice · Do — Built in Dubai for Everyday Life.* Clean light-mode hero visual. |
 | **2** | **The Problem: Fragmented, Opaque Context** | Personal context scattered across 6+ apps; stateless chatbots forget you daily and hide what they store. |
 | **3** | **Why Now: The Post-MIRA Landscape** | **MIRA** (March 2027) solves official UAE government services. **Dubai-io** owns everything else: your private life, daily priorities, and projects. |
-| **4** | **Introducing Dubai-io** | One personal agent with three pillars: **Know** (auditable memory) → **Notice** (proactive Dots briefs) → **Do** (memory-grounded chat & approved task threads). |
+| **4** | **Introducing Dubai-io** | One personal agent with three pillars: **Know** (auditable memory) → **Notice** (proactive Daily feed briefs) → **Do** (memory-grounded chat & approved task threads). |
 | **5** | **Under the Hood: `temporal_note` Memory** | Visual of 7 life themes, hybrid `pgvector` (`BAAI/bge-m3`) + BM25 RRF retrieval, and temporal end-dating (facts evolve, never silently overwrite). |
 | **6** | **Trust by Design: You Own Every Memory** | Show `"I noticed..."` two-visit confirmation, **Lower-to-0.01** (callable on demand, silent passively), fail-closed sensitive filter, and instant **Delete my data**. |
-| **7** | **Proactive "Dots" & Task Threads** | 3:4 Today cards with `"Because..."` provenance chips + durable task threads that stop at explicit single-tap approval cards before any side effect. |
+| **7** | **Proactive Daily feed & Task Threads** | 3:4 Today cards with `"Because..."` provenance chips + durable task threads that stop at explicit single-tap approval cards before any side effect. |
 | **8** | **Chat That Knows You** | A familiar chat that answers from confirmed memory with inline sources; "You told me" facts and "I noticed" guesses shown differently. |
 | **9** | **Architecture & Security Guarantees** | Clean system diagram: Clients (Expo/Electron) → FastAPI/LangGraph + Capability Registry → `temporal_note` + `cs_*` Identity → Sandboxed Widgets & Adapters. |
 | **10** | **Live Traction & Engineering Depth** | Already engineered: `572` memory tests + `~700` API tests passing, real Google/chat ingestors, working mobile/web/desktop MVP, and cross-app memory bridge. |
@@ -144,9 +144,9 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 - **0:22 – 0:55 | Act 1 — KNOW (Real Memory Vault & Lower-to-0.01):**
   - *Visual:* Zoomed capture of `ConnectScreen` → Gmail/Calendar ingestion badge (`✓ Ingested into Temporal Memory`) → `VaultScreen` constellation across 7 life clusters → tapping an `"I noticed..."` card (`Confirm` / `Lower`).
   - *Voiceover:* "Dubai-io connects your consented sources into `temporal_note`, a hybrid vector-and-text memory engine. Nothing is hidden: inferred patterns wait for your confirmation, sensitive categories are fail-closed, and you can lower any memory's weight to 0.01 without erasing your ability to recall it later."
-- **0:55 – 1:40 | Act 2 — NOTICE & DO (Proactive "Dots" + Single-Tap Approval):**
+- **0:55 – 1:40 | Act 2 — NOTICE & DO (Proactive Daily feed + Single-Tap Approval):**
   - *Visual:* Zoomed capture of `TodayView` 3:4 cards with `"Because..."` provenance chip → tapping into `ChatView` → agent drafts a real multi-step task thread and pauses at a white approval card showing exact fields to be shared.
-  - *Voiceover:* "Each morning, Dubai-io surfaces proactive Dots cards grounded in confirmed memory—never guesswork. Hand it a task and it plans across registered tools, stopping strictly at an explicit single-tap approval card before any external action."
+  - *Voiceover:* "Each morning, Dubai-io surfaces proactive Daily feed cards grounded in confirmed memory—never guesswork. Hand it a task and it plans across registered tools, stopping strictly at an explicit single-tap approval card before any external action."
 - **1:40 – 2:25 | Act 3 — CHAT THAT KNOWS YOU:**
   - *Visual:* Zoomed capture of `ChatView`: the user asks an everyday Dubai question; the answer cites confirmed memory with provenance chips, and a "You told me" fact sits visibly apart from an "I noticed" guess.
   - *Voiceover:* "Ask anything, like any chatbot. The difference: Dubai-io answers from what you've confirmed, shows where each fact came from, and keeps guesses visibly separate from facts."
