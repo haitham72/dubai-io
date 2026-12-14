@@ -2,6 +2,29 @@
 
 > **14 Dec, D29:** the January entry is the fleet (warehouse → vehicles → routes) with agentic composable SQL. The company-operations proposal below (§0–§11, draft D29-1..10) is superseded for January and kept as a possible May direction.
 
+## Driver app (D31, 14 Dec): January scope
+Proposal for the HAV build; extends phase 02 routing (`depots`, `route_jobs`, `route_plans`, `route_runs`) and the phase 03 live-ops plan (`HAV/Plan/plans/FLEET_LIVE_OPS_PHASE_03.md`, uncommitted on the founder's Mac; reconcile with it before building).
+
+**Today in HAV:** roles are executive, manager, analyst, viewer (no driver). Route jobs go `open → planned → done | cancelled`; plans `draft → confirmed → cancelled | expired`. No per-stop progress, no proof of delivery, no live positions. The phone uses the web dashboard's mobile layout over LAN HTTPS (D-82, PR #235).
+
+**What the driver sees (phone page, driver role, own runs only):**
+1. *My deliveries today*: the confirmed run(s) assigned to the signed-in driver: vehicle, depot, ordered stops with time windows, demand and notes. The driver sees the exact location of their own stops only (redaction policy stays for every other role).
+2. *Start journey*: marks the run in progress and turns location sharing on, with a visible "Location on" indicator.
+3. Per stop: *Arrived* (optional), *Delivered* (requires proof: a photo or the recipient's signature, reusing the approvals signature component), or *Not delivered* with a reason (recipient absent, wrong address, refused, no access).
+4. *End journey*: location sharing stops.
+
+**What the manager sees:** the live map with each active vehicle's last position and its freshness, stop-by-stop progress, ETA to the next stop (OSRM from the last position, labelled estimate), late and failed stops, and the delivery proof.
+
+**Data (to design against the real schema):** per-stop status `planned → en_route → arrived → delivered | failed (reason)`, each change an append-only event with actor and time; run status `confirmed → in_progress → completed`; a positions table keyed by run, written only while the run is in progress; proof stored like other evidence media. Retention of positions: founder to set.
+
+**Rules:** Delivered only from the driver's tap with proof (rule 1); never inferred from GPS or AI text. Location only during a started journey and only while the page is open: no background tracking (rule 8). ETAs are estimates (rule 2). A simulated drive (for the video, if no real drive is recorded) is labelled Demo data.
+
+**Agent tie-in (D29):** delivery events become QuerySpec metrics: deliveries done / failed / late per depot, driver or day; on-time rate; planned vs actual km. These are the first warehouse/vehicle/route metrics the `composable-sql` skill adds.
+
+**January demo (2:00):** manager asks a fleet question → composable query answer → route plan approved → driver phone: Start journey → live dot moves on the manager's map → Delivered with photo → manager asks "how many deliveries are done at <depot> today?" and gets the compiled answer.
+
+**Before building:** push from the Mac the phase 03 plan, QuerySpec stage 2 (`92d8f49`, `a25b180`) and routing wiring (`13e135b`); start the HAV DB; assign the builder.
+
 **Updated:** 11 Dec 2026, by Claude Opus 5.5 (`claude-opus-5-5`)
 **For:** the founder, and every agent that builds or reviews Masar
 **Status:** **proposal**. Nothing here is IN until the founder records D29 (§9) and `PLAN.md` and the ledger agree ("a plan proposes", `docs/CLAUDE.md`). This is the single Masar plan. Code-level plans for the fleet module stay in HAV `Plan/plans/`.

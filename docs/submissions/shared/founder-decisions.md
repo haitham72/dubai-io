@@ -296,6 +296,12 @@ The redesign's latest design is current: commit `6b45ba4`, "AI workspace replace
 - Pitch wording: "built independently, in parallel with the big labs' launches; Dubai-io is the local, trust-first version". Do not claim "first" or "before them" unless earlier dated evidence outside this repo is added.
 - The daily feed's name **"Dots"** is now an OpenAI product name: it must be replaced in all submission material (deck, videos, `application.md`) before recording. New name: open (founder to choose).
 
+### D31 — Masar driver app with live tracking, in January (14 Dec 2026)
+> Founder (14 Dec 2026): "for masar, add that in dashboard or in client mobile app 'drivers' they see their upcoming deliveries and their 'start journey' and delivered and tracking, same like amazon warehouse". Feature-ledger answer: **Implement full now**.
+- Drivers get their own role and a phone page in the HAV web dashboard (served over LAN HTTPS, which browser geolocation requires): today's deliveries, Start journey, Delivered with proof, live tracking and ETAs. Managers see progress on the live map.
+- Pulls HAV phase 03 live operations (real phone GPS, ETAs) into January; the 9 Dec plan had a simulated live day for January and real GPS for May. Runs in parallel with D29 and competes with it for the same 21 days.
+- Rules: "Delivered" only from the driver's own tap with proof (rule 1); location only between Start journey and End journey and only while the page is open, never in the background (rule 8); ETAs are labelled estimates (rule 2); simulated positions are labelled Demo data. Submission copy describes the pattern ("last-mile delivery driver app"), never another company's name or look (D25).
+
 ## Founder to-dos (not agent work)
 
 - Share `docs/submissions/shared/handoff-temporal-note.md` (on GitHub) with the memory team.
