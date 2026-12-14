@@ -5,6 +5,7 @@ import {
   parseBrowser,
   parseResume,
   parseSessionsScan,
+  parseSessionsSend,
 } from "../../electron/main/ipcAllowlist";
 import { webPreferencesBase } from "../../electron/main/security";
 
@@ -31,6 +32,18 @@ describe("ipc allowlist", () => {
     expect(() => parseBrowser({ browser: "chrome", profileName: "..\\Default" }, "preview")).toThrow(/profileName/i);
     expect(() => parseBrowser({ browser: "chrome", profileName: "Default" }, "import")).toThrow(/consent/i);
     expect(parseBrowser({ browser: "edge", profileName: "Default", consent: true }, "import").consent).toBe(true);
+  });
+
+  it("accepts selected session ids and rejects empty, wild, or oversized sends", () => {
+    expect(assertChannel(IPC.sessionsSend)).toBe("sessions:send");
+    expect(parseSessionsSend({ ids: ["sess-typography", "sess-layout"] })).toEqual({
+      ids: ["sess-typography", "sess-layout"],
+    });
+    expect(() => parseSessionsSend({ ids: [] })).toThrow(/at least one id/i);
+    expect(() => parseSessionsSend({})).toThrow(/at least one id/i);
+    expect(() => parseSessionsSend({ ids: ["ok", "../evil"] })).toThrow(/allowlisted id/i);
+    expect(() => parseSessionsSend({ ids: ["ok"], root: "C:\\secret" })).toThrow(/root/i);
+    expect(() => parseSessionsSend({ ids: Array.from({ length: 501 }, (_, i) => `s-${i}`) })).toThrow(/at most 500/i);
   });
 
   it("locks the preload window to context isolation without node integration", () => {
