@@ -77,6 +77,7 @@ export default function RealPostCard({
   const [editText, setEditText] = useState(post.text);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [followState, setFollowState] = useState(following);
+  const [thanked, setThanked] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -471,6 +472,29 @@ export default function RealPostCard({
             fill={bookmarked ? "currentColor" : "none"}
           />
         </button>
+        {canFollow && (
+          <button
+            type="button"
+            aria-label="Thank helper"
+            aria-pressed={thanked}
+            disabled={busy || thanked}
+            onClick={async () => {
+              if (busy || thanked) return;
+              setBusy(true);
+              setError(null);
+              try {
+                await api.thankHelper(handle, post.id);
+                setThanked(true);
+              } catch (e) {
+                setError((e as Error).message || "Could not send thanks");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {thanked ? "Thanked" : "Thanks"}
+          </button>
+        )}
         {post.mine && !editing && (
           <>
             <button

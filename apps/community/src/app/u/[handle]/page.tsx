@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import HelperRecordCard from "@/components/HelperRecordCard";
 import * as api from "@/lib/api";
 import type { Profile } from "@/lib/types";
 import { isSignedIn } from "@/lib/session";
@@ -83,6 +84,7 @@ export default function UserProfilePage() {
         )}
         {error && <div className="error" role="alert">{error}</div>}
       </article>
+      <HelperRecordCard handle={profile.handle} canThank={!profile.mine} />
     </section>
   );
 }

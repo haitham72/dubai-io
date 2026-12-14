@@ -839,3 +839,44 @@ export const postStarter = async (input: {
     method: "POST",
     body: j(input),
   });
+
+// ---------------------------------------------------------------- Helper Record (Stretch 4a)
+export interface HelperRecord {
+  handle: string;
+  owner?: string;
+  answers_cited: number;
+  questions_resolved: number;
+  thanks_received: number;
+  has_demo_data: boolean;
+  provenance: string;
+  as_of: string;
+}
+
+export const getHelperRecord = async (handle: string): Promise<HelperRecord> =>
+  (
+    await request<{ record: HelperRecord }>(
+      `/api/community/profiles/${encodeURIComponent(handle)}/helper-record`,
+    )
+  ).record;
+
+export const thankHelper = async (
+  handle: string,
+  postId?: string,
+  note?: string,
+): Promise<{ thanked: boolean; helper_handle: string; thanks_received: number; record?: HelperRecord }> =>
+  request(`/api/community/helpers/${encodeURIComponent(handle)}/thanks`, {
+    method: "POST",
+    body: j({
+      ...(postId ? { post_id: postId } : {}),
+      ...(note?.trim() ? { note: note.trim() } : {}),
+    }),
+  });
+
+export const resolveQuestionHelper = async (
+  postId: string,
+  helperHandle: string,
+): Promise<{ resolved: boolean; post_id: string; helper_handle: string; questions_resolved: number }> =>
+  request(`/api/community/posts/${encodeURIComponent(postId)}/resolve-question`, {
+    method: "POST",
+    body: j({ helper_handle: helperHandle }),
+  });

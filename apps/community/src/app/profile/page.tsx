@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import DemoPill from "@/components/DemoPill";
+import HelperRecordCard from "@/components/HelperRecordCard";
 import MemoryPanel from "@/components/MemoryPanel";
 import SafetyPanel from "@/components/SafetyPanel";
 import UsageProfilePanel from "@/components/UsageProfilePanel";
@@ -95,6 +96,7 @@ export default function ProfilePage() {
       <MemoryPanel />
       {signedIn && !demo && (
         <>
+          {profile?.handle && <HelperRecordCard handle={profile.handle} />}
           <UsageProfilePanel />
           <SafetyPanel />
         </>
