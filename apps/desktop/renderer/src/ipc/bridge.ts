@@ -17,6 +17,12 @@ export interface ResumeResult {
   cwd: string;
 }
 
+/** Ingest receipt for selected session ids (unwrapped from measured values by the main process). */
+export interface SendSessionsReceipt {
+  sent: number;
+  records_added: number;
+}
+
 export interface HookStatus {
   running: boolean;
   model: string | null;
@@ -151,6 +157,7 @@ export interface DesktopBridge {
   authSignOut(): Promise<AuthStatus>;
   browserMemoryWeight(lower: boolean): Promise<void>;
   scanSessions(payload: { tool?: AgentTool; since?: string }): Promise<{ count: number }>;
+  sendSessions(payload: { ids: string[] }): Promise<SendSessionsReceipt>;
   resumeCommand(payload: { agentTool: AgentTool; sessionId: string; cwd: string }): Promise<ResumeResult>;
   previewBrowser(payload: { browser: BrowserKind; profileName: string }): Promise<Record<string, number>>;
   importBrowser(payload: { browser: BrowserKind; profileName: string; consent: true }): Promise<{ imported: number }>;
@@ -216,6 +223,9 @@ export function demoBridge(): DesktopBridge {
     },
     async scanSessions() {
       return { count: DEMO_SESSIONS.length };
+    },
+    async sendSessions() {
+      throw new Error("Sign in on the desktop to send sessions to memory");
     },
     async resumeCommand(payload) {
       const argv =

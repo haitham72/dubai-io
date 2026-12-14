@@ -59,8 +59,13 @@ export function SessionHistoryPanel({
 
   async function sendSelected() {
     if (!consent || !sendReady || selected.length === 0) return;
-    await bridge.scanSessions({ tool: agent === "all" ? undefined : agent });
-    setNotice(`Sent ${selected.length} selected sessions to memory.`);
+    setNotice(null);
+    try {
+      const receipt = await bridge.sendSessions({ ids: [...selected] });
+      setNotice(`Sent ${receipt.sent} selected sessions to memory.`);
+    } catch (err) {
+      setNotice(`Send to memory failed: ${err instanceof Error ? err.message : "no ingest receipt"}. Nothing was stored.`);
+    }
   }
 
   return (
