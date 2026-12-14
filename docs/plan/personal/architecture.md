@@ -513,3 +513,91 @@ One personal tool, end to end: the user asks "track my renewals" → the assista
 | `Dubai-io Interactive live UI day-nigh weather Daily Dashboard in Dubai-2.png` | **Drop** | "Dubai Services" sidebar with RTA/DHA/DED, government logos on news cards, "Pay my DEWA bill", "All clear: Government & bills", invented news and visitor statistics: rule 5 (no DubaiNow-style layout or government emblems), rules 1–2, and D23 (government framing retired after MIRA) |
 
 All images: replace the real name, face and calendar items with the synthetic persona before anything goes into a deck or video (contest T&C data protection; Jan checklist "zero real personal data in screenshots").
+
+## 16. Coding orchestrator: round 3b review and March plan (14 Dec 2026)
+
+**Decision (founder, 14 Dec):** Dubai-io's coding menu in VS Code gets an orchestrator that talks to several agents signed in through their own CLIs and hooks. **Review now, build for March.** It stays LATER for January (D25); the January video is the taxi trace (`plan.md` Round 3). Sources: four slice reviews, removed after merge and kept in git history: Runtime (GPT-6 via Codex, `docs/reviews/dubai-io-orch-runtime-astra.md`), Product (Muse Spark, `…-product-muse.md`), Safety (deepseek-v4.1-flash via OpenCode, `…-safety-deepseek.md`), Repo fit (GPT-6.2 Sol, `…-repo-codex.md`). All four: **Build with changes.** Where §2, §9 or §5.3 conflict with this section, this section wins. §2 and §9 still describe Next.js, Hindsight and AC-1–AC-3 directories; those are superseded by §15.1 and here.
+
+### 16.1 Shape (all four slices agree)
+
+- **Where it lives:** a thin **VS Code extension** (the coding menu: goal box, agent runs, review queue) talking to **one local runner** (a supervisor process on the user's machine). The Electron Workspace shows the same runs in the resident-simple view. No Code-OSS fork, no cloud runner, no IDE inside Electron.
+- **The runner owns everything that matters:** child processes, the run journal, approvals, budgets, the kill switch, workspace leases and memory release. Clients only send typed, validated requests (extend the `ipcAllowlist.ts` pattern); they never send shell strings, process ids or paths outside an approved workspace. It lives under `apps/desktop/` with no Electron imports, so the extension and Electron share one protocol.
+- **Default view is resident-simple:** Plan (steps and states), Preview (the running tool), Review (what changed, in words, then Approve). Code, terminal, tests and diffs sit behind "Advanced". This keeps the feature a *personal* one: a resident gets a working tool from confirmed memory without opening code.
+- **First demo tool:** the renewals tracker from §15.2, extended with a due-date filter and its boundary tests as two parallel jobs.
+
+### 16.2 Adapters: honest modes, one at a time
+
+Each CLI gets one of four modes per installed version, account type and deployment: **Managed** (start, observe, stop and isolate an approved attempt), **Observe only**, **Manual handoff** (the user runs it), **Unavailable**. A successful login never implies the right to automate. Each mode records the terms URL, review date and account class, and is re-checked on change. Detection uses each CLI's own version and status commands; the runner never reads credential files, keychains, browser storage or environment secrets.
+
+| CLI | March decision (Runtime slice; UNVERIFIED until tested on the founder's machine) |
+|---|---|
+| Codex | First candidate: local app-server protocol (thread/turn start, interrupt, resume by id, token-usage events). Verify the account terms allow this automation |
+| Claude Code | Headless stream-JSON mode exists; commercial and OAuth conditions differ from consumer use. Default to manual handoff until a permitted mode qualifies |
+| Gemini CLI | The reviewer cites a Google notice ending free and individual paid request access on 18 Jun 2026, plus terms that bar third-party OAuth access: treat individual mode as unavailable; re-check before March |
+| OpenCode | Second candidate, only with an independently permitted backend; a configured provider is not proof of login or rights |
+
+**Claim discipline:** parallel sessions under one qualified provider are a valid March demo, but call them what they are. A multi-provider claim needs real runs with two qualified providers.
+
+### 16.3 Hooks are progress, not proof
+
+Hooks report activity only. They never prove sign-in, permission or completion. Every event is bound to an exact run and attempt. An event from another session, a stale reading or an unbound session is ignored and shows "No current reading", never the freshest unrelated session. A gap or reordering becomes `unknown`. The shipped hook helper signs its events (HMAC) and drops prompts, paths, arguments and reasoning at ingestion. Installing a hook needs approval of the exact config change, keeps existing hooks, and can be removed.
+
+### 16.4 Shared contracts (settled here so the slices build against one set)
+
+- **Run event:** `runId, nodeId, attemptId, seq, eventId, observedAt, source, sourceEventId?, kind, evidenceRefs, workspaceId, leaseId, fence, approvalRef?, usageRef?, redactionVersion`. The UI replays after `seq`; a reconnect keeps the attempt id; a retry gets a new one.
+- **States:** `created → preparing → running → validating → review_ready`, plus `waiting_user`, `blocked`, `blocked_lease`, `stopping`, `stopped`, `failed`, `unknown`. A run is `completed` only from a verified receipt or the user's explicit acceptance. A late hook cannot reopen a finished attempt.
+- **DTOs:** `WorkspaceLease`, `ApprovalBinding`, `RunBudget`, `UsageReceipt`, `SafetyReceipt`, versioned beside fixtures.
+- **Approvals:** five separate, revision-bound cards (merge into a local target, push, force-push, deploy or open a PR, send). Each binds repo, target ref, base and head SHA, diff hash, file list, commands and results hash. Any drift gives 409 and a reload. Reuse `snapshot_hash` + `revision` + `Idempotency-Key` from `apps/api/app/actions.py:308-346`. Local success comes from a Git or runner receipt; external effects stay on the provider-evidence path. No "approve all".
+
+### 16.5 Safety controls (Safety slice)
+
+1. **Workspace lease and writer order:** one writer per worktree with a fence token checked before writes; the user's own edit pauses the agent; two missed heartbeats give `blocked_lease`, and takeover needs a tap; reviewers are read-only.
+2. **Secret firewall:** allowlisted environment; no keychain or credential folders; project-only context; redaction on hook events, logs, diffs, handoffs and receipts; pre-merge and pre-push secret scans; a canary secret in every test run.
+3. **Data envelopes between agents:** every handoff is `{fromRun, kind, trust: untrusted, content, refs}`; fixed instruction section, fenced data section; READMEs, diffs, test output and reviewer text are always data and can never approve, merge, push or send.
+4. **Budget ledger:** tokens, cost, time, tool calls, retries and fan-out per run; warning at 80%, hard stop at 100%, no auto-retry; repeated identical fan-out collapses; a loop guard pauses and asks.
+5. **Kill switch, three levels:** stop run, stop all, freeze workspace. It lives in the local runner, outside every workspace, and is reachable from the status bar, the coding menu and Electron. It kills the owned process group (Windows Job Object), revokes scopes, quarantines partial changes and shows "Stop unconfirmed" when a remote turn may continue.
+6. **Policy manifest outside the workspace:** allowed write paths; denied paths (the policy itself, `.git/hooks`, credential folders); network allowlist; dependency approval with lockfile pin and postinstall off; project hook and task configs disabled. An adapter that can't enforce it runs read-only.
+7. **Serial merge queue:** one merge at a time, rebased then re-tested; no auto-merge; the writer and its reviewer agent can't approve; agents never write `main`.
+8. **Snapshots, quarantine and revert proposals;** a redacted receipt per run.
+
+### 16.6 Product flow (Product slice)
+
+Goal box with memory-grounded slots (each slot from confirmed memory with a source chip; empty slots ask; hypotheses never pre-fill) → proposed split (steps, dependencies, suggested agent per step; confirming approves planning only) → agent picker with honest connection state → run dashboard bound to verified states → review queue (diff, test output, Approve merge / Request changes / Discard) → merge and export with a receipt. Also: an asset-first build card (what was reused, with version and checksum, before any generation) and a status-bar run chip ("2 approvals waiting").
+
+### 16.7 What the repo has today (Repo fit slice)
+
+- No coding runner exists. The desktop has a solid privilege boundary (no preload on the main window; an allowlisted preload for settings) plus import and history tools. The owner hook starts a *memory* worker and is not a coding runner.
+- The `apps/desktop` resume handler returns arguments only, with no managed process behind it. Keep it as a manual fallback.
+- The approval engine (`actions.py`) is exact and idempotent but accepts only a verified provider reference. Workspace effects need their own local receipt.
+- Personal-memory release for a build needs an explicit projection of confirmed, current fields per run, with consent re-checked at execution and revocation honoured.
+- Current-code bugs found here are January fixes in `plan.md` R3.1 (d)–(f): the duplicate `/api/today`, the "Sent" notice without sending, and the token on the command line.
+
+### 16.8 Claude Report (`ide-companio`) as a reference, not a code source
+
+Use it as a design and test reference: hook freshness, atomic snapshot writes, de-duplicating growing usage counts (`src/scan.js`), bounded runner dispatch, and process timeout and cancel. **Do not import its code, branding or login paths into the contest repo** without a per-file provenance and eligibility decision: it is a separate, MIT-licensed, published repo, and the contest's "not taken from an existing repository" term applies (UNVERIFIED for founder-owned code). Replace its freshest-session fallback with exact run matching. Its activity readers prove neither sign-in nor control of a live CLI.
+
+### 16.9 March build order
+
+1. **Runner + first adapter:** supervisor, run journal, typed local channel, one qualified adapter (Codex first if its terms pass), honest modes for the rest, lease, secret firewall basics, kill switch. Gate: disconnect the editor mid-turn, reconnect twice, stop. Expect one launch, one terminal outcome or an explicit unknown, and no duplicated usage (tests H-18, H-19, H-23, H-25).
+2. **Split → two isolated runs → one tested merge:** the tracker's date filter and its boundary tests run in parallel worktrees, a combined check catches the date-boundary disagreement, then an approved narrow repair, revision-bound merge approval and a merge receipt (H-20 to H-22, H-24).
+3. **Resident view and receipt:** goal box with memory slots, Plan/Preview/Review, review queue, status-bar chip, usage and safety receipts (H-26, H-27).
+Deferred to May: second and third providers, OS-level sandbox, signed policy manifests, invoice reconciliation, a judge-supplied goal built live on stage.
+
+**New acceptance tests (add to §10.1):** H-18 lease, H-19 secrets canary, H-20 cross-agent injection, H-21 merge-approval drift, H-22 separate side effects, H-23 kill levels, H-24 budget and loop, H-25 hook integrity, H-26 policy denials, H-27 receipt and rollback. Runtime additions: expired sign-in, quota exhaustion, two windows starting one attempt, a stale hook after resume, a dropped final event.
+
+### 16.10 March pitch beat
+
+"My assistant didn't just remind me about renewals. It built the tracker." On screen: goal with memory slots, two agents in the sidebar, one stopped from the status bar, the combined check catching a date-boundary bug, a planted README that tries to push to main and gets quarantined, one approved merge, and the tracker running in Preview, without opening the code editor. Proof number, only once measured: "0 unapproved merges, pushes or sends and 0 canary leaks across N runs", plus median minutes to a correct, review-ready tool against a single-agent baseline (paired trials).
+
+### 16.11 Open founder questions
+
+1. Rule 6: may the agent picker show detected CLI names as plain text (no logos), while contest material uses role labels (Builder, Test writer, Reviewer)? Proposed: yes.
+2. March acceptance: parallel sessions under one qualified provider, or must the live demo use two providers? Proposed: one provider first; a second only when it qualifies.
+3. Local personal use first, or a distributed extension for others? It changes the terms to verify.
+4. Which side effects stay human-only (proposed: merge to main, push, deploy, send)?
+5. Dependencies in March: internet installs, or only a pre-approved lockfile/proxy?
+6. Windows sandbox: WSL2/container, app container, or path-scoped processes with read-only fallback?
+7. If the last editor closes, do approved jobs continue? Proposed: pause new dispatch, keep budget, owner chooses.
+8. Which renewal fields may go to a named CLI provider, and which stay local?
+9. Retention for run logs and diffs, and whether they include code.
+10. Should the extension stay private for the first live test?
