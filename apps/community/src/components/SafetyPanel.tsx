@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import ModeratorQueuePanel from "@/components/ModeratorQueuePanel";
 import * as realApi from "@/lib/api";
 import type { MuteKind, SafetyState } from "@/lib/api";
 
@@ -10,7 +11,14 @@ export interface SafetyApi {
   unmuteTarget: (kind: MuteKind, target: string) => Promise<void>;
 }
 
-export default function SafetyPanel({ api = realApi }: { api?: SafetyApi }) {
+export default function SafetyPanel({
+  api = realApi,
+  showModeratorQueue,
+}: {
+  api?: SafetyApi;
+  showModeratorQueue?: boolean;
+}) {
+  const showQueue = showModeratorQueue ?? api === realApi;
   const [safety, setSafety] = useState<SafetyState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -125,6 +133,11 @@ export default function SafetyPanel({ api = realApi }: { api?: SafetyApi }) {
               </button>
             </div>
           ))}
+        </div>
+      )}
+      {showQueue && (
+        <div style={{ marginTop: 14 }}>
+          <ModeratorQueuePanel />
         </div>
       )}
     </article>

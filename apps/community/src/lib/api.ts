@@ -202,13 +202,26 @@ export interface SafetyState {
   mutes: SafetyMuteEntry[];
 }
 
+export interface ModerationDecisionLog {
+  id: string;
+  event_id: string;
+  post_id: string;
+  decision: string;
+  actor: string;
+  note?: string;
+  decided_at: string;
+  provenance?: string;
+}
+
 export interface ModerationEvent {
   id: string;
   event_id?: string;
   report_id?: string | null;
   source?: string;
   label?: string;
+  rule_name?: string;
   evidence?: string;
+  reason?: string;
   categories?: string[];
   target_type: string;
   target_id: string;
@@ -218,10 +231,25 @@ export interface ModerationEvent {
   target_state?: string;
   resolved_by?: string | null;
   resolution?: string | null;
+  appeal_text?: string;
+  appealed_at?: string | null;
+  ask_author_note?: string;
+  post_text?: string;
+  decisions?: ModerationDecisionLog[];
+  provenance?: string;
+  as_of?: string;
   is_minor?: boolean;
   priority?: number;
   created_at?: string;
   resolved_at?: string | null;
+}
+
+export interface CreatePostResult {
+  post: Post;
+  held?: boolean;
+  moderation_event?: ModerationEvent | null;
+  rule_name?: string | null;
+  reason?: string | null;
 }
 
 export interface InteractionEventIn {
@@ -275,22 +303,26 @@ export const getFeed = async (
 export const getPost = async (id: string): Promise<Post> =>
   (await request<{ post: Post }>(`/api/community/posts/${encodeURIComponent(id)}`)).post;
 
+export const createPostWithModeration = async (
+  text: string,
+  groupId?: string | null,
+  opts?: { flair?: string | null; tags?: string[] },
+): Promise<CreatePostResult> =>
+  request<CreatePostResult>("/api/community/posts", {
+    method: "POST",
+    body: j({
+      text,
+      ...(groupId ? { group_id: groupId } : {}),
+      ...(opts?.flair ? { flair: opts.flair } : {}),
+      ...(opts?.tags && opts.tags.length > 0 ? { tags: opts.tags } : {}),
+    }),
+  });
+
 export const createPost = async (
   text: string,
   groupId?: string | null,
   opts?: { flair?: string | null; tags?: string[] },
-): Promise<Post> =>
-  (
-    await request<{ post: Post }>("/api/community/posts", {
-      method: "POST",
-      body: j({
-        text,
-        ...(groupId ? { group_id: groupId } : {}),
-        ...(opts?.flair ? { flair: opts.flair } : {}),
-        ...(opts?.tags && opts.tags.length > 0 ? { tags: opts.tags } : {}),
-      }),
-    })
-  ).post;
+): Promise<Post> => (await createPostWithModeration(text, groupId, opts)).post;
 
 export const updatePost = async (id: string, text: string): Promise<Post> =>
   (
@@ -512,12 +544,21 @@ export const getModerationQueue = async (groupId?: string): Promise<ModerationEv
 
 export const resolveModeration = async (
   eventId: string,
-  decision: "keep" | "remove" | "restore",
+  decision: "keep" | "remove" | "restore" | "uphold" | "release" | "ask_author",
   note?: string,
-): Promise<{ event?: ModerationEvent; target_state?: string }> =>
+): Promise<{ event?: ModerationEvent; target_state?: string; decision_id?: string }> =>
   request(`/api/community/moderation/${encodeURIComponent(eventId)}/resolve`, {
     method: "POST",
     body: j({ decision, ...(note?.trim() ? { note: note.trim() } : {}) }),
+  });
+
+export const submitModerationAppeal = async (
+  eventId: string,
+  appealText: string,
+): Promise<{ event?: ModerationEvent }> =>
+  request(`/api/community/moderation/${encodeURIComponent(eventId)}/appeal`, {
+    method: "POST",
+    body: j({ appeal_text: appealText }),
   });
 
 // ---------------------------------------------------------------- discovery / search / inbox

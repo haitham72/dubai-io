@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import ModeratorQueuePanel from "@/components/ModeratorQueuePanel";
 import RealPostCard from "@/components/RealPostCard";
 import * as api from "@/lib/api";
-import type { ModerationEvent } from "@/lib/api";
 import { followedHandlesFrom, groupNameMap } from "@/lib/feed";
 import { isSignedIn } from "@/lib/session";
 import type { Group, Post } from "@/lib/types";
@@ -15,7 +15,7 @@ export default function GroupPage() {
   const gid = decodeURIComponent(String(params?.id ?? ""));
   const [group, setGroup] = useState<Group | null>(null);
   const [posts, setPosts] = useState<Post[] | null>(null);
-  const [queue, setQueue] = useState<ModerationEvent[]>([]);
+  const [queueCount, setQueueCount] = useState<number>(0);
   const [tab, setTab] = useState<"posts" | "reports">("posts");
   const [state, setState] = useState<"loading" | "live" | "missing" | "signedout">("loading");
   const [notice, setNotice] = useState<string | null>(null);
@@ -23,7 +23,6 @@ export default function GroupPage() {
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState("");
   const [postError, setPostError] = useState<string | null>(null);
-  const [modError, setModError] = useState<string | null>(null);
 
   const isModerator =
     group?.my_role === "owner" || group?.my_role === "moderator";
@@ -46,8 +45,8 @@ export default function GroupPage() {
       if (g.my_role === "owner" || g.my_role === "moderator") {
         api
           .getModerationQueue(g.id)
-          .then((evs) => setQueue(evs))
-          .catch(() => setQueue([]));
+          .then((evs) => setQueueCount(evs.filter((q) => q.status === "flagged" || q.status === "held").length))
+          .catch(() => setQueueCount(0));
       }
     } catch (e) {
       setState("missing");
@@ -91,35 +90,6 @@ export default function GroupPage() {
       await load();
     } catch (e) {
       setPostError((e as Error).message || "Could not post");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function resolveReport(eventId: string, decision: "keep" | "remove" | "restore") {
-    if (busy) return;
-    setBusy(true);
-    setModError(null);
-    try {
-      const res = await api.resolveModeration(eventId, decision);
-      setQueue((prev) =>
-        prev.map((ev) =>
-          ev.id === eventId
-            ? {
-                ...ev,
-                ...(res.event ?? {}),
-                status: res.event?.status ?? res.target_state ?? decision,
-                target_state: res.target_state ?? res.event?.target_state ?? decision,
-              }
-            : ev,
-        ),
-      );
-      if (decision === "remove" || decision === "restore") {
-        const refreshed = await api.getGroupPosts(gid).catch(() => null);
-        if (refreshed) setPosts(refreshed);
-      }
-    } catch (e) {
-      setModError((e as Error).message || "Could not resolve report");
     } finally {
       setBusy(false);
     }
@@ -217,11 +187,11 @@ export default function GroupPage() {
               setTab("reports");
               api
                 .getModerationQueue(group.id)
-                .then(setQueue)
-                .catch((e) => setModError((e as Error).message || "Queue unavailable"));
+                .then((evs) => setQueueCount(evs.filter((q) => q.status === "flagged" || q.status === "held").length))
+                .catch(() => {});
             }}
           >
-            Moderator Reports ({queue.filter((q) => q.status === "flagged").length})
+            Moderator Reports ({queueCount})
           </button>
         </div>
       )}
@@ -275,59 +245,21 @@ export default function GroupPage() {
       )}
 
       {tab === "reports" && isModerator && (
-        <section data-testid="moderation-queue" style={{ marginTop: 16 }}>
-          <h2>Moderator Reports</h2>
-          {modError && (
-            <div className="error" role="alert">
-              {modError}
-            </div>
-          )}
-          {queue.length === 0 ? (
-            <p className="empty">No moderation reports in this community.</p>
-          ) : (
-            queue.map((ev) => (
-              <article key={ev.id} className="card" data-testid="moderation-item">
-                <div className="meta">
-                  <strong>
-                    {ev.target_type} · {ev.target_id}
-                  </strong>{" "}
-                  · status: {ev.target_state ?? ev.status}
-                  {ev.is_minor && " · Priority"}
-                </div>
-                <p>
-                  {ev.label ? `[${ev.label}] ` : ""}
-                  {ev.evidence || "Flagged for human review"}
-                </p>
-                <div className="actions">
-                  <button
-                    type="button"
-                    className="action-box"
-                    disabled={busy}
-                    onClick={() => resolveReport(ev.id, "keep")}
-                  >
-                    Keep
-                  </button>
-                  <button
-                    type="button"
-                    className="action-box"
-                    disabled={busy}
-                    onClick={() => resolveReport(ev.id, "remove")}
-                  >
-                    Remove
-                  </button>
-                  <button
-                    type="button"
-                    className="action-box"
-                    disabled={busy}
-                    onClick={() => resolveReport(ev.id, "restore")}
-                  >
-                    Restore
-                  </button>
-                </div>
-              </article>
-            ))
-          )}
-        </section>
+        <div style={{ marginTop: 16 }} data-testid="moderation-queue">
+          <ModeratorQueuePanel
+            groupId={group.id}
+            onResolved={(_id, decision) => {
+              if (decision === "release" || decision === "remove" || decision === "restore") {
+                void load();
+              } else {
+                api
+                  .getModerationQueue(group.id)
+                  .then((evs) => setQueueCount(evs.filter((q) => q.status === "flagged" || q.status === "held").length))
+                  .catch(() => {});
+              }
+            }}
+          />
+        </div>
       )}
     </section>
   );

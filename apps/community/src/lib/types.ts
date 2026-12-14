@@ -43,6 +43,7 @@ export interface Post {
   repost_of_id?: string | null;
   repost_of?: Post | null;
   repost_count?: number;
+  publish_state?: string;
 }
 
 export interface Group {
@@ -84,6 +85,8 @@ export interface Profile {
   mine?: boolean;
   owner?: string;
   age_band?: string;
+  languages?: string[];
+  weekly_need?: string;
 }
 
 export type Lane = "following" | "communities" | "discover";

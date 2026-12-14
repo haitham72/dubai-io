@@ -667,6 +667,11 @@ def _load_policy_fences(store, owner: str) -> dict[str, Any]:
         removed_posts = {tid for tid, st in latest_state.items() if st == "removed"}
     except Exception:
         pass
+    held_posts = _optional_table_set(
+        store,
+        "SELECT id FROM cm_posts WHERE publish_state IN ('held','upheld')",
+        (),
+    )
     active_groups = {
         r[0]
         for r in store.db.execute("SELECT group_id FROM cm_group_members WHERE owner=? AND status='active'", (owner,)).fetchall()
@@ -677,6 +682,7 @@ def _load_policy_fences(store, owner: str) -> dict[str, Any]:
         "muted_groups": muted_groups,
         "muted_tags": muted_tags,
         "removed_posts": removed_posts,
+        "held_posts": held_posts,
         "active_groups": active_groups,
     }
 
@@ -707,7 +713,7 @@ def _post_visible_to_owner(
         return False
     if not allow_own and author == owner:
         return False
-    if pid in fences["removed_posts"]:
+    if pid in fences["removed_posts"] or pid in fences.get("held_posts", ()):
         return False
     if author in fences["blocked_owners"] or author in fences["muted_owners"]:
         return False
@@ -892,9 +898,9 @@ def rank_discovery(
     group_names = {g[0]: g[1] for g in groups}
     fences = _load_policy_fences(store, owner)
 
-    # Load all active non-deleted posts.
+    # Load all active non-deleted, published posts.
     post_rows = store.db.execute(
-        "SELECT id,owner,group_id,text,revision,pinned,deleted,provenance,created_at,updated_at FROM cm_posts WHERE deleted=0 ORDER BY created_at DESC, id DESC"
+        "SELECT id,owner,group_id,text,revision,pinned,deleted,provenance,created_at,updated_at FROM cm_posts WHERE deleted=0 AND COALESCE(publish_state,'published')='published' ORDER BY created_at DESC, id DESC"
     ).fetchall()
     post_by_id = {p[0]: p for p in post_rows}
     meta_map = ensure_post_embeddings(store, post_rows, group_names)
@@ -1318,7 +1324,7 @@ def recall_lowered_and_boost(store, owner: str, query_text: str) -> dict[str, An
     groups_by_id = {g[0]: g for g in groups}
     fences = _load_policy_fences(store, owner)
     post_rows = store.db.execute(
-        "SELECT id,owner,group_id,text,revision,pinned,deleted,provenance,created_at,updated_at FROM cm_posts WHERE deleted=0 ORDER BY created_at DESC"
+        "SELECT id,owner,group_id,text,revision,pinned,deleted,provenance,created_at,updated_at FROM cm_posts WHERE deleted=0 AND COALESCE(publish_state,'published')='published' ORDER BY created_at DESC"
     ).fetchall()
 
     needles = {q_norm} | {t.lower() for t in boosted_topics} | {t.lstrip("#") for t in _TOKEN_RE.findall(q_norm)}

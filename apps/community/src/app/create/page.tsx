@@ -1,8 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { createPost, getTrendingTags } from "@/lib/api";
+import {
+  createPostWithModeration,
+  getTrendingTags,
+  submitModerationAppeal,
+  type ModerationEvent,
+} from "@/lib/api";
 import { extractHashtags, POST_FLAIRS } from "@/lib/feed";
 import { isSignedIn } from "@/lib/session";
 
@@ -23,6 +29,9 @@ export default function CreatePage() {
   const [trending, setTrending] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [heldEvent, setHeldEvent] = useState<ModerationEvent | null>(null);
+  const [appealText, setAppealText] = useState("");
+  const [appealSent, setAppealSent] = useState(false);
 
   useEffect(() => {
     if (!isSignedIn()) return;
@@ -57,15 +66,21 @@ export default function CreatePage() {
     }
     setBusy(true);
     setError(null);
+    setHeldEvent(null);
+    setAppealSent(false);
     try {
       const tags = extractHashtags(text);
-      await createPost(text.trim(), undefined, {
+      const res = await createPostWithModeration(text.trim(), undefined, {
         ...(flair ? { flair } : {}),
         ...(tags.length > 0 ? { tags } : {}),
       });
       setText("");
       setFlair("");
-      router.push("/");
+      if (res.held && res.moderation_event) {
+        setHeldEvent(res.moderation_event);
+      } else {
+        router.push("/");
+      }
     } catch (e) {
       setError(
         `Could not post — ${(e as Error).message || "the community service is unavailable"}. Your draft is kept here; nothing was posted.`,
@@ -136,6 +151,49 @@ export default function CreatePage() {
         <div className="error" role="alert">
           {error}
         </div>
+      )}
+      {heldEvent && (
+        <article className="notice" role="status" data-testid="post-held-notice">
+          <strong>Held for moderator review</strong>
+          <p className="meta" style={{ margin: "6px 0" }}>
+            Rule: {heldEvent.rule_name || heldEvent.label || "safety_rule"}
+          </p>
+          <p style={{ margin: "6px 0" }}>
+            {heldEvent.reason || heldEvent.evidence || "This post was held before publishing."}
+          </p>
+          {appealSent ? (
+            <p className="meta">
+              Appeal sent to moderators. Track status in <Link href="/moderation">Moderation Queue</Link>.
+            </p>
+          ) : (
+            <div style={{ marginTop: 8 }}>
+              <input
+                type="text"
+                aria-label="Appeal explanation"
+                placeholder="Explain why this post is safe to publish..."
+                value={appealText}
+                onChange={(e) => setAppealText(e.target.value)}
+              />
+              <button
+                type="button"
+                className="action-box"
+                style={{ marginTop: 6, maxWidth: 160 }}
+                disabled={!appealText.trim()}
+                onClick={async () => {
+                  try {
+                    const updated = await submitModerationAppeal(heldEvent.id, appealText.trim());
+                    if (updated.event) setHeldEvent(updated.event);
+                    setAppealSent(true);
+                  } catch (e) {
+                    setError((e as Error).message || "Could not submit appeal");
+                  }
+                }}
+              >
+                Submit appeal
+              </button>
+            </div>
+          )}
+        </article>
       )}
       <p className="ai-text" style={{ marginTop: 16 }}>
         Posts are shared only with the audience you choose. Nothing is posted without your tap above.

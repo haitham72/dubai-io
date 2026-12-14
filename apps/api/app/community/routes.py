@@ -17,7 +17,7 @@ MENTION_RE = re.compile(r"@([A-Za-z0-9_]{3,30})")
 HASHTAG_RE = re.compile(r"(?<![A-Za-z0-9_])#([A-Za-z0-9_]{2,40})(?![A-Za-z0-9_])")
 TAG_RE = re.compile(r"^[a-z0-9_]{2,40}$")
 ALLOWED_FLAIRS = frozenset({"", "Question", "Recommendation", "Event", "Warning", "Housing"})
-POST_COLS = "id,owner,group_id,text,revision,pinned,deleted,provenance,created_at,updated_at,flair,repost_of_id"
+POST_COLS = "id,owner,group_id,text,revision,pinned,deleted,provenance,created_at,updated_at,flair,repost_of_id,publish_state"
 
 
 def scope(request: Request):
@@ -27,20 +27,27 @@ def scope(request: Request):
 # ---------------------------------------------------------------- helpers
 def profile_by_owner(store, owner):
     return store.db.execute(
-        "SELECT owner,handle,display_name,bio,area,interests,age_band,privacy,provenance,created_at,updated_at FROM cm_profiles WHERE owner=?",
+        "SELECT owner,handle,display_name,bio,area,interests,age_band,privacy,provenance,created_at,updated_at,languages,weekly_need FROM cm_profiles WHERE owner=?",
         (owner,)).fetchone()
 
 
 def profile_by_handle(store, handle):
     return store.db.execute(
-        "SELECT owner,handle,display_name,bio,area,interests,age_band,privacy,provenance,created_at,updated_at FROM cm_profiles WHERE handle=?",
+        "SELECT owner,handle,display_name,bio,area,interests,age_band,privacy,provenance,created_at,updated_at,languages,weekly_need FROM cm_profiles WHERE handle=?",
         ((handle or "").strip().lower(),)).fetchone()
 
 
 def present_profile(row, requester):
-    owner, handle, display, bio, area, interests, band, privacy, prov, created, updated = row
+    owner, handle, display, bio, area, interests, band, privacy, prov, created, updated = row[:11]
+    languages_raw = row[11] if len(row) > 11 else "[]"
+    weekly_need = row[12] if len(row) > 12 else ""
+    try:
+        languages = json.loads(languages_raw or "[]")
+    except Exception:
+        languages = []
     return {"owner": owner, "user_id": owner, "handle": handle, "display_name": display, "bio": bio,
-            "area": area, "interests": json.loads(interests or "[]"), "age_band": band, "privacy": privacy,
+            "area": area, "interests": json.loads(interests or "[]"), "languages": languages,
+            "weekly_need": weekly_need or "", "age_band": band, "privacy": privacy,
             "provenance": prov, "as_of": updated, "created_at": created, "updated_at": updated, "mine": owner == requester}
 
 
@@ -214,6 +221,16 @@ def post_row(store, post_id):
     return store.db.execute(f"SELECT {POST_COLS} FROM cm_posts WHERE id=?", (post_id,)).fetchone()
 
 
+def _post_publish_state(row) -> str:
+    if row and len(row) > 12 and row[12]:
+        return str(row[12])
+    return "published"
+
+
+def _post_held_or_upheld(row) -> bool:
+    return _post_publish_state(row) != "published"
+
+
 def _post_removed(store, post_id) -> bool:
     try:
         order = "rowid DESC" if getattr(store.db, "dialect", "sqlite") == "sqlite" else "created_at DESC"
@@ -221,14 +238,14 @@ def _post_removed(store, post_id) -> bool:
             f"SELECT target_state FROM cm_moderation_events WHERE target_type='post' AND target_id=? ORDER BY {order} LIMIT 1",
             (post_id,),
         ).fetchone()
-        return bool(row and row[0] == "removed")
+        return bool(row and row[0] in ("removed", "held", "upheld"))
     except Exception:
         return False
 
 
 def require_visible_post(store, owner, post_id):
     row = post_row(store, post_id)
-    if not row or row[6] or _post_removed(store, post_id) or _is_blocked_pair(store, owner, row[1]):
+    if not row or row[6] or _post_held_or_upheld(row) or _post_removed(store, post_id) or _is_blocked_pair(store, owner, row[1]):
         raise HTTPException(404, "Post not found")
     if row[2]:
         group = group_row(store, row[2])
@@ -241,7 +258,7 @@ def _repost_preview(store, repost_of_id: str | None, requester: str) -> dict | N
     if not repost_of_id:
         return None
     orig = post_row(store, repost_of_id)
-    if not orig or orig[6] or _post_removed(store, repost_of_id) or _is_blocked_pair(store, requester, orig[1]):
+    if not orig or orig[6] or _post_held_or_upheld(orig) or _post_removed(store, repost_of_id) or _is_blocked_pair(store, requester, orig[1]):
         return None
     if orig[2]:
         group = group_row(store, orig[2])
@@ -286,6 +303,7 @@ def present_post(store, row, requester):
             "display_name": prof[2] if prof else ""},
             "group_id": group_id, "text": text, "revision": revision, "pinned": bool(pinned),
             "flair": flair, "repost_of_id": repost_of_id,
+            "publish_state": _post_publish_state(row),
             "repost_preview": _repost_preview(store, repost_of_id, requester),
             "tags": _post_tags(store, pid),
             "score": score, "vote_score": vote_score, "upvotes": upvotes, "downvotes": downvotes,
@@ -343,6 +361,8 @@ class ProfileIn(BaseModel):
     bio: str = Field(default="", max_length=500)
     area: str = Field(default="", max_length=80)
     interests: list[str] = Field(default_factory=list, max_length=20)
+    languages: list[str] = Field(default_factory=list, max_length=12)
+    weekly_need: str = Field(default="", max_length=300)
     age_band: str = Field(min_length=1, max_length=30)
     privacy: str = Field(default="public", pattern="^(public|private|followers)$")
 
@@ -504,12 +524,12 @@ def upsert_profile(body: ProfileIn, request: Request):
         stamp = cm.now()
         if profile_by_owner(store, owner):
             store.db.execute(
-                "UPDATE cm_profiles SET handle=?,display_name=?,bio=?,area=?,interests=?,age_band=?,privacy=?,updated_at=? WHERE owner=?",
-                (body.handle, body.display_name, body.bio, body.area, json.dumps(body.interests), body.age_band, body.privacy, stamp, owner))
+                "UPDATE cm_profiles SET handle=?,display_name=?,bio=?,area=?,interests=?,languages=?,weekly_need=?,age_band=?,privacy=?,updated_at=? WHERE owner=?",
+                (body.handle, body.display_name, body.bio, body.area, json.dumps(body.interests), json.dumps(body.languages), body.weekly_need, body.age_band, body.privacy, stamp, owner))
         else:
             store.db.execute(
-                "INSERT INTO cm_profiles (owner,handle,display_name,bio,area,interests,age_band,privacy,provenance,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,'user_supplied',?,?)",
-                (owner, body.handle, body.display_name, body.bio, body.area, json.dumps(body.interests), body.age_band, body.privacy, stamp, stamp))
+                "INSERT INTO cm_profiles (owner,handle,display_name,bio,area,interests,languages,weekly_need,age_band,privacy,provenance,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'user_supplied',?,?)",
+                (owner, body.handle, body.display_name, body.bio, body.area, json.dumps(body.interests), json.dumps(body.languages), body.weekly_need, body.age_band, body.privacy, stamp, stamp))
         store.db.commit()
         return {"profile": present_profile(profile_by_owner(store, owner), owner)}
 
@@ -611,7 +631,7 @@ def list_follows(request: Request):
 
 
 # ---------------------------------------------------------------- posts
-def _create_post(store, owner, text, group_id, flair="", tags=None, repost_of_id=None):
+def _create_post(store, owner, text, group_id, flair="", tags=None, repost_of_id=None, publish_state="published"):
     if group_id:
         group = require_group(store, group_id)
         group_access(store, group, owner)
@@ -623,11 +643,56 @@ def _create_post(store, owner, text, group_id, flair="", tags=None, repost_of_id
     if clean_flair not in ALLOWED_FLAIRS:
         raise HTTPException(422, "Invalid flair")
     store.db.execute(
-        "INSERT INTO cm_posts (id,owner,group_id,text,revision,pinned,deleted,provenance,created_at,updated_at,flair,repost_of_id) VALUES (?,?,?,?,1,0,0,'user_supplied',?,?,?,?)",
-        (pid, owner, group_id, text, stamp, stamp, clean_flair, repost_of_id))
+        "INSERT INTO cm_posts (id,owner,group_id,text,revision,pinned,deleted,provenance,created_at,updated_at,flair,repost_of_id,publish_state) VALUES (?,?,?,?,1,0,0,'user_supplied',?,?,?,?,?)",
+        (pid, owner, group_id, text, stamp, stamp, clean_flair, repost_of_id, publish_state))
     store.db.execute("INSERT INTO cm_post_revisions VALUES (?,?,?,?)", (pid, 1, text, stamp))
     _sync_post_tags(store, pid, text, tags, stamp)
     return pid
+
+
+def create_checked_post(
+    store,
+    owner,
+    text,
+    group_id,
+    *,
+    flair="",
+    tags=None,
+    repost_of_id=None,
+    safety_checker=None,
+    reason_writer=None,
+):
+    """Single server-side pre-publish safety gate for direct and agent posts."""
+    from . import moderation
+
+    screen = moderation.screen_post_safety(
+        text,
+        reason_writer=reason_writer,
+        safety_checker=safety_checker,
+    )
+    publish_state = "held" if screen["held"] else "published"
+    pid = _create_post(
+        store,
+        owner,
+        text,
+        group_id,
+        flair=flair,
+        tags=tags,
+        repost_of_id=repost_of_id,
+        publish_state=publish_state,
+    )
+    hold_event = None
+    if screen["held"]:
+        hold_event = moderation.record_prepublish_hold(
+            store,
+            post_id=pid,
+            owner=owner,
+            group_id=group_id,
+            rule_name=screen["rule_name"],
+            reason=screen["reason"],
+            provenance="user_supplied",
+        )
+    return pid, hold_event, screen
 
 
 def _split_pref_allows(store, owner: str, kind: str) -> bool:
@@ -660,11 +725,21 @@ def create_post(body: PostIn, request: Request):
     store, owner = scope(request)
     with store.lock:
         cm.setup(store)
-        pid = _create_post(store, owner, body.text, body.group_id, flair=body.flair, tags=body.tags)
-        notify_mentions(store, owner, body.text, pid, group_id=body.group_id)
+        pid, hold_event, screen = create_checked_post(
+            store, owner, body.text, body.group_id, flair=body.flair, tags=body.tags
+        )
+        if not hold_event:
+            notify_mentions(store, owner, body.text, pid, group_id=body.group_id)
         store.db.commit()
-        _remember_public_post(request, store, owner, pid, body.text, body.group_id)
-        return {"post": present_post(store, post_row(store, pid), owner)}
+        if not hold_event:
+            _remember_public_post(request, store, owner, pid, body.text, body.group_id)
+        return {
+            "post": present_post(store, post_row(store, pid), owner),
+            "held": bool(hold_event),
+            "moderation_event": hold_event,
+            "rule_name": screen["rule_name"] if hold_event else None,
+            "reason": screen["reason"] if hold_event else None,
+        }
 
 
 @router.post("/api/community/posts/{post_id}/repost")
@@ -674,7 +749,7 @@ def repost_post(post_id: str, request: Request, body: RepostIn | None = None):
     with store.lock:
         cm.setup(store)
         orig = post_row(store, post_id)
-        if not orig or orig[6] or _post_removed(store, post_id) or _is_blocked_pair(store, owner, orig[1]):
+        if not orig or orig[6] or _post_held_or_upheld(orig) or _post_removed(store, post_id) or _is_blocked_pair(store, owner, orig[1]):
             raise HTTPException(404, "Post not found")
         if orig[2]:
             orig_group = group_row(store, orig[2])
@@ -684,7 +759,7 @@ def repost_post(post_id: str, request: Request, body: RepostIn | None = None):
                 if payload.group_id != orig[2]:
                     raise HTTPException(403, "Private group posts cannot be reposted outside the group")
         quote_text = (payload.text or "").strip()
-        pid = _create_post(
+        pid, hold_event, screen = create_checked_post(
             store,
             owner,
             quote_text,
@@ -693,22 +768,29 @@ def repost_post(post_id: str, request: Request, body: RepostIn | None = None):
             tags=payload.tags,
             repost_of_id=post_id,
         )
-        cm.notify(
-            store,
-            orig[1],
-            owner,
-            "repost",
-            f"repost:{pid}",
-            text=quote_text or orig[3],
-            post_id=pid,
-            group_id=payload.group_id,
-        )
-        if quote_text:
-            notify_mentions(store, owner, quote_text, pid, group_id=payload.group_id)
+        if not hold_event:
+            cm.notify(
+                store,
+                orig[1],
+                owner,
+                "repost",
+                f"repost:{pid}",
+                text=quote_text or orig[3],
+                post_id=pid,
+                group_id=payload.group_id,
+            )
+            if quote_text:
+                notify_mentions(store, owner, quote_text, pid, group_id=payload.group_id)
         store.db.commit()
-        if quote_text:
+        if quote_text and not hold_event:
             _remember_public_post(request, store, owner, pid, quote_text, payload.group_id)
-        return {"post": present_post(store, post_row(store, pid), owner)}
+        return {
+            "post": present_post(store, post_row(store, pid), owner),
+            "held": bool(hold_event),
+            "moderation_event": hold_event,
+            "rule_name": screen["rule_name"] if hold_event else None,
+            "reason": screen["reason"] if hold_event else None,
+        }
 
 
 @router.get("/api/community/posts/{post_id}")
@@ -955,7 +1037,7 @@ def list_bookmarks(request: Request):
 
 # ---------------------------------------------------------------- tags / feed / search
 def _can_see_post_row(store, row, owner: str, active_groups: set[str], blocked: set[str]) -> bool:
-    if row[1] in blocked or _post_removed(store, row[0]):
+    if row[1] in blocked or _post_held_or_upheld(row) or _post_removed(store, row[0]):
         return False
     if row[2]:
         g = group_row(store, row[2])
@@ -1080,7 +1162,7 @@ def search(request: Request, q: str = Query(default="", max_length=100)):
             if not q.strip() or q.strip().lower() in (g[1] + " " + g[2] + " " + g[3]).lower():
                 groups_out.append(present_group(store, g, owner))
         prows = store.db.execute(
-            "SELECT owner,handle,display_name,bio,area,interests,age_band,privacy,provenance,created_at,updated_at FROM cm_profiles WHERE privacy='public'").fetchall()
+            "SELECT owner,handle,display_name,bio,area,interests,age_band,privacy,provenance,created_at,updated_at,languages,weekly_need FROM cm_profiles WHERE privacy='public'").fetchall()
         profiles_out = [present_profile(r, owner) for r in prows
                         if r[0] not in blocked and (not q.strip() or q.strip().lower() in (r[1] + " " + r[2] + " " + r[4]).lower())]
         posts_out = []
@@ -1358,11 +1440,21 @@ def create_group_post(group_id: str, body: PostIn, request: Request):
     with store.lock:
         cm.setup(store)
         merged = PostIn(text=body.text, group_id=group_id, flair=body.flair, tags=body.tags)
-        pid = _create_post(store, owner, merged.text, group_id, flair=merged.flair, tags=merged.tags)
-        notify_mentions(store, owner, merged.text, pid, group_id=group_id)
+        pid, hold_event, screen = create_checked_post(
+            store, owner, merged.text, group_id, flair=merged.flair, tags=merged.tags
+        )
+        if not hold_event:
+            notify_mentions(store, owner, merged.text, pid, group_id=group_id)
         store.db.commit()
-        _remember_public_post(request, store, owner, pid, merged.text, group_id)
-        return {"post": present_post(store, post_row(store, pid), owner)}
+        if not hold_event:
+            _remember_public_post(request, store, owner, pid, merged.text, group_id)
+        return {
+            "post": present_post(store, post_row(store, pid), owner),
+            "held": bool(hold_event),
+            "moderation_event": hold_event,
+            "rule_name": screen["rule_name"] if hold_event else None,
+            "reason": screen["reason"] if hold_event else None,
+        }
 
 
 @router.get("/api/community/groups/{group_id}/posts")
@@ -1377,7 +1469,7 @@ def list_group_posts(group_id: str, request: Request):
             rows = store.db.execute(
                 f"SELECT {POST_COLS} FROM cm_posts WHERE group_id=? AND deleted=0 ORDER BY pinned DESC, created_at DESC",
                 (group_id,)).fetchall()
-            visible = [r for r in rows if r[1] not in blocked and not _post_removed(store, r[0])]
+            visible = [r for r in rows if r[1] not in blocked and not _post_held_or_upheld(r) and not _post_removed(store, r[0])]
             return {"posts": [present_post(store, r, owner) for r in visible], "group": present_group(store, group, owner)}
         raise HTTPException(404, "Group not found")
 
@@ -1394,7 +1486,7 @@ def search_group(group_id: str, request: Request, q: str = Query(default="", max
         rows = store.db.execute(
             f"SELECT {POST_COLS} FROM cm_posts WHERE group_id=? AND deleted=0 AND lower(text) LIKE ? ORDER BY created_at DESC",
             (group_id, term)).fetchall()
-        visible = [r for r in rows if r[1] not in blocked and not _post_removed(store, r[0])]
+        visible = [r for r in rows if r[1] not in blocked and not _post_held_or_upheld(r) and not _post_removed(store, r[0])]
         return {"posts": [present_post(store, r, owner) for r in visible], "q": q}
 
 

@@ -33,7 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from ..actions import fingerprint
 from . import store as cm
 from .routes import (
-    _create_post,
+    create_checked_post,
     group_access,
     group_row,
     is_active_member,
@@ -226,7 +226,9 @@ def _bridge_post_items(request, store, owner):
     except Exception:
         return []
     by_id = {}
-    rows = store.db.execute("SELECT id,owner,group_id,text FROM cm_posts WHERE deleted=0").fetchall()
+    rows = store.db.execute(
+        "SELECT id,owner,group_id,text FROM cm_posts WHERE deleted=0 AND COALESCE(publish_state,'published')='published'"
+    ).fetchall()
     for feature in features:
         needle = (feature.topic_slug or "").lower()
         label = (feature.topic_label or "").lower()
@@ -526,18 +528,26 @@ def approve_draft(draft_id: str, body: ApproveIn, request: Request):
         # Mirror actions.py:313 — exact revision + snapshot_hash only.
         if draft["snapshot_hash"] != body.snapshot_hash or draft["revision"] != body.revision:
             raise HTTPException(409, "Draft changed. Review and approve the current details.")
-        # Publish via core post creation (registered capability executes).
-        pid = _create_post(store, owner, draft["text"], draft["group_id"])
+        # Publish via single server-side pre-publish safety gate (registered capability executes).
+        pid, hold_event, _screen = create_checked_post(store, owner, draft["text"], draft["group_id"])
+        next_status = "held" if hold_event else "published"
         store.db.execute(
-            "UPDATE cm_answer_drafts SET status='published', post_id=?, updated_at=? WHERE id=?",
-            (pid, cm.now(), draft_id))
+            "UPDATE cm_answer_drafts SET status=?, post_id=?, updated_at=? WHERE id=?",
+            (next_status, pid, cm.now(), draft_id))
         store.db.execute(
             "INSERT OR IGNORE INTO cm_answer_approvals (draft_id,owner,revision,snapshot_hash,post_id,created_at) VALUES (?,?,?,?,?,?)",
             (draft_id, owner, draft["revision"], draft["snapshot_hash"], pid, cm.now()))
         store.db.commit()
         updated = _present_draft(_draft_row(store, draft_id))
-        return {"draft": updated, "status": "published", "post_id": pid,
-                "post": present_post(store, post_row(store, pid), owner), "idempotent": False}
+        return {
+            "draft": updated,
+            "status": next_status,
+            "held": bool(hold_event),
+            "moderation_event": hold_event,
+            "post_id": pid,
+            "post": present_post(store, post_row(store, pid), owner),
+            "idempotent": False,
+        }
 
 
 # ---------------------------------------------------------------- Group Organizer (D14)

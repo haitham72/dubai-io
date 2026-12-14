@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -34,7 +35,14 @@ from .routes import group_row, member_row, post_row, profile_by_handle, profile_
 router = APIRouter(tags=["community-moderation"])
 
 TARGET_TYPES = ("post", "comment", "profile")
-DECISIONS = {"keep": "kept", "remove": "removed", "restore": "restored"}
+DECISIONS = {
+    "keep": "kept",
+    "remove": "removed",
+    "restore": "restored",
+    "uphold": "upheld",
+    "release": "released",
+    "ask_author": "needs_author_info",
+}
 SPAM_DUPLICATE_THRESHOLD = 3
 
 DDL = (
@@ -50,8 +58,19 @@ DDL = (
         target_owner TEXT, group_id TEXT,
         status TEXT NOT NULL DEFAULT 'flagged', target_state TEXT NOT NULL DEFAULT 'flagged',
         resolved_by TEXT, resolution TEXT, is_minor INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL, resolved_at TEXT)""",
+        created_at TEXT NOT NULL, resolved_at TEXT,
+        rule_name TEXT NOT NULL DEFAULT '', appeal_text TEXT NOT NULL DEFAULT '',
+        appealed_at TEXT, ask_author_note TEXT NOT NULL DEFAULT '',
+        provenance TEXT NOT NULL DEFAULT 'user_supplied')""",
+    """CREATE TABLE IF NOT EXISTS cm_moderation_decisions (
+        id TEXT PRIMARY KEY, event_id TEXT NOT NULL, post_id TEXT NOT NULL,
+        decision TEXT NOT NULL, actor TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+        decided_at TEXT NOT NULL, provenance TEXT NOT NULL DEFAULT 'user_supplied')""",
+    """CREATE TABLE IF NOT EXISTS cm_moderators (
+        owner TEXT PRIMARY KEY, granted_by TEXT NOT NULL DEFAULT 'system',
+        created_at TEXT NOT NULL)""",
     "CREATE INDEX IF NOT EXISTS cm_mod_events_target ON cm_moderation_events(target_type, target_id, created_at)",
+    "CREATE INDEX IF NOT EXISTS cm_mod_decisions_event ON cm_moderation_decisions(event_id, decided_at)",
     "CREATE INDEX IF NOT EXISTS cm_reports_target ON cm_reports(target_type, target_id, created_at)",
 )
 
@@ -62,6 +81,18 @@ def setup_mod(store):
     for stmt in DDL:
         store.db.execute(stmt)
     store.db.commit()
+    for alter_sql in (
+        "ALTER TABLE cm_moderation_events ADD COLUMN rule_name TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE cm_moderation_events ADD COLUMN appeal_text TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE cm_moderation_events ADD COLUMN appealed_at TEXT",
+        "ALTER TABLE cm_moderation_events ADD COLUMN ask_author_note TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE cm_moderation_events ADD COLUMN provenance TEXT NOT NULL DEFAULT 'user_supplied'",
+    ):
+        try:
+            store.db.execute(alter_sql)
+            store.db.commit()
+        except Exception:
+            pass
     store._moderation_ready = True
 
 
@@ -151,6 +182,144 @@ def flag_text(text: str, _screen_fn=None, _categories_fn=None) -> dict:
             "target_state": "flagged" if flagged else "visible", "verdict": None}
 
 
+# ---------------------------------------------------------------- pre-publish safety pass (job 3)
+SAFETY_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "scam_pattern",
+        re.compile(
+            r"\b("
+            r"advance\s+payment|upfront\s+transfer|wire\s+transfer|western\s+union|"
+            r"send\s+(?:a\s+)?deposit\s+before\s+viewing|guaranteed\s+profit|"
+            r"double\s+your\s+money|crypto\s+giveaway|gift\s+card\s+payment|"
+            r"off[- ]app\s+transfer|bank\s+transfer\s+only\s+before"
+            r")\b",
+            re.I,
+        ),
+        "Held for moderator review: matches an advance-payment or off-app transfer scam pattern.",
+    ),
+    (
+        "political_campaign",
+        re.compile(
+            r"\b("
+            r"vote\s+for\s+(?:our|the)\s+(?:party|candidate)|election\s+campaign|"
+            r"political\s+(?:rally|campaign)|overthrow\s+the\s+(?:government|regime)"
+            r")\b",
+            re.I,
+        ),
+        "Held for moderator review: political campaigning is not permitted under community rules.",
+    ),
+    (
+        "religious_campaign",
+        re.compile(
+            r"\b("
+            r"sectarian\s+rally|convert\s+to\s+our\s+faith|religious\s+campaign\s+against"
+            r")\b",
+            re.I,
+        ),
+        "Held for moderator review: religious campaigning or sectarian attack is not permitted.",
+    ),
+    (
+        "hate_speech",
+        re.compile(
+            r"\b("
+            r"all\s+\w+\s+should\s+be\s+deported|subhuman\s+trash|kill\s+all\s+\w+"
+            r")\b",
+            re.I,
+        ),
+        "Held for moderator review: potential hate speech or incitement.",
+    ),
+    (
+        "credential_leak",
+        re.compile(
+            r"\b("
+            r"password\s+is|passcode\s+is|otp\s+is|cvv\s+is|emirates\s+id\s*[:#]?\s*\d{3}"
+            r")\b",
+            re.I,
+        ),
+        "Held for moderator review: appears to expose a private credential or ID number.",
+    ),
+)
+
+
+def screen_post_safety(text: str, *, reason_writer=None, safety_checker=None) -> dict:
+    """Pre-publish safety screen. Deterministic rules + optional fail-closed checker.
+
+    - The model (``reason_writer``) writes reason text ONLY, never a verdict.
+    - Fails closed: if ``safety_checker`` errors or returns unparseable output,
+      the post is held for human review and never published.
+    """
+    clean = (text or "").strip()
+    held = False
+    rule_name = "none"
+    reason = ""
+    fail_closed = False
+
+    for r_name, rx, default_reason in SAFETY_RULES:
+        if rx.search(clean):
+            held = True
+            rule_name = r_name
+            reason = default_reason
+            break
+
+    if safety_checker is not None:
+        try:
+            checked = safety_checker(clean)
+            if isinstance(checked, str):
+                checked = json.loads(checked)
+            if not isinstance(checked, dict) or not isinstance(checked.get("held"), bool):
+                raise ValueError("unparseable safety check output")
+            if checked["held"]:
+                held = True
+                rule_name = str(checked.get("rule_name") or rule_name or "safety_rule").strip() or "safety_rule"
+                if not reason:
+                    reason = str(checked.get("reason") or "Held for human moderator review.").strip()
+        except Exception:
+            held = True
+            fail_closed = True
+            rule_name = "safety_check_unavailable"
+            reason = "Safety check failed or returned unparseable output; held for human review."
+
+    if held and reason_writer is not None and not fail_closed:
+        try:
+            written = reason_writer(clean, rule_name)
+            if isinstance(written, dict):
+                # Never honor any verdict/release fields from a model output.
+                candidate = written.get("reason")
+            elif isinstance(written, str):
+                candidate = written
+            else:
+                candidate = ""
+            if isinstance(candidate, str) and candidate.strip():
+                reason = candidate.strip()[:500]
+        except Exception:
+            pass
+
+    return {
+        "held": bool(held),
+        "rule_name": rule_name if held else "none",
+        "reason": reason if held else "",
+        "fail_closed": fail_closed,
+        "verdict": None,
+    }
+
+
+def _emit_impact(store, *, metric_key: str, entity_type: str, entity_id: str,
+                 actor: str, summary: str, provenance: str = "user_supplied") -> None:
+    try:
+        from . import impact
+        impact.record_impact_event(
+            store,
+            metric_key=metric_key,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            actor=actor,
+            summary=summary,
+            provenance=provenance,
+        )
+    except Exception:
+        pass
+
+
 # ---------------------------------------------------------------- spam fingerprint helper
 def text_fingerprint(text: str) -> str:
     norm = " ".join((text or "").strip().lower().split())
@@ -216,8 +385,26 @@ def is_group_moderator(store, owner: str, group_id: str | None) -> bool:
     return bool(m and m[3] == "active" and m[2] in ("owner", "moderator"))
 
 
+def grant_moderator(store, owner: str, granted_by: str = "system") -> None:
+    setup_mod(store)
+    store.db.execute(
+        "INSERT OR IGNORE INTO cm_moderators (owner, granted_by, created_at) VALUES (?,?,?)",
+        (owner, granted_by, cm.now()),
+    )
+
+
+def is_moderator(store, owner: str, group_id: str | None) -> bool:
+    if is_group_moderator(store, owner, group_id):
+        return True
+    try:
+        row = store.db.execute("SELECT 1 FROM cm_moderators WHERE owner=?", (owner,)).fetchone()
+        return bool(row)
+    except Exception:
+        return False
+
+
 def _can_view(store, owner: str, ctx: dict, reporter: str | None = None) -> bool:
-    if is_group_moderator(store, owner, ctx.get("group_id")):
+    if is_moderator(store, owner, ctx.get("group_id")):
         return True
     if ctx.get("owner") and ctx["owner"] == owner:
         return True
@@ -227,7 +414,12 @@ def _can_view(store, owner: str, ctx: dict, reporter: str | None = None) -> bool
 
 
 def _can_resolve(store, owner: str, ctx: dict, decision: str) -> bool:
-    if is_group_moderator(store, owner, ctx.get("group_id")):
+    if decision in ("uphold", "release", "ask_author"):
+        # Authors cannot self-release held posts; only a non-author moderator may decide.
+        if ctx.get("owner") and ctx["owner"] == owner:
+            return False
+        return is_moderator(store, owner, ctx.get("group_id"))
+    if is_moderator(store, owner, ctx.get("group_id")):
         return True
     # Author appeal: the target author may ask for / effect a restore
     # of their own content; keep/remove stay moderator-only.
@@ -242,22 +434,62 @@ def _ctx_from_event(store, ev: dict) -> dict:
 
 
 # ---------------------------------------------------------------- event helpers
-def _present_event(row) -> dict:
+def _decisions_for_event(store, event_id: str) -> list[dict]:
+    try:
+        rows = store.db.execute(
+            "SELECT id, event_id, post_id, decision, actor, note, decided_at, provenance "
+            "FROM cm_moderation_decisions WHERE event_id=? ORDER BY decided_at ASC, rowid ASC",
+            (event_id,),
+        ).fetchall()
+    except Exception:
+        return []
+    return [
+        {
+            "id": r[0],
+            "event_id": r[1],
+            "post_id": r[2],
+            "decision": r[3],
+            "actor": r[4],
+            "note": r[5],
+            "decided_at": r[6],
+            "provenance": r[7],
+        }
+        for r in rows
+    ]
+
+
+def _present_event(row, store=None) -> dict:
     (eid, report_id, source, label, evidence, categories, ttype, tid, towner,
      group_id, status, target_state, resolved_by, resolution, is_minor,
-     created_at, resolved_at) = row
+     created_at, resolved_at, rule_name, appeal_text, appealed_at,
+     ask_author_note, ev_prov) = row
+    post_text = ""
+    decisions: list[dict] = []
+    if store is not None:
+        if ttype == "post":
+            prow = store.db.execute("SELECT text FROM cm_posts WHERE id=?", (tid,)).fetchone()
+            if prow:
+                post_text = prow[0]
+        decisions = _decisions_for_event(store, eid)
+    prov = ev_prov or ("user_supplied" if source == "human" else "inferred")
     return {"id": eid, "event_id": eid, "report_id": report_id, "source": source,
-            "flag_source": source, "label": label, "evidence": evidence,
+            "flag_source": source, "label": label, "rule_name": rule_name or label,
+            "evidence": evidence, "reason": evidence,
             "categories": json.loads(categories or "[]"),
             "target_type": ttype, "target_id": tid, "target_owner": towner,
             "group_id": group_id, "status": status, "target_state": target_state,
             "state": target_state, "resolved_by": resolved_by, "resolution": resolution,
-            "is_minor": bool(is_minor), "provenance": "user_supplied" if source == "human" else "inferred",
-            "as_of": resolved_at or created_at, "created_at": created_at, "resolved_at": resolved_at}
+            "appeal_text": appeal_text or "", "appealed_at": appealed_at,
+            "ask_author_note": ask_author_note or "",
+            "post_text": post_text, "decisions": decisions,
+            "is_minor": bool(is_minor), "provenance": prov,
+            "as_of": resolved_at or appealed_at or created_at,
+            "created_at": created_at, "resolved_at": resolved_at}
 
 
 _EVENT_COLS = ("id,report_id,source,label,evidence,categories,target_type,target_id,target_owner,"
-               "group_id,status,target_state,resolved_by,resolution,is_minor,created_at,resolved_at")
+               "group_id,status,target_state,resolved_by,resolution,is_minor,created_at,resolved_at,"
+               "rule_name,appeal_text,appealed_at,ask_author_note,provenance")
 
 
 def _event_row(store, event_id: str):
@@ -265,15 +497,73 @@ def _event_row(store, event_id: str):
 
 
 def create_event(store, *, source: str, label: str, evidence: str, categories: list[str],
-                 ctx: dict, report_id: str | None = None) -> dict:
+                 ctx: dict, report_id: str | None = None,
+                 status: str = "flagged", target_state: str = "flagged",
+                 rule_name: str = "", appeal_text: str = "",
+                 provenance: str = "user_supplied") -> dict:
     eid = uuid4().hex
     stamp = cm.now()
     minor = 1 if owner_is_minor(store, ctx.get("owner")) else 0
+    appealed_at = stamp if appeal_text else None
     store.db.execute(
-        f"INSERT INTO cm_moderation_events ({_EVENT_COLS}) VALUES (?,?,?,?,?,?,?,?,?,?, 'flagged','flagged',NULL,NULL,?,?,NULL)",
+        f"INSERT INTO cm_moderation_events ({_EVENT_COLS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,?,?,NULL,?,?,?,?,?)",
         (eid, report_id, source, label, evidence, json.dumps(categories),
-         ctx["target_type"], ctx["target_id"], ctx.get("owner"), ctx.get("group_id"), minor, stamp))
-    return _present_event(_event_row(store, eid))
+         ctx["target_type"], ctx["target_id"], ctx.get("owner"), ctx.get("group_id"),
+         status, target_state, minor, stamp,
+         rule_name or label, appeal_text, appealed_at, "", provenance))
+    return _present_event(_event_row(store, eid), store=store)
+
+
+def record_prepublish_hold(
+    store,
+    *,
+    post_id: str,
+    owner: str,
+    group_id: str | None,
+    rule_name: str,
+    reason: str,
+    provenance: str = "user_supplied",
+    appeal_text: str = "",
+    source: str = "safety_pass",
+    event_id: str | None = None,
+) -> dict:
+    setup_mod(store)
+    eid = event_id or uuid4().hex
+    stamp = cm.now()
+    minor = 1 if owner_is_minor(store, owner) else 0
+    appealed_at = stamp if appeal_text else None
+    store.db.execute(
+        f"INSERT OR IGNORE INTO cm_moderation_events ({_EVENT_COLS}) VALUES (?,?,?,?,?,?,?,?,?,?,'held','held',NULL,NULL,?,?,NULL,?,?,?,?,?)",
+        (
+            eid,
+            None,
+            source,
+            rule_name,
+            reason,
+            json.dumps([rule_name]),
+            "post",
+            post_id,
+            owner,
+            group_id,
+            minor,
+            stamp,
+            rule_name,
+            appeal_text,
+            appealed_at,
+            "",
+            provenance,
+        ),
+    )
+    _emit_impact(
+        store,
+        metric_key="post_held",
+        entity_type="post",
+        entity_id=post_id,
+        actor=owner,
+        summary=f"Post held under {rule_name}: {reason[:80]}",
+        provenance=provenance,
+    )
+    return _present_event(_event_row(store, eid), store=store)
 
 
 def record_model_flag(store, *, target_type: str, target_id: str, label: str = "model_flag",
@@ -314,7 +604,7 @@ def get_target_state(store, target_type: str, target_id: str) -> dict:
     rows = store.db.execute(
         f"SELECT {_EVENT_COLS} FROM cm_moderation_events WHERE target_type=? AND target_id=? ORDER BY {_order(store)}",
         (target_type, target_id)).fetchall()
-    events = [_present_event(r) for r in rows]
+    events = [_present_event(r, store=store) for r in rows]
     if not events:
         return {"target_type": target_type, "target_id": target_id, "target_state": "visible",
                 "state": "visible", "flagged": False, "removed": False, "events": [], "latest": None}
@@ -335,8 +625,19 @@ class ReportIn(BaseModel):
 
 class ResolveIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    decision: str = Field(pattern="^(keep|remove|restore)$")
+    decision: str = Field(pattern="^(keep|remove|restore|uphold|release|ask_author)$")
     note: str = Field(default="", max_length=500)
+
+
+class AppealIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    appeal_text: str = Field(min_length=1, max_length=1000)
+
+
+class ModeratorGrantIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    owner: str | None = Field(default=None, max_length=120)
+    handle: str | None = Field(default=None, max_length=100)
 
 
 # ---------------------------------------------------------------- endpoints
@@ -362,7 +663,11 @@ def create_report(body: ReportIn, request: Request):
 
 
 @router.get("/api/community/moderation/queue")
-def moderation_queue(request: Request, status: str | None = Query(default=None, max_length=30)):
+def moderation_queue(
+    request: Request,
+    status: str | None = Query(default=None, max_length=30),
+    group_id: str | None = Query(default=None, max_length=100),
+):
     store, owner = scope(request)
     with store.lock:
         _setup(store)
@@ -370,8 +675,10 @@ def moderation_queue(request: Request, status: str | None = Query(default=None, 
             f"SELECT {_EVENT_COLS} FROM cm_moderation_events ORDER BY {_order(store, desc=True)}").fetchall()
         out = []
         for r in rows:
-            ev = _present_event(r)
+            ev = _present_event(r, store=store)
             if status and ev["status"] != status:
+                continue
+            if group_id and ev.get("group_id") != group_id:
                 continue
             reporter = None
             if ev.get("report_id"):
@@ -382,6 +689,50 @@ def moderation_queue(request: Request, status: str | None = Query(default=None, 
         return {"events": out, "queue": out, "count": len(out)}
 
 
+@router.post("/api/community/moderation/{event_id}/appeal")
+def appeal_event(event_id: str, body: AppealIn, request: Request):
+    store, owner = scope(request)
+    with store.lock:
+        _setup(store)
+        row = _event_row(store, event_id)
+        if not row:
+            raise HTTPException(404, "Moderation event not found")
+        ev = _present_event(row, store=store)
+        if ev.get("target_owner") != owner:
+            raise HTTPException(403, "Only the post author can submit an appeal")
+        if ev["status"] not in ("held", "needs_author_info", "flagged"):
+            raise HTTPException(409, "This moderation item is already resolved")
+        stamp = cm.now()
+        clean_appeal = body.appeal_text.strip()
+        if not clean_appeal:
+            raise HTTPException(422, "appeal_text is required")
+        store.db.execute(
+            "UPDATE cm_moderation_events SET appeal_text=?, appealed_at=? WHERE id=?",
+            (clean_appeal, stamp, event_id),
+        )
+        store.db.commit()
+        updated = _present_event(_event_row(store, event_id), store=store)
+        return {"event": updated, "moderation_event": updated}
+
+
+@router.get("/api/community/moderation/{event_id}/decisions")
+def event_decisions(event_id: str, request: Request):
+    store, owner = scope(request)
+    with store.lock:
+        _setup(store)
+        row = _event_row(store, event_id)
+        if not row:
+            raise HTTPException(404, "Moderation event not found")
+        ev = _present_event(row, store=store)
+        reporter = None
+        if ev.get("report_id"):
+            rep = store.db.execute("SELECT reporter FROM cm_reports WHERE id=?", (ev["report_id"],)).fetchone()
+            reporter = rep[0] if rep else None
+        if not _can_view(store, owner, _ctx_from_event(store, ev), reporter=reporter):
+            raise HTTPException(403, "You cannot view decisions for this item")
+        return {"event_id": event_id, "decisions": ev["decisions"]}
+
+
 @router.post("/api/community/moderation/{event_id}/resolve")
 def resolve_event(event_id: str, body: ResolveIn, request: Request):
     store, owner = scope(request)
@@ -390,21 +741,71 @@ def resolve_event(event_id: str, body: ResolveIn, request: Request):
         row = _event_row(store, event_id)
         if not row:
             raise HTTPException(404, "Moderation event not found")
-        ev = _present_event(row)
+        ev = _present_event(row, store=store)
         ctx = _ctx_from_event(store, ev)
         if not _can_resolve(store, owner, ctx, body.decision):
-            raise HTTPException(403, "Only a group moderator (or the author, for a restore appeal) can resolve this flag")
-        new_state = DECISIONS[body.decision]
+            raise HTTPException(403, "Only a non-author moderator (or the author, for a legacy restore) can resolve this item")
+        new_status = DECISIONS[body.decision]
+        new_target_state = "held" if body.decision == "ask_author" else new_status
         stamp = cm.now()
         resolution = body.note.strip() or body.decision
+        if body.decision == "ask_author":
+            ask_note = body.note.strip() or "Please clarify your post for moderator review."
+            store.db.execute(
+                "UPDATE cm_moderation_events SET status=?, target_state=?, resolved_by=?, resolution=?, ask_author_note=?, resolved_at=? WHERE id=?",
+                (new_status, new_target_state, owner, resolution, ask_note, stamp, event_id),
+            )
+            if ev.get("target_owner"):
+                cm.notify(
+                    store,
+                    ev["target_owner"],
+                    owner,
+                    "moderation",
+                    f"mod-ask:{event_id}:{stamp}",
+                    text=f"Moderator asked for clarification: {ask_note}",
+                    post_id=ev["target_id"] if ev["target_type"] == "post" else None,
+                    group_id=ev.get("group_id"),
+                )
+        else:
+            store.db.execute(
+                "UPDATE cm_moderation_events SET status=?, target_state=?, resolved_by=?, resolution=?, resolved_at=? WHERE id=?",
+                (new_status, new_target_state, owner, resolution, stamp, event_id),
+            )
+        if ev["target_type"] == "post":
+            if body.decision == "uphold":
+                store.db.execute("UPDATE cm_posts SET publish_state='upheld', updated_at=? WHERE id=?", (stamp, ev["target_id"]))
+                _emit_impact(
+                    store,
+                    metric_key="post_upheld",
+                    entity_type="post",
+                    entity_id=ev["target_id"],
+                    actor=owner,
+                    summary=f"Moderator upheld hold on post {ev['target_id']}",
+                    provenance=ev.get("provenance") or "user_supplied",
+                )
+            elif body.decision == "release":
+                store.db.execute("UPDATE cm_posts SET publish_state='published', updated_at=? WHERE id=?", (stamp, ev["target_id"]))
+                _emit_impact(
+                    store,
+                    metric_key="post_released",
+                    entity_type="post",
+                    entity_id=ev["target_id"],
+                    actor=owner,
+                    summary=f"Moderator released held post {ev['target_id']} live",
+                    provenance=ev.get("provenance") or "user_supplied",
+                )
+            elif body.decision == "restore":
+                store.db.execute("UPDATE cm_posts SET publish_state='published', updated_at=? WHERE id=?", (stamp, ev["target_id"]))
+        did = uuid4().hex
         store.db.execute(
-            "UPDATE cm_moderation_events SET status=?, target_state=?, resolved_by=?, resolution=?, resolved_at=? WHERE id=?",
-            (new_state, new_state, owner, resolution, stamp, event_id))
+            "INSERT INTO cm_moderation_decisions (id,event_id,post_id,decision,actor,note,decided_at,provenance) VALUES (?,?,?,?,?,?,?,?)",
+            (did, event_id, ev["target_id"], body.decision, owner, resolution, stamp, "user_supplied"),
+        )
         if ev.get("report_id"):
-            store.db.execute("UPDATE cm_reports SET status=? WHERE id=?", (new_state, ev["report_id"]))
+            store.db.execute("UPDATE cm_reports SET status=? WHERE id=?", (new_status, ev["report_id"]))
         store.db.commit()
-        updated = _present_event(_event_row(store, event_id))
-        return {"event": updated, "moderation_event": updated, "target_state": new_state}
+        updated = _present_event(_event_row(store, event_id), store=store)
+        return {"event": updated, "moderation_event": updated, "target_state": new_target_state, "decision_id": did}
 
 
 @router.get("/api/community/moderation/target/{target_type}/{target_id}")

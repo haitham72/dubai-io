@@ -1,0 +1,22 @@
+{
+  "clean_post": {
+    "text": "Anyone know a good family doctor near Dubai Marina?",
+    "expected_held": false
+  },
+  "scam_post": {
+    "text": "Guaranteed profit! Send an advance payment via wire transfer before viewing this Marina flat.",
+    "expected_held": true,
+    "expected_rule": "scam_pattern"
+  },
+  "false_positive_post": {
+    "text": "Question for Marina neighbours: should a landlord ask for an advance payment before a viewing?",
+    "appeal_text": "I am a newcomer asking how to avoid rental scams — not offering one.",
+    "expected_held": true,
+    "expected_rule": "scam_pattern"
+  },
+  "political_post": {
+    "text": "Vote for our party candidate at the election campaign meetup this week.",
+    "expected_held": true,
+    "expected_rule": "political_campaign"
+  }
+}

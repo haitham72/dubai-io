@@ -20,7 +20,8 @@ DDL = (
         bio TEXT NOT NULL DEFAULT '', area TEXT NOT NULL DEFAULT '',
         interests TEXT NOT NULL DEFAULT '[]', age_band TEXT NOT NULL,
         privacy TEXT NOT NULL DEFAULT 'public', provenance TEXT NOT NULL DEFAULT 'user_supplied',
-        created_at TEXT NOT NULL, updated_at TEXT NOT NULL)""",
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        languages TEXT NOT NULL DEFAULT '[]', weekly_need TEXT NOT NULL DEFAULT '')""",
     "CREATE UNIQUE INDEX IF NOT EXISTS cm_profiles_handle ON cm_profiles(handle)",
     """CREATE TABLE IF NOT EXISTS cm_follows (
         follower TEXT NOT NULL, followee TEXT NOT NULL, created_at TEXT NOT NULL,
@@ -41,7 +42,8 @@ DDL = (
         pinned INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0,
         provenance TEXT NOT NULL DEFAULT 'user_supplied',
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-        flair TEXT NOT NULL DEFAULT '', repost_of_id TEXT)""",
+        flair TEXT NOT NULL DEFAULT '', repost_of_id TEXT,
+        publish_state TEXT NOT NULL DEFAULT 'published')""",
     "CREATE INDEX IF NOT EXISTS cm_posts_feed ON cm_posts(group_id, created_at)",
     """CREATE TABLE IF NOT EXISTS cm_post_revisions (
         post_id TEXT NOT NULL, revision INTEGER NOT NULL, text TEXT NOT NULL,
@@ -118,6 +120,9 @@ def setup(store):
     for alter_sql in (
         "ALTER TABLE cm_posts ADD COLUMN flair TEXT NOT NULL DEFAULT ''",
         "ALTER TABLE cm_posts ADD COLUMN repost_of_id TEXT",
+        "ALTER TABLE cm_posts ADD COLUMN publish_state TEXT NOT NULL DEFAULT 'published'",
+        "ALTER TABLE cm_profiles ADD COLUMN languages TEXT NOT NULL DEFAULT '[]'",
+        "ALTER TABLE cm_profiles ADD COLUMN weekly_need TEXT NOT NULL DEFAULT ''",
     ):
         try:
             store.db.execute(alter_sql)
