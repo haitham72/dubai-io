@@ -989,3 +989,87 @@ export const decideMakerOrder = async (
       },
     )
   ).order;
+
+// ---------------------------------------------------------------- Volunteer On-Call Board (Stretch 4d)
+export interface VolunteerMatch {
+  owner: string;
+  handle: string;
+  district: string;
+  skills: string[];
+  matched_skills: string[];
+  provenance?: string;
+}
+
+export interface HelpRequestItem {
+  id: string;
+  requester_owner: string;
+  requester_handle: string;
+  district: string;
+  need_text: string;
+  skills: string[];
+  needed_by: string;
+  expires_at: string;
+  status: string;
+  proposed_volunteers: VolunteerMatch[];
+  approved_volunteers: string[];
+  accepted_by?: string | null;
+  accepted_by_handle?: string | null;
+  resolved_at?: string | null;
+  provenance: string;
+  as_of: string;
+}
+
+export const upsertVolunteer = async (input: {
+  district: string;
+  skills: string[];
+  available: boolean;
+}): Promise<{ volunteer: unknown }> =>
+  request("/api/community/volunteers/me", { method: "PUT", body: j(input) });
+
+export const listHelpRequests = async (): Promise<HelpRequestItem[]> =>
+  (await request<{ help_requests: HelpRequestItem[] }>("/api/community/help-requests"))
+    .help_requests ?? [];
+
+export const createHelpRequest = async (input: {
+  district: string;
+  need_text: string;
+  skills: string[];
+  needed_by: string;
+  expires_at: string;
+}): Promise<HelpRequestItem> =>
+  (
+    await request<{ help_request: HelpRequestItem }>("/api/community/help-requests", {
+      method: "POST",
+      body: j(input),
+    })
+  ).help_request;
+
+export const approveVolunteerContact = async (
+  reqId: string,
+  volunteerOwners: string[],
+): Promise<HelpRequestItem> =>
+  (
+    await request<{ help_request: HelpRequestItem }>(
+      `/api/community/help-requests/${encodeURIComponent(reqId)}/approve-contact`,
+      { method: "POST", body: j({ volunteer_owners: volunteerOwners }) },
+    )
+  ).help_request;
+
+export const respondHelpRequest = async (
+  reqId: string,
+  decision: "accept" | "decline",
+): Promise<HelpRequestItem> =>
+  (
+    await request<{ help_request: HelpRequestItem }>(
+      `/api/community/help-requests/${encodeURIComponent(reqId)}/respond`,
+      { method: "POST", body: j({ decision }) },
+    )
+  ).help_request;
+
+export const resolveHelpRequest = async (reqId: string): Promise<HelpRequestItem> =>
+  (
+    await request<{ help_request: HelpRequestItem }>(
+      `/api/community/help-requests/${encodeURIComponent(reqId)}/resolve`,
+      { method: "POST" },
+    )
+  ).help_request;

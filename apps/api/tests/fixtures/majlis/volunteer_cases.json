@@ -1,0 +1,13 @@
+{
+  "volunteers": [
+    {"handle": "faisal_vol", "district": "Dubai Marina", "skills": ["moving", "handyman"]},
+    {"handle": "samir_vol", "district": "JLT", "skills": ["moving", "driving"]}
+  ],
+  "request": {
+    "district": "Dubai Marina",
+    "need_text": "Need two pairs of hands carrying boxes in Dubai Marina.",
+    "skills": ["moving"],
+    "needed_by": "2027-01-10T10:00:00Z",
+    "expires_at": "2027-01-15T20:00:00Z"
+  }
+}

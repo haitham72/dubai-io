@@ -64,7 +64,7 @@ def community_health():
 import logging as _logging
 
 _log = _logging.getLogger("app.community.server")
-for _name in ("media", "moderation", "agents", "memory_routes", "context_profile", "impact", "starter", "helpers", "makers"):
+for _name in ("media", "moderation", "agents", "memory_routes", "context_profile", "impact", "starter", "helpers", "makers", "volunteers"):
     try:
         _mod = importlib.import_module(f".{_name}", __package__)
         _router = getattr(_mod, "router", None)
