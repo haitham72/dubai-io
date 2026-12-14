@@ -178,19 +178,41 @@ def test_dispatch_guard_failure_rolls_back_pending_writes_and_calls_no_adapter(s
     assert store.db.execute("SELECT 1 FROM preparations WHERE key=?",("guard-pending",)).fetchone() is None
 
 
-def test_http_sessions_isolate_actions_and_fail_closed(store, monkeypatch):
+def test_http_sessions_isolate_actions_and_fail_closed(store, tmp_path, monkeypatch):
+    from app.identity import IdentityConfig, IdentityService, IdentityStore, JWTVerifier, create_identity_router
+    from tests.fixtures.contest_shared.identity_fixtures import (
+        TEST_AUDIENCE, TEST_HS256_SECRET, TEST_ISSUER, default_claims, sign_hs256_jwt)
     monkeypatch.setattr(actions, "_engine", ActionEngine(store))
-    app = FastAPI(); app.include_router(actions.router)
-    a, b = TestClient(app), TestClient(app)
-    assert a.post("/api/actions/prepare", json=body().model_dump()).status_code == 401
-    sa, sb = a.get("/api/session"), b.get("/api/session")
-    assert sa.json()["user_id"] != sb.json()["user_id"]
-    assert "HttpOnly" in sa.headers["set-cookie"]
-    action = a.post("/api/actions/prepare", json=body().model_dump()).json()
-    assert b.get('/api/actions/' + action['id']).status_code == 404
-    assert b.get('/api/actions').json() == {"actions": []}
-    assert a.post('/api/actions/' + action['id'] + '/approve', json=approval(action).model_dump(), headers={"Idempotency-Key": "approval1"}).status_code == 409
-    assert {c['id'] for c in a.get('/api/actions/capabilities').json()['capabilities'] if c['execution_available']} == {'order.request'}
+    id_store = IdentityStore(tmp_path / "identity_actions.sqlite3")
+    try:
+        id_svc = IdentityService(id_store, JWTVerifier(issuer=TEST_ISSUER, audience=TEST_AUDIENCE, hs256_secret=TEST_HS256_SECRET),
+                                 config=IdentityConfig(jwt_issuer=TEST_ISSUER, jwt_audience=TEST_AUDIENCE, jwt_hs256_secret=TEST_HS256_SECRET))
+        app = FastAPI()
+        app.state.identity_service = id_svc
+        app.include_router(create_identity_router())
+        app.include_router(actions.router)
+        a, b = TestClient(app), TestClient(app)
+        assert a.post("/api/actions/prepare", json=body().model_dump()).status_code == 401
+        # The legacy anonymous cookie no longer satisfies the personal action path.
+        assert a.post("/api/actions/prepare", json=body().model_dump(),
+                       headers={"Cookie": "dubaiio_lab_session=anon-123"}).status_code == 401
+        assert a.get("/api/session").json()["mode"] == "anonymous_lab_session"
+        headers = {}
+        for client, sub in ((a, "550e8400-e29b-41d4-a716-446655440421"), (b, "550e8400-e29b-41d4-a716-446655440422")):
+            jwt_tok = sign_hs256_jwt(default_claims(sub=sub))
+            sess = client.post("/api/identity/sessions", headers={"Authorization": f"Bearer {jwt_tok}"}, json={"app_id": "quest"})
+            assert sess.status_code == 200, sess.text
+            headers[client] = {"X-App-Session": sess.json()["session_token"]}
+        prepared = a.post("/api/actions/prepare", json=body().model_dump(), headers=headers[a])
+        assert prepared.status_code == 200, prepared.text
+        action = prepared.json()
+        assert b.get('/api/actions/' + action['id'], headers=headers[b]).status_code == 404
+        assert b.get('/api/actions', headers=headers[b]).json() == {"actions": []}
+        assert a.post('/api/actions/' + action['id'] + '/approve', json=approval(action).model_dump(),
+                       headers={"Idempotency-Key": "approval1", **headers[a]}).status_code == 409
+        assert {c['id'] for c in a.get('/api/actions/capabilities').json()['capabilities'] if c['execution_available']} == {'order.request'}
+    finally:
+        id_store.close()
 
 
 def test_preparation_retry_is_idempotent_and_payload_bound(store):

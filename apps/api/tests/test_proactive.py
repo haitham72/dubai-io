@@ -6,8 +6,34 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app import actions, merchant, proactive
-from app.actions import ActionEngine, ActionStore
+from app.actions import COOKIE, ActionEngine, ActionStore, fingerprint
+from app.identity import IdentityConfig, IdentityService, IdentityStore, JWTVerifier, create_identity_router
+from tests.fixtures.contest_shared.identity_fixtures import (
+    TEST_AUDIENCE, TEST_HS256_SECRET, TEST_ISSUER, default_claims, sign_hs256_jwt)
 from tests.test_merchant import order_body, send, tap
+
+
+class AuthedClient:
+    """TestClient with default verified-session + bridged legacy-cookie headers."""
+
+    def __init__(self, client, headers):
+        self._client = client
+        self._headers = dict(headers)
+
+    @property
+    def app(self):
+        return self._client.app
+
+    def _send(self, method, url, **kw):
+        headers = dict(self._headers)
+        headers.update(kw.pop("headers", {}) or {})
+        return getattr(self._client, method)(url, headers=headers, **kw)
+
+    def get(self, url, **kw):
+        return self._send("get", url, **kw)
+
+    def post(self, url, **kw):
+        return self._send("post", url, **kw)
 
 
 @pytest.fixture
@@ -15,17 +41,32 @@ def world(tmp_path, monkeypatch):
     store = ActionStore(tmp_path / "actions.sqlite3")
     monkeypatch.setattr(actions, "_engine", ActionEngine(store))
     monkeypatch.setattr(merchant, "_pin", "246810")
+    id_store = IdentityStore(tmp_path / "identity_proactive.sqlite3")
+    id_svc = IdentityService(id_store, JWTVerifier(issuer=TEST_ISSUER, audience=TEST_AUDIENCE, hs256_secret=TEST_HS256_SECRET),
+                             config=IdentityConfig(jwt_issuer=TEST_ISSUER, jwt_audience=TEST_AUDIENCE, jwt_hs256_secret=TEST_HS256_SECRET))
     now = {"t": datetime(2026, 10, 19, 21, 0, tzinfo=proactive.DUBAI)}
     monkeypatch.setattr(proactive, "clock", lambda: now["t"])
     monkeypatch.setattr(actions, "now", lambda: now["t"].isoformat())
     app = FastAPI()
+    app.state.identity_service = id_svc
+    app.include_router(create_identity_router())
     for module in (actions, merchant, proactive):
         app.include_router(module.router)
-    user, shop = TestClient(app), TestClient(app)
-    user.get("/api/session")
+    raw_user, shop = TestClient(app), TestClient(app)
+    jwt_tok = sign_hs256_jwt(default_claims(sub="550e8400-e29b-41d4-a716-446655440471"))
+    sess = raw_user.post("/api/identity/sessions", headers={"Authorization": f"Bearer {jwt_tok}"}, json={"app_id": "quest"})
+    assert sess.status_code == 200, sess.text
+    # Bridge: proactive routes still resolve the cookie owner, so seed a real
+    # legacy session row owned by the same verified user_id.
+    store.db.execute("INSERT INTO sessions VALUES (?,?)",
+                     (fingerprint("synthetic-cookie-token-RA"), sess.json()["user_id"]))
+    store.db.commit()
+    user = AuthedClient(raw_user, {"X-App-Session": sess.json()["session_token"],
+                                   "Cookie": f"{COOKIE}=synthetic-cookie-token-RA"})
     shop.post("/api/merchant/login", json={"provider_id": "marinaexpress", "pin": "246810"})
     yield user, shop, now
     store.db.close()
+    id_store.close()
 
 
 def accepted_order(user, shop, ready="Tomorrow 08:30"):

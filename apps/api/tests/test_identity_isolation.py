@@ -227,26 +227,34 @@ def test_identity_no_merge_by_display_name(tmp_path):
 
 
 def test_identity_anon_cookie_boundary(tmp_path, monkeypatch):
-    """ID-07: Legacy /api/session & /api/actions remain green; dubaiio_lab_session fails verified routes 401."""
+    """ID-07 (R3.1(a)): legacy /api/session stays green but the anonymous cookie no
+    longer satisfies the personal /api/actions path; a verified quest session does."""
     _svc, _store, _alt, client = _setup(tmp_path, monkeypatch)
 
-    # Happy: legacy anonymous session and /api/actions/prepare work untouched
+    # Happy: legacy anonymous session minting works untouched
     sess = client.get("/api/session")
     assert sess.status_code == 200
     assert sess.json()["mode"] == "anonymous_lab_session"
     anon_cookie = client.cookies.get("dubaiio_lab_session")
     assert anon_cookie
 
-    prep = client.post(
-        "/api/actions/prepare",
-        json={
-            "capability_id": "laundry.request",
-            "fields": {
-                "request": {"value": "2 shirts", "provenance": "user_supplied"},
-                "area": {"value": "Marina", "provenance": "user_supplied"},
-            },
+    prep_body = {
+        "capability_id": "laundry.request",
+        "fields": {
+            "request": {"value": "2 shirts", "provenance": "user_supplied"},
+            "area": {"value": "Marina", "provenance": "user_supplied"},
         },
-    )
+    }
+    # Failure: the anonymous cookie cannot prepare a personal action anymore
+    assert client.post("/api/actions/prepare", json=prep_body).status_code == 401
+
+    # Happy: the same call succeeds with a verified quest session
+    jwt_tok = sign_hs256_jwt(default_claims(sub="550e8400-e29b-41d4-a716-446655440451"))
+    quest = client.post("/api/identity/sessions", headers={"Authorization": f"Bearer {jwt_tok}"},
+                        json={"app_id": "quest"})
+    assert quest.status_code == 200, quest.text
+    prep = client.post("/api/actions/prepare", json=prep_body,
+                       headers={"X-App-Session": quest.json()["session_token"]})
     assert prep.status_code == 200
 
     # Failure: anonymous cookie rejected 401 on all verified identity and app routes

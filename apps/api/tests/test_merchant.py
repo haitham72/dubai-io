@@ -5,6 +5,32 @@ from fastapi.testclient import TestClient
 
 from app import actions, merchant
 from app.actions import ActionEngine, ActionStore
+from app.identity import IdentityConfig, IdentityService, IdentityStore, JWTVerifier, create_identity_router
+from tests.fixtures.contest_shared.identity_fixtures import (
+    TEST_AUDIENCE, TEST_HS256_SECRET, TEST_ISSUER, default_claims, sign_hs256_jwt)
+
+
+class AuthedClient:
+    """TestClient with default verified-session headers."""
+
+    def __init__(self, client, headers):
+        self._client = client
+        self._headers = dict(headers)
+
+    @property
+    def app(self):
+        return self._client.app
+
+    def _send(self, method, url, **kw):
+        headers = dict(self._headers)
+        headers.update(kw.pop("headers", {}) or {})
+        return getattr(self._client, method)(url, headers=headers, **kw)
+
+    def get(self, url, **kw):
+        return self._send("get", url, **kw)
+
+    def post(self, url, **kw):
+        return self._send("post", url, **kw)
 
 
 @pytest.fixture
@@ -12,15 +38,24 @@ def clients(tmp_path, monkeypatch):
     store = ActionStore(tmp_path / "actions.sqlite3")
     monkeypatch.setattr(actions, "_engine", ActionEngine(store))
     monkeypatch.setattr(merchant, "_pin", "246810")
+    id_store = IdentityStore(tmp_path / "identity_merchant.sqlite3")
+    id_svc = IdentityService(id_store, JWTVerifier(issuer=TEST_ISSUER, audience=TEST_AUDIENCE, hs256_secret=TEST_HS256_SECRET),
+                             config=IdentityConfig(jwt_issuer=TEST_ISSUER, jwt_audience=TEST_AUDIENCE, jwt_hs256_secret=TEST_HS256_SECRET))
     app = FastAPI()
+    app.state.identity_service = id_svc
+    app.include_router(create_identity_router())
     app.include_router(actions.router)
     app.include_router(merchant.router)
-    user, shop, rival = TestClient(app), TestClient(app), TestClient(app)
-    user.get("/api/session")
+    raw_user, shop, rival = TestClient(app), TestClient(app), TestClient(app)
+    jwt_tok = sign_hs256_jwt(default_claims(sub="550e8400-e29b-41d4-a716-446655440431"))
+    sess = raw_user.post("/api/identity/sessions", headers={"Authorization": f"Bearer {jwt_tok}"}, json={"app_id": "quest"})
+    assert sess.status_code == 200, sess.text
+    user = AuthedClient(raw_user, {"X-App-Session": sess.json()["session_token"]})
     assert shop.post("/api/merchant/login", json={"provider_id": "marinaexpress", "pin": "246810"}).status_code == 200
     assert rival.post("/api/merchant/login", json={"provider_id": "foldpress", "pin": "246810"}).status_code == 200
     yield user, shop, rival
     store.db.close()
+    id_store.close()
 
 
 def order_body(price=6, deadline="Tomorrow 09:00"):

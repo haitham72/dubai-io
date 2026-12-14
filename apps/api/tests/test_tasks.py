@@ -8,8 +8,71 @@ from fastapi.testclient import TestClient
 import pytest
 
 from app import actions, tasks
-from app.actions import ActionEngine, ActionStore
+from app.actions import COOKIE, ActionEngine, ActionStore, fingerprint
+from app.identity import IdentityConfig, IdentityService, IdentityStore, JWTVerifier, create_identity_router
 from app.luna.schema import TaskFocusContext
+from tests.fixtures.contest_shared.identity_fixtures import (
+    TEST_AUDIENCE,
+    TEST_HS256_SECRET,
+    TEST_ISSUER,
+    default_claims,
+    sign_hs256_jwt,
+)
+
+SUB_A = "550e8400-e29b-41d4-a716-446655440411"
+SUB_B = "550e8400-e29b-41d4-a716-446655440412"
+
+
+class AuthedClient:
+    """TestClient with default verified-session headers (plus optional Cookie header)."""
+
+    def __init__(self, client, headers):
+        self._client = client
+        self._headers = dict(headers)
+
+    @property
+    def app(self):
+        return self._client.app
+
+    def _send(self, method, url, **kw):
+        headers = dict(self._headers)
+        headers.update(kw.pop("headers", {}) or {})
+        return getattr(self._client, method)(url, headers=headers, **kw)
+
+    def get(self, url, **kw):
+        return self._send("get", url, **kw)
+
+    def post(self, url, **kw):
+        return self._send("post", url, **kw)
+
+    def put(self, url, **kw):
+        return self._send("put", url, **kw)
+
+    def delete(self, url, **kw):
+        return self._send("delete", url, **kw)
+
+
+def login_quest(client, sub):
+    jwt_tok = sign_hs256_jwt(default_claims(sub=sub))
+    response = client.post("/api/identity/sessions", headers={"Authorization": f"Bearer {jwt_tok}"},
+                           json={"app_id": "quest"})
+    assert response.status_code == 200, response.text
+    data = response.json()
+    return data["user_id"], data["session_token"], jwt_tok
+
+
+def seed_cookie_session(store, token, owner):
+    """Bridge for the still-cookie-based proactive routes in these tests: a real
+    legacy session row owned by the same verified user_id."""
+    store.db.execute("INSERT INTO sessions VALUES (?,?)", (fingerprint(token), owner))
+    store.db.commit()
+
+
+def authed_as(app, store, sub, cookie_token):
+    raw = TestClient(app)
+    uid, sess, _ = login_quest(raw, sub)
+    seed_cookie_session(store, cookie_token, uid)
+    return AuthedClient(raw, {"X-App-Session": sess, "Cookie": f"{COOKIE}={cookie_token}"}), uid
 
 
 @pytest.fixture
@@ -17,13 +80,19 @@ def client(tmp_path, monkeypatch):
     path = tmp_path / "tasks.sqlite3"
     store = ActionStore(path)
     monkeypatch.setattr(actions, "_engine", ActionEngine(store))
+    id_store = IdentityStore(tmp_path / "identity_tasks.sqlite3")
+    verifier = JWTVerifier(issuer=TEST_ISSUER, audience=TEST_AUDIENCE, hs256_secret=TEST_HS256_SECRET)
+    id_svc = IdentityService(id_store, verifier, config=IdentityConfig(
+        jwt_issuer=TEST_ISSUER, jwt_audience=TEST_AUDIENCE, jwt_hs256_secret=TEST_HS256_SECRET))
     app = FastAPI()
+    app.state.identity_service = id_svc
+    app.include_router(create_identity_router())
     app.include_router(actions.router)
     app.include_router(tasks.router)
-    c = TestClient(app)
-    owner = c.get("/api/session").json()["user_id"]
+    c, owner = authed_as(app, store, SUB_A, "synthetic-cookie-token-A")
     yield c, store, owner, path
     store.db.close()
+    id_store.close()
 
 
 def create(c, **kw):
@@ -44,17 +113,22 @@ def test_manual_task_survives_restart_with_history_and_no_execution(client, monk
     assert task["due_at"] == "2026-10-28T05:00:00+00:00"
     assert task["provenance"] == "user_supplied"
     second = ActionStore(path)
+    second_id = IdentityStore(path.parent / "identity_tasks.sqlite3")
+    second_svc = IdentityService(second_id, JWTVerifier(issuer=TEST_ISSUER, audience=TEST_AUDIENCE, hs256_secret=TEST_HS256_SECRET),
+                                 config=IdentityConfig(jwt_issuer=TEST_ISSUER, jwt_audience=TEST_AUDIENCE, jwt_hs256_secret=TEST_HS256_SECRET))
     try:
         monkeypatch.setattr(actions, "_engine", ActionEngine(second))
+        monkeypatch.setattr(c.app.state, "identity_service", second_svc)
         result = c.get(f'/api/tasks/{task["id"]}')
         assert result.headers["cache-control"] == "private, no-store"
         assert result.json()["task"] == task
         assert [e["kind"] for e in result.json()["events"]] == ["created"]
-        today = c.get("/api/today").json()
+        today = c.get("/api/tasks/today").json()
         assert not today["monitoring_active"] and not today["running"]["tasks"]
         assert second.db.execute("SELECT COUNT(*) FROM actions").fetchone()[0] == 0
     finally:
         second.db.close()
+        second_id.close()
 
 
 def test_owner_isolation_covers_list_detail_commands_and_history(client):
@@ -63,9 +137,9 @@ def test_owner_isolation_covers_list_detail_commands_and_history(client):
     other = TestClient(c.app)
     assert other.get("/api/tasks").status_code == 401
     assert other.post("/api/tasks", json={"outcome":"Private", "creation_key":"private-create"}).status_code == 401
-    other.get("/api/session")
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
     assert other.get("/api/tasks").json()["tasks"] == []
-    assert other.get("/api/today").json()["needs_you"]["tasks"] == []
+    assert other.get("/api/tasks/today").json()["needs_you"]["tasks"] == []
     for path in (f'/api/tasks/{task["id"]}', f'/api/tasks/{task["id"]}/activity?before_seq=5'):
         assert other.get(path).status_code == 404
     assert command(other, task, "cancel").status_code == 404
@@ -102,15 +176,22 @@ def test_pause_resume_completion_are_explicit_user_reports(client):
     assert command(c, task, "resume").status_code == 409
     task = command(c, task, "pause").json()["task"]
     assert task["status"] == "PAUSED"
-    assert not c.get("/api/today").json()["needs_you"]["tasks"]
+    assert not c.get("/api/tasks/today").json()["needs_you"]["tasks"]
     assert command(c, task, "pause").status_code == 409
     task = command(c, task, "resume").json()["task"]
     done = command(c, task, "complete", result="I collected the bag myself").json()["task"]
     assert done["status"] == "COMPLETED" and done["result"]["provenance"] == "user_supplied"
     assert done["result"]["as_of"]
-    assert c.get("/api/today").json()["completed"]["tasks"][0]["id"] == done["id"]
+    assert c.get("/api/tasks/today").json()["completed"]["tasks"][0]["id"] == done["id"]
     assert command(c, done, "cancel").status_code == 409
     assert command(c, done, "edit", changes={"outcome":"Reopen"}).status_code == 409
+    reopened = command(c, done, "reopen").json()["task"]
+    assert reopened["status"] == "WAITING_USER" and reopened["result"] is None
+    assert reopened["revision"] == done["revision"] + 1
+    assert command(c, reopened, "reopen").status_code == 409  # active tasks cannot reopen
+    events = c.get(f'/api/tasks/{done["id"]}').json()["events"]
+    assert [e["kind"] for e in events][-2:] == ["completed", "reopened"]
+    assert events[-1]["from_status"] == "COMPLETED"
 
 
 def test_two_connections_compete_for_one_revision_without_lost_updates(client):
@@ -153,7 +234,7 @@ def test_today_previews_and_pagination_do_not_hide_tasks(client):
     c, *_ = client
     for i in range(5):
         create(c, outcome=f"Task {i}")
-    today = c.get("/api/today").json()
+    today = c.get("/api/tasks/today").json()
     assert len(today["on_list"]["tasks"]) == 3 and today["on_list"]["has_more"]
     assert today["needs_you"]["tasks"] == []
     first = c.get("/api/tasks?limit=3").json()
@@ -192,7 +273,7 @@ def test_edit_can_clear_due_date_and_details_but_cannot_inject_commands(client):
 
 
 def test_due_priority_and_paused_visibility_do_not_manufacture_decisions(client, monkeypatch):
-    c, *_ = client
+    c, store, *_ = client
     monkeypatch.setattr(tasks, "clock", lambda: datetime(2026,10,22,12,tzinfo=timezone.utc))
     create(c, outcome="Tomorrow", due_at="2026-10-23T09:00:00+04:00")
     create(c, outcome="Overdue", due_at="2026-10-20T09:00:00+04:00")
@@ -200,17 +281,16 @@ def test_due_priority_and_paused_visibility_do_not_manufacture_decisions(client,
     create(c, outcome="Undated")
     paused = create(c, outcome="On hold")
     command(c, paused, "pause")
-    result = c.get("/api/today").json()
+    result = c.get("/api/tasks/today").json()
     assert [t["outcome"] for t in result["on_list"]["tasks"]] == ["Overdue","Tomorrow","November"]
     assert [t["due_state"] for t in result["on_list"]["tasks"]] == ["overdue","due_soon",None]
     assert result["on_list"]["has_more"] and result["paused"]["count"] == 1
     assert result["counts"] == {"needs_you":0, "running":0, "on_list":4, "paused":1}
     assert result["paused"]["tasks"][0]["outcome"] == "On hold"
     assert result["needs_you"]["tasks"] == [] and result["running"]["tasks"] == []
-    other = TestClient(c.app)
-    other.get("/api/session")
-    assert other.get("/api/today").json()["paused"]["count"] == 0
-    assert other.get("/api/today").json()["counts"] == {"needs_you":0, "running":0, "on_list":0, "paused":0}
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
+    assert other.get("/api/tasks/today").json()["paused"]["count"] == 0
+    assert other.get("/api/tasks/today").json()["counts"] == {"needs_you":0, "running":0, "on_list":0, "paused":0}
 
 
 def test_title_only_capture_has_no_invented_next_step(client):
@@ -243,7 +323,7 @@ def test_tracking_report_is_idempotent_and_never_files_or_sends(client):
     assert len(detail["events"]) == 1
 
 
-def test_tracking_order_does_not_approve_and_reopens_terminal_tracking(client):
+def test_tracking_order_does_not_approve_and_needs_explicit_reopen(client):
     c, store, *_ = client
     action = c.post("/api/actions/prepare",json={"capability_id":"order.request", "fields":{"area":{"value":"JLT"}},
         "order":{"provider_id":"marinaexpress","items":[{"name":"Shirt wash + press","qty":1}]}}).json()
@@ -255,6 +335,9 @@ def test_tracking_order_does_not_approve_and_reopens_terminal_tracking(client):
     assert c.get(f'/api/actions/{action["id"]}').json()["status"] == "AWAITING_APPROVAL"
     assert store.db.execute("SELECT COUNT(*) FROM approvals").fetchone()[0] == 0
     assert len(c.get("/api/tasks").json()["tasks"]) == 1
+    reopened = command(c, cancelled, "reopen").json()["task"]
+    assert reopened["status"] == "WAITING_USER" and reopened["cancelled_at"] is None
+    assert c.post("/api/tasks/from-action",json=body).json()["task"] == reopened
 
 
 def test_home_current_work_is_source_backed_owned_and_never_dispatches(client):
@@ -263,15 +346,15 @@ def test_home_current_work_is_source_backed_owned_and_never_dispatches(client):
     action = c.post("/api/actions/prepare",json={"capability_id":"order.request", "fields":{"area":{"value":"JLT"}},
         "order":{"provider_id":"marinaexpress","items":[{"name":"Shirt wash + press","qty":1}]}}).json()
     task = c.post("/api/tasks/from-action",json={"action_id":action["id"]}).json()["task"]
-    today = c.get("/api/today").json()
+    today = c.get("/api/tasks/today").json()
     assert [item["task"]["id"] for item in today["current_work"]] == [task["id"]]
     assert today["current_work"][0]["source"]["status"] == "AWAITING_APPROVAL"
     assert today["running"]["tasks"] == [] and not today["monitoring_active"]
     assert store.db.execute("SELECT COUNT(*) FROM approvals").fetchone()[0] == 0
-    other = TestClient(c.app); other.get("/api/session")
-    assert other.get("/api/today").json()["current_work"] == []
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
+    assert other.get("/api/tasks/today").json()["current_work"] == []
     command(c,task,"pause")
-    assert c.get("/api/today").json()["current_work"] == []
+    assert c.get("/api/tasks/today").json()["current_work"] == []
 
 
 def test_home_running_uses_authoritative_source_state_and_keeps_manual_state_separate(client):
@@ -282,19 +365,18 @@ def test_home_running_uses_authoritative_source_state_and_keeps_manual_state_sep
     # Simulate a canonical provider event, rather than a model's claim.
     action["status"] = "ACCEPTED"
     store.put(owner,action)
-    today = c.get("/api/today").json()
+    today = c.get("/api/tasks/today").json()
     assert today["running"]["tasks"][0]["source_status"] == "ACCEPTED"
     assert today["running"]["tasks"][0]["status"] == "WAITING_USER"
     action["status"] = "COMPLETED"; store.put(owner,action)
-    assert c.get("/api/today").json()["current_work"] == []
+    assert c.get("/api/tasks/today").json()["current_work"] == []
     assert c.get(f'/api/tasks/{task["id"]}').json()["task"]["status"] == "WAITING_USER"
 
 
 def test_source_link_and_context_are_owner_bound_and_cannot_be_forged(client):
     c, store, owner, _ = client
     task = c.post("/api/tasks/from-report",json={"fields":report_fields()}).json()["task"]
-    other = TestClient(c.app)
-    other_owner = other.get("/api/session").json()["user_id"]
+    other, other_owner = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
     assert other.post("/api/tasks/from-action",json={"action_id":task["source"]["id"]}).status_code == 404
     assert other.get("/api/tasks").json()["tasks"] == []
     assert c.post("/api/tasks",json={"outcome":"Fake", "creation_key":"fake-source-key", "source":task["source"]}).status_code == 422
@@ -343,10 +425,9 @@ def test_reviewed_task_change_is_read_only_until_revision_bound_apply(client):
 
 
 def test_change_review_rejects_cross_owner_terminal_and_execution_fields(client):
-    c, *_ = client
+    c, store, *_ = client
     task = create(c)
-    other = TestClient(c.app)
-    other.get("/api/session")
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
     path = f'/api/tasks/{task["id"]}/prepare-change'
     body = {"expected_revision":1,"changes":{"due_at":"2026-10-24T09:00:00+04:00"}}
     assert other.post(path,json=body).status_code == 404
@@ -370,7 +451,7 @@ def test_needs_you_lists_only_real_decisions_on_tracked_sources(client):
     c.post("/api/actions/prepare",json={"capability_id":"order.request", "fields":{"area":{"value":"JLT"}},
         "order":{"provider_id":"marinaexpress","items":[{"name":"Shirt wash + press","qty":1}]}})  # opened, never kept
     action, task = tracked_order(c)
-    today = c.get("/api/today").json()
+    today = c.get("/api/tasks/today").json()
     assert today["counts"]["needs_you"] == 1
     [row] = today["needs_you"]["tasks"]
     decision = row["decision"]
@@ -379,10 +460,10 @@ def test_needs_you_lists_only_real_decisions_on_tracked_sources(client):
     assert decision["snapshot_hash"] == action["snapshot_hash"] and decision["amount_aed"] == action["fixed_total_aed"]
     assert today["counts"]["on_list"] == 1 and task["id"] not in [t["id"] for t in today["on_list"]["tasks"]]
     assert store.db.execute("SELECT COUNT(*) FROM approvals").fetchone()[0] == 0
-    other = TestClient(c.app); other.get("/api/session")
-    assert other.get("/api/today").json()["needs_you"]["tasks"] == []
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
+    assert other.get("/api/tasks/today").json()["needs_you"]["tasks"] == []
     command(c, task, "pause")
-    assert c.get("/api/today").json()["counts"]["needs_you"] == 0
+    assert c.get("/api/tasks/today").json()["counts"]["needs_you"] == 0
 
 
 def test_decision_follows_authoritative_source_state(client):
@@ -390,24 +471,24 @@ def test_decision_follows_authoritative_source_state(client):
     action, task = tracked_order(c, deadline="Tomorrow 09:00")
     action = store.get(owner, action["id"])
     action["status"], action["ready_at"] = "ACCEPTED", "Tomorrow 10:00"; store.put(owner, action)
-    [row] = c.get("/api/today").json()["needs_you"]["tasks"]
+    [row] = c.get("/api/tasks/today").json()["needs_you"]["tasks"]
     assert row["decision"]["kind"] == "deadline" and row["decision"]["earlier_target"] == "Tomorrow 08:30"
-    assert c.get("/api/today").json()["running"]["tasks"] == []  # shown once, as the decision
+    assert c.get("/api/tasks/today").json()["running"]["tasks"] == []  # shown once, as the decision
     assert c.post(f'/api/actions/{action["id"]}/request-earlier', json={"target":"Tomorrow 08:30"}).status_code == 200
-    today = c.get("/api/today").json()
+    today = c.get("/api/tasks/today").json()
     assert today["needs_you"]["tasks"] == [] and today["running"]["tasks"][0]["id"] == task["id"]
     assert today["counts"]["running"] == 1 and today["counts"]["needs_you"] == 0
     action = store.get(owner, action["id"]); action["status"] = "UNKNOWN_STATUS"; store.put(owner, action)
-    assert c.get("/api/today").json()["needs_you"]["tasks"][0]["decision"]["kind"] == "check"
+    assert c.get("/api/tasks/today").json()["needs_you"]["tasks"][0]["decision"]["kind"] == "check"
     action["status"] = "COMPLETED"; store.put(owner, action)
-    assert c.get("/api/today").json()["counts"]["needs_you"] == 0
+    assert c.get("/api/tasks/today").json()["counts"]["needs_you"] == 0
     assert c.get(f'/api/tasks/{task["id"]}').json()["task"]["status"] == "WAITING_USER"
 
 
 def test_unsendable_report_stays_quietly_on_the_list(client):
     c, store, *_ = client
     task = c.post("/api/tasks/from-report",json={"fields":report_fields()}).json()["task"]
-    today = c.get("/api/today").json()
+    today = c.get("/api/tasks/today").json()
     assert today["needs_you"]["tasks"] == [] and today["counts"]["needs_you"] == 0
     assert [t["id"] for t in today["on_list"]["tasks"]] == [task["id"]] and today["counts"]["on_list"] == 1
     assert store.db.execute("SELECT COUNT(*) FROM approvals").fetchone()[0] == 0
@@ -416,10 +497,10 @@ def test_unsendable_report_stays_quietly_on_the_list(client):
 def test_stale_decision_binding_cannot_approve_a_changed_draft(client):
     c, store, *_ = client
     action, task = tracked_order(c)
-    old = c.get("/api/today").json()["needs_you"]["tasks"][0]["decision"]
+    old = c.get("/api/tasks/today").json()["needs_you"]["tasks"][0]["decision"]
     changed = c.post("/api/actions/prepare",json={"capability_id":"order.request","draft_id":action["id"],
         "fields":{"area":{"value":"Deira"}},"order":{"provider_id":"marinaexpress","items":[{"name":"Shirt wash + press","qty":2}]}}).json()
-    fresh = c.get("/api/today").json()["needs_you"]["tasks"][0]["decision"]
+    fresh = c.get("/api/tasks/today").json()["needs_you"]["tasks"][0]["decision"]
     assert fresh["revision"] == changed["revision"] != old["revision"]
     stale = c.post(f'/api/actions/{action["id"]}/approve', headers={"Idempotency-Key":uuid4().hex},
                    json={"snapshot_hash":old["snapshot_hash"],"revision":old["revision"]})
@@ -449,13 +530,13 @@ def test_staged_recovery_replies_are_scripted_ordered_and_never_recover(client):
 
 
 def test_staged_replies_reject_orders_manual_tasks_and_other_owners(client):
-    c, *_ = client
+    c, store, *_ = client
     manual = create(c)
     assert command(c, manual, "staged_next").status_code == 409
     _, order_task = tracked_order(c)
     assert command(c, order_task, "staged_next").status_code == 409
     task = c.post("/api/tasks/from-report",json={"fields":report_fields()}).json()["task"]
-    other = TestClient(c.app); other.get("/api/session")
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
     assert command(other, task, "staged_next").status_code == 404
     assert command(c, task, "staged_next", changes={"outcome":"x"}).status_code == 422
 
@@ -471,7 +552,7 @@ def test_check_back_is_consented_deduped_and_withdrawn_when_obsolete(client, mon
     assert c.post(f'/api/tasks/{task["id"]}/commands', json=body).json()["replayed"]
     pending = lambda: store.db.execute("SELECT dedupe_key FROM outbox WHERE owner=? AND delivered_at IS NULL", (owner,)).fetchall()
     assert len(pending()) == 1
-    assert [t["id"] for t in c.get("/api/today").json()["scheduled"]["tasks"]] == [task["id"]]
+    assert [t["id"] for t in c.get("/api/tasks/today").json()["scheduled"]["tasks"]] == [task["id"]]
     assert c.get("/api/messages").json()["messages"] == []  # not due yet
     later = at + timedelta(days=1)
     task = command(c, task, "check_back", at=later.isoformat()).json()["task"]
@@ -479,7 +560,7 @@ def test_check_back_is_consented_deduped_and_withdrawn_when_obsolete(client, mon
     monkeypatch.setattr(proactive, "clock", lambda: later.astimezone(proactive.DUBAI) + timedelta(minutes=1))
     [message] = c.get("/api/messages").json()["messages"]
     assert message["task_id"] == task["id"] and message["kind"] == "task_checkback" and "Call the landlord" in message["text"]
-    other = TestClient(c.app); other.get("/api/session")
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
     assert other.get("/api/messages").json()["messages"] == []
     assert command(other, task, "check_back", at=later.isoformat()).status_code == 404
 
@@ -561,15 +642,15 @@ def test_morning_brief_routine_is_opt_in_daily_fresh_and_expires(client, monkeyp
     now["t"] = datetime(2026, 12, 1, 9, 0, tzinfo=proactive.DUBAI)  # past the 30-day expiry
     assert len(c.get("/api/messages").json()["messages"]) == 2
     assert c.get("/api/routines/brief").json()["active"] is False
-    other = TestClient(c.app); other.get("/api/session")
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
     assert other.get("/api/messages").json()["messages"] == []
 
 
 def test_each_today_lane_opens_its_full_owned_list(client):
-    c, *_ = client
+    c, store, *_ = client
     made = [create(c, outcome=f"Note {i}") for i in range(5)]
     action, tracked = tracked_order(c)
-    preview = c.get("/api/today").json()
+    preview = c.get("/api/tasks/today").json()
     assert len(preview["on_list"]["tasks"]) == 3 and preview["on_list"]["has_more"]
     full = c.get("/api/today/lanes/on_list").json()
     assert {t["id"] for t in full["tasks"]} == {t["id"] for t in made} and not full["has_more"]
@@ -577,5 +658,5 @@ def test_each_today_lane_opens_its_full_owned_list(client):
     command(c, made[0], "pause")
     assert [t["id"] for t in c.get("/api/today/lanes/paused").json()["tasks"]] == [made[0]["id"]]
     assert c.get("/api/today/lanes/everything").status_code == 404
-    other = TestClient(c.app); other.get("/api/session")
+    other, _ = authed_as(c.app, store, SUB_B, "synthetic-cookie-token-B")
     assert other.get("/api/today/lanes/on_list").json()["tasks"] == []

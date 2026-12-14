@@ -213,7 +213,7 @@ def sign_alg_none_jwt(payload: dict[str, Any], *, alg_value: str = "none") -> st
 
 
 def build_test_app(service: IdentityService, *, action_engine: Optional[actions.ActionEngine] = None) -> FastAPI:
-    """Mount /api/identity, legacy /api/session + /api/actions, and sample Quest/Community/Messenger routes."""
+    """Mount /api/identity, legacy /api/session + verified /api/actions, and sample Quest/Community/Messenger routes."""
     app = FastAPI()
     app.state.identity_service = service
     app.include_router(create_identity_router())
