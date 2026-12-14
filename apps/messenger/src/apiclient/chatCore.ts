@@ -56,6 +56,26 @@ export interface ChatMessageRow {
   deleted: boolean;
 }
 
+export interface CatchUpLine {
+  text: string;
+  message_id: string | null;
+  sender_id?: string | null;
+  seq?: number | null;
+  created_at?: string | null;
+  has_evidence: boolean;
+}
+
+export interface CatchUpResult {
+  conversation_id: string;
+  message_count: number;
+  min_messages: number;
+  eligible: boolean;
+  lines: CatchUpLine[];
+  notice: string | null;
+  decision_written: boolean;
+  as_of: string;
+}
+
 export interface ConversationRow {
   id: string;
   kind?: "direct" | "group" | string;
@@ -540,6 +560,27 @@ export async function sendReceiptRest(
       method: "POST",
       headers: sessionHeaders(sessionToken, true),
       body: JSON.stringify({ message_id: messageId, kind }),
+    },
+    opts.fetchImpl,
+  );
+}
+
+/** Summarise a thread into 3-5 cited lines, or 'No evidence' when nothing supports a line. */
+export async function catchUpConversation(
+  sessionToken: string,
+  convId: string,
+  opts: ClientOptions & { force?: boolean; minMessages?: number } = {},
+): Promise<CatchUpResult> {
+  const base = resolveApiBase(opts.apiBase);
+  return requestJson<CatchUpResult>(
+    `${base}/api/messenger/conversations/${encodeURIComponent(convId)}/catch-up`,
+    {
+      method: "POST",
+      headers: sessionHeaders(sessionToken, true),
+      body: JSON.stringify({
+        ...(opts.force !== undefined ? { force: opts.force } : {}),
+        ...(opts.minMessages !== undefined ? { min_messages: opts.minMessages } : {}),
+      }),
     },
     opts.fetchImpl,
   );

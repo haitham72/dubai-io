@@ -7,11 +7,21 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request, WebSocket,
 from app.identity.deps import require_app_principal, require_ws_principal
 from app.identity.models import IdentityError, VerifiedPrincipal
 from app.identity.service import normalize_origin
+from app.messenger.business import catch_up as build_thread_catchup
 from app.messenger.hub import get_allowed_origins, get_chat_hub
 from app.messenger.store import ChatError, ChatStore
 
 router = APIRouter()
-_member = require_app_principal("messenger", frozenset({"messenger:chat"}))
+_base_member = require_app_principal("messenger", frozenset({"messenger:chat"}))
+
+
+def _member(principal: VerifiedPrincipal = Depends(_base_member)) -> VerifiedPrincipal:
+    if principal.is_minor_protected:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "adults_only", "message": "Messenger is adults only (18+)."},
+        )
+    return principal
 
 
 def _chat(request: Request) -> ChatStore:
@@ -96,6 +106,32 @@ def receipt(conversation_id: str, request: Request, body: dict = Body(...), prin
     return {"ok": True}
 
 
+@router.post("/api/messenger/conversations/{conversation_id}/catch-up")
+def thread_catch_up(
+    conversation_id: str,
+    request: Request,
+    body: dict | None = Body(default=None),
+    principal: VerifiedPrincipal = Depends(_member),
+):
+    payload = body or {}
+    raw_min = payload.get("min_messages", 20)
+    try:
+        min_messages = max(1, min(100, int(raw_min)))
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(422, "min_messages must be an integer") from exc
+    force = bool(payload.get("force", False))
+    try:
+        return build_thread_catchup(
+            _chat(request),
+            principal.user_id,
+            conversation_id,
+            min_messages=min_messages,
+            force=force,
+        )
+    except ChatError as exc:
+        raise _http(exc) from exc
+
+
 @router.websocket("/api/messenger/ws")
 async def socket(websocket: WebSocket):
     allowed_origins = get_allowed_origins()
@@ -115,6 +151,11 @@ async def socket(websocket: WebSocket):
         app_id="messenger",
         required_capabilities=frozenset({"messenger:ws"}),
     )
+    if principal.is_minor_protected:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "adults_only", "message": "Messenger is adults only (18+)."},
+        )
     await websocket.accept()
     chat: ChatStore = websocket.app.state.chat_store
     hub = get_chat_hub(websocket.app)

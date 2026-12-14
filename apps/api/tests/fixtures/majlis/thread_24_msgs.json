@@ -1,0 +1,30 @@
+{
+  "title": "Dubai Marina Saturday Meetup (Demo)",
+  "members": ["Layla", "Omar", "Nadia"],
+  "messages": [
+    {"client_msg_id": "m01", "sender": "Layla", "text": "Opening thread for Saturday Marina community walk."},
+    {"client_msg_id": "m02", "sender": "Omar", "text": "8:00 AM near the Marina tram stop works best before heat."},
+    {"client_msg_id": "m03", "sender": "Nadia", "text": "I can bring extra bottled water for newcomers."},
+    {"client_msg_id": "m04", "sender": "Layla", "text": "Great, let us keep the route stroller-friendly along the promenade."},
+    {"client_msg_id": "m05", "sender": "Omar", "text": "Checking shade spots near Pier 7 bridge."},
+    {"client_msg_id": "m06", "sender": "Nadia", "text": "Count 6 neighbours signed up so far."},
+    {"client_msg_id": "m07", "sender": "Layla", "text": "Remember: public meeting point only, no private addresses shared."},
+    {"client_msg_id": "m08", "sender": "Omar", "text": "Confirmed parking near the Marina Mall visitor entrance."},
+    {"client_msg_id": "m09", "sender": "Nadia", "text": "Who is bringing first-aid wipes just in case?"},
+    {"client_msg_id": "m10", "sender": "Layla", "text": "I packed a small first-aid pouch."},
+    {"client_msg_id": "m11", "sender": "Omar", "text": "Updated pace: easy 4 km loop, 45 minutes."},
+    {"client_msg_id": "m12", "sender": "Nadia", "text": "Coffee stop at the promenade kiosk after the loop."},
+    {"client_msg_id": "m13", "sender": "Layla", "text": "Newcomers can spot us by the green notebook at the benches."},
+    {"client_msg_id": "m14", "sender": "Omar", "text": "Weather check shows clear 23C Saturday morning."},
+    {"client_msg_id": "m15", "sender": "Nadia", "text": "Bringing paper maps of the tram stops for first-week arrivals."},
+    {"client_msg_id": "m16", "sender": "Layla", "text": "Anyone joining from JLT can cross the pedestrian bridge."},
+    {"client_msg_id": "m17", "sender": "Omar", "text": "Reminder: wear comfortable walking shoes."},
+    {"client_msg_id": "m18", "sender": "Nadia", "text": "We will pause at the shaded benches halfway."},
+    {"client_msg_id": "m19", "sender": "Layla", "text": "Final headcount check Friday evening at 7 PM."},
+    {"client_msg_id": "m20", "sender": "Omar", "text": "Posted the route summary in New in Dubai Marina."},
+    {"client_msg_id": "m21", "sender": "Nadia", "text": "Also packing extra paper cups for water."},
+    {"client_msg_id": "m22", "sender": "Layla", "text": "Two more JLT newcomers confirmed joining."},
+    {"client_msg_id": "m23", "sender": "Omar", "text": "Bench by Marina Walk gate 3 is free and shaded."},
+    {"client_msg_id": "m24", "sender": "Layla", "text": "Final plan locked: Saturday 8:00 AM at Marina Walk gate 3."}
+  ]
+}

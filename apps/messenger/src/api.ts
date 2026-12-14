@@ -34,6 +34,8 @@ export type {
   IdentityMe,
   WsTicket,
   ChatMessageRow,
+  CatchUpLine,
+  CatchUpResult,
   ConversationRow,
   ClientOptions,
   OpenIdentitySessionOptions,
@@ -60,5 +62,6 @@ export {
   editMessageRest,
   deleteMessageRest,
   sendReceiptRest,
+  catchUpConversation,
   ChatCoreSocket,
 } from "./apiclient/chatCore";

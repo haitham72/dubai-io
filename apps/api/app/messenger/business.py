@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from app.actions import ActionEngine, InputValue, PrepareIn
 from app.messenger.capabilities import TASK
 from app.messenger.store import ChatStore
@@ -15,6 +17,118 @@ def summarise(store: ChatStore, user_id: str, conversation_id: str) -> dict:
         "scope": conversation_id,
         "citations": [item["id"] for item in messages if not item["deleted"]],
         "decision_written": False,
+    }
+
+
+def _select_catchup_indices(total: int, max_lines: int = 5) -> list[int]:
+    if total <= 0:
+        return []
+    if total <= max_lines:
+        return list(range(total))
+    # Pick 5 spread-out indices: start, ~25%, ~50%, ~75%, latest.
+    raw = [0, total // 4, total // 2, (3 * total) // 4, total - 1]
+    seen: set[int] = set()
+    out: list[int] = []
+    for idx in raw:
+        if 0 <= idx < total and idx not in seen:
+            seen.add(idx)
+            out.append(idx)
+    return out
+
+
+def catch_up(
+    store: ChatStore,
+    user_id: str,
+    conversation_id: str,
+    *,
+    min_messages: int = 20,
+    force: bool = False,
+) -> dict:
+    """Return 3-5 catch-up lines, each linked to a real message ID, or 'No evidence'.
+
+    Decision detection stays cut (``decision_written`` is always ``False``).
+    """
+    messages = store.since(conversation_id, user_id, 0)
+    usable = [
+        item
+        for item in messages
+        if not item.get("deleted") and str(item.get("body") or "").strip()
+    ]
+    as_of = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if not usable:
+        return {
+            "conversation_id": conversation_id,
+            "message_count": 0,
+            "min_messages": min_messages,
+            "eligible": False,
+            "lines": [
+                {
+                    "text": "No evidence",
+                    "message_id": None,
+                    "sender_id": None,
+                    "seq": None,
+                    "created_at": None,
+                    "has_evidence": False,
+                }
+            ],
+            "notice": "No evidence in this thread yet.",
+            "decision_written": False,
+            "as_of": as_of,
+        }
+
+    if len(usable) < min_messages and not force:
+        return {
+            "conversation_id": conversation_id,
+            "message_count": len(usable),
+            "min_messages": min_messages,
+            "eligible": False,
+            "lines": [],
+            "notice": f"Thread has {len(usable)} messages; Catch me up activates over {min_messages} messages.",
+            "decision_written": False,
+            "as_of": as_of,
+        }
+
+    usable_by_id = {item["id"]: item for item in usable}
+    indices = _select_catchup_indices(len(usable), max_lines=5)
+    lines: list[dict] = []
+    for idx in indices:
+        msg = usable[idx]
+        mid = msg.get("id")
+        if not mid or mid not in usable_by_id:
+            lines.append(
+                {
+                    "text": "No evidence",
+                    "message_id": None,
+                    "sender_id": None,
+                    "seq": None,
+                    "created_at": None,
+                    "has_evidence": False,
+                }
+            )
+            continue
+        snippet = " ".join(str(msg["body"]).strip().split())
+        if len(snippet) > 180:
+            snippet = snippet[:177] + "..."
+        lines.append(
+            {
+                "text": snippet,
+                "message_id": mid,
+                "sender_id": msg.get("sender_id"),
+                "seq": msg.get("seq"),
+                "created_at": msg.get("created_at"),
+                "has_evidence": True,
+            }
+        )
+
+    return {
+        "conversation_id": conversation_id,
+        "message_count": len(usable),
+        "min_messages": min_messages,
+        "eligible": True,
+        "lines": lines,
+        "notice": None,
+        "decision_written": False,
+        "as_of": as_of,
     }
 
 
