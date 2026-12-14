@@ -150,6 +150,8 @@ Questions answered with sources. Help requests resolved. Time to first answer. H
 
 ## Part 4: Launch Feature Video Script (2:45)
 
+> **14 Dec:** the contest now requires two videos per entry (2:00 demo + 6:00 pitch that includes the demo). See the video guide in `docs/plan/README.md` §3; adapt this script to the 2:00 demo.
+
 Style: a calm product-launch film. Real screens, zoomed in on the one thing that matters. Synthetic users only. Every seeded number shows `Demo data`. No stock footage.
 
 - **0:00 – 0:20 | Hook.**

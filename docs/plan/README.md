@@ -5,7 +5,7 @@ Consolidated 9 Dec 2026 (D26). Each entry keeps 1–3 files. Every older plan, s
 | Folder | Entry | Files |
 |---|---|---|
 | [`personal/`](personal/) | Best Personal AI Agent: **Dubai-io** | [plan.md](personal/plan.md) · [architecture.md](personal/architecture.md) (harness + desktop) · [application.md](personal/application.md) |
-| [`business/`](business/) | Best Business AI Agent: **Masar** (proposed 11 Dec, draft D29: a Dubai company operations agent; fleet is the first pack) | [plan.md](business/plan.md) · [application.md](business/application.md). Code-level fleet plans stay in the `HAV` repo |
+| [`business/`](business/) | Best Business AI Agent: **Masar** (D29, 14 Dec: warehouse → vehicles → routes; agentic composable SQL) | [plan.md](business/plan.md) · [application.md](business/application.md). Code-level fleet plans stay in the `HAV` repo |
 | [`societal/`](societal/) | Best Societal AI Agent: **Majlis** (community agent + local makers, D27) | [plan.md](societal/plan.md) · [application.md](societal/application.md) · [ip-and-baseline.md](societal/ip-and-baseline.md) |
 | [`Memory/`](Memory/) | Shared memory engine (Personal + Societal) | `memory.md`, `CLAUDE.md`, `_archive/` (**protected Quest references; never move**) |
 
@@ -16,11 +16,14 @@ Consolidated 9 Dec 2026 (D26). Each entry keeps 1–3 files. Every older plan, s
 | When | What you deliver | Source note |
 |---|---|---|
 | **Now (December)** | Register (free; every team member registers individually; one registration covers several applications) | The 7 Oct government press release says registration closes in **December 2026**; the Chamber pages say January 2027 |
-| **January 2027** (no exact day) | Prototype + pitch deck + demo video + summary report (T&C 2.3), English only | "You will be notified when submissions open." One third-party listing says 1 Jan 2027, 23:59 GST (unverified). Plan to submit by **30 Dec** |
-| March 2027 | Semi-final pitch (24 teams) | |
-| First week of May 2027 | Grand Final: a fully working agent, live, "not an MVP" | |
+| **4 Jan 2027, 23:59 GST** | Four deliverables per entry: working prototype, pitch deck, 2-minute demo video, 6-minute pitch video that includes the demo. Summary report: T&C 2.3; check against the Submission Guide. English only | Participant email, 14 Dec 2026. Portal is open. Internal target: submit 1 Jan, 2–4 Jan buffer |
+| 16 Dec 2026, 15:00–17:30 GST | Workshop 3: Validate Your Agent with Real Users | Participant email |
+| 17 Dec 2026, 15:00–16:00 GST | Thursday Community Q&A | Participant email |
+| 29 Dec 2026 | Mentor Circle closes | Participant email |
+| 12 finalists | 12 finalists across four categories (semi-final dates not published) | Participant email |
+| 6 May 2027 | Grand Finale in Dubai: a fully working agent, live, "not an MVP" | Participant email |
 
-No page publishes judging weights, file limits or video length. Ask the organisers for the exact deadline day.
+No page publishes judging weights or file limits. Ask the organisers (see `docs/Researches/contest.md`, 14 Dec section, for the question list).
 
 ---
 
@@ -29,7 +32,7 @@ No page publishes judging weights, file limits or video length. Ask the organise
 **Locked:** 7 December 2026 (Decision D23); revised 9 December 2026 (D25: Personal adds the desktop status bar and personal tools; Business adds dispatch planning and live tracking; Societal open)  
 **Official Contest Portal:** [dubaichamberdigital.com/en/create-ai-agents](https://www.dubaichamberdigital.com/en/create-ai-agents)  
 **Registration & Terms:** [dubaichamberdigital.com/en/create-ai-agents-register-your-interest](https://www.dubaichamberdigital.com/en/create-ai-agents-register-your-interest)  
-**Organizer Contact:** `createaiagents@dubaichamber.com`
+**Organizer Contact:** `createaiagents@dubaichamber.com`; support (per 14 Dec email): `createaiagents@bncpublishing.net`
 
 ---
 
@@ -37,8 +40,8 @@ No page publishes judging weights, file limits or video length. Ask the organise
 
 | Track | Working Name | Pack File | Core Positioning | Memory & Data Boundary |
 |---|---|---|---|---|
-| **Best Personal AI Agent** | **Dubai-io** | [personal/application.md](personal/application.md) | "Dots" daily feed + memory-grounded chat + desktop status bar; builds small personal tools from your memory (D25). **Complements UAE MIRA** (official gov services) by owning everything outside government. | Sovereign `temporal_note` memory + `cs_*` identity (shared with Societal via explicit opt-in) |
-| **Best Business AI Agent** | **Masar** | [business/application.md](business/application.md) | Enterprise Agentic Fleet Operations platform: bilingual EN/AR voice, Agentic SQL + Policy RAG, dashcam analytics, durable human-in-the-loop approvals, plus vehicle-to-warehouse dispatch planning, route optimisation and live tracking with same-day re-planning (D25). | **Standalone enterprise boundary** — zero personal/social memory; strict RBAC + PII-masked `v_*` views |
+| **Best Personal AI Agent** | **Dubai-io** | [personal/application.md](personal/application.md) | "Dots" daily feed (feed name to be replaced, D30) + memory-grounded chat + desktop status bar; builds small personal tools from your memory (D25). **Complements UAE MIRA** (official gov services) by owning everything outside government. | Sovereign `temporal_note` memory + `cs_*` identity (shared with Societal via explicit opt-in) |
+| **Best Business AI Agent** | **Masar** | [business/application.md](business/application.md) | Fleet operations (D29, 14 Dec: warehouse → vehicles → routes; agentic composable SQL as the headline):  bilingual EN/AR voice, Agentic SQL + Policy RAG, dashcam analytics, durable human-in-the-loop approvals, plus vehicle-to-warehouse dispatch planning, route optimisation and live tracking with same-day re-planning (D25). | **Standalone enterprise boundary** — zero personal/social memory; strict RBAC + PII-masked `v_*` views |
 | **Best Societal AI Agent** | **Majlis** | [societal/application.md](societal/application.md) | Community agent for Dubai residents: answers newcomers from residents' posts, routes help requests, keeps the space safe, summarises threads, helps families and home businesses launch campaigns and shop pages (order by chat), and matches people by shared interests (D27). | Shares `temporal_note` memory + `cs_*` identity with Personal (opt-in, rule 9 filter, 18+ gate) |
 
 > **Names (D27):** `Dubai-io`, `Masar` and `Majlis`. Run a trademark and domain check on each before the final submission.
@@ -56,18 +59,21 @@ No page publishes judging weights, file limits or video length. Ask the organise
 ### Weeks 2–3 (Dec 14–26): Record Lean MVP Videos & Submit Early
 5. **Is a video needed this month?**
    - **For initial registration (this week):** No.
-   - **For the January prototype submission:** **Yes** — the championship timeline explicitly requires submitting your **AI Agent prototype/MVP + Pitch Deck + Demo Video + Summary Report** in **January 2027** (and 24 semi-finalists are already announced in **January 2027**, meaning the cutoff is likely very early January or late December). Target recording by **22–26 Dec** so nothing slips.
-6. **Submit early (target Dec 26–30):** Upload all three entries cleanly ahead of the portal freeze, keeping polished UI/UX and full May-ready builds on a calmer post-submission schedule.
+   - **For the January prototype submission:** **Yes** — the championship timeline explicitly requires submitting your **AI Agent prototype/MVP + Pitch Deck + Demo Video + Summary Report** in **January 2027** (and 24 semi-finalists are already announced in **January 2027**, meaning the cutoff is likely very early January or late December). Target recording by **22–26 Dec** so nothing slips. (Superseded 14 Dec: deadline is 4 Jan 2027 23:59 GST.)
+6. **Submit early (internal target 1 Jan; 2–4 Jan buffer; was Dec 26–30):** Upload all three entries cleanly ahead of the portal freeze, keeping polished UI/UX and full May-ready builds on a calmer post-submission schedule.
 
 ---
 
 ## 3. Video Format Guide: Claude / OpenAI Launch Feature Style
 
-Do **not** shoot a pure marketing promo (judges reject vaporware) and do **not** shoot a slow, unedited full-screen UI tour (unfinished UI chrome distracts from your agent engineering). Use the **Claude / OpenAI Launch Feature Video** format (~2:30–3:00 per entry):
+Do **not** shoot a pure marketing promo (judges reject vaporware) and do **not** shoot a slow, unedited full-screen UI tour (unfinished UI chrome distracts from your agent engineering). Use the **Claude / OpenAI Launch Feature Video** style. Each entry has **two videos** (participant email, 14 Dec 2026; supersedes the earlier single ~2:30–3:00 video):
 
-1. **0:00 – 0:25 | Crisp Problem Hook (20%):** Clean dark/light title card + 2-sentence problem statement grounded in verified facts/numbers (no stock-footage fluff).
-2. **0:25 – 2:20 | Zoomed-In Real Agent Walkthrough (70%):** Tightly cropped screen recordings (1200–1440px window crop or 1.25x zoom) showing **actual working flows** — prompt/voice input → agent planning & tool calls → citation/provenance badges → **human-in-the-loop approval tap** → verifiable outcome. Cut loading pauses; add clean callout captions.
-3. **2:20 – 2:55 | Architecture, Safety & May Roadmap (10%):** One crisp architecture diagram (showing safety boundaries, memory isolation/consent, and evaluation metrics) + clear statement of what is live today vs. what scales during the Jan–May Accelerator.
+**A. 2:00 demo video**
+1. **0:00 – 0:15 | Problem:** clean title card + 2-sentence problem statement grounded in verified facts/numbers (no stock-footage fluff).
+2. **0:15 – 1:45 | Real agent flow (≈1:30):** tightly cropped screen recordings (1200–1440px window crop or 1.25x zoom) showing **actual working flows**: prompt/voice input → agent planning & tool calls → citation/provenance badges → **human-in-the-loop approval tap** → verifiable outcome. Cut loading pauses; add clean callout captions.
+3. **1:45 – 2:00 | Live vs next:** what is live today vs. what scales during the Jan–May Accelerator.
+
+**B. 6:00 pitch video** (embeds the 2:00 demo): problem, users, solution, the 2:00 demo, architecture and safety (one diagram showing safety boundaries, memory isolation/consent, evaluation metrics), validation with real users, roadmap and ask.
 
 ---
 

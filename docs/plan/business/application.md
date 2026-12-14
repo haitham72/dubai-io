@@ -139,6 +139,8 @@ Public- and private-sector fleet organizations operate across thousands of trips
 
 ## Part 4: Launch Feature Video Script (2:45 — Claude / OpenAI Style)
 
+> **14 Dec:** the contest now requires two videos per entry (2:00 demo + 6:00 pitch that includes the demo). See the video guide in `docs/plan/README.md` §3; adapt this script to the 2:00 demo.
+
 - **0:00 – 0:22 | Hook:**
   - *Visual:* Clean dark/light title card: *"316,000 trips. Thousands of fines, fuel cards, and dashcam clips. One wrong edit breaks compliance."*
   - *Voiceover:* "Enterprise fleets run on scattered tables and slow manual reports—yet letting an unconstrained LLM write directly to operations tables is unacceptable. Meet **Masar**."

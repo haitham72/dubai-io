@@ -1,5 +1,7 @@
 # Entry 1 Submission Pack — Best Personal AI Agent: **Dubai-io**
 
+**D30:** replace the feature name "Dots" everywhere before recording; new name pending founder choice.
+
 ## Registration form answers (9 Dec 2026)
 
 **Registration vs. application (9 Dec, D26).** The "Register Your Interest" form is a one-time participant sign-up (FAQ: "no need to register twice as a participant"). Fill it **once**, with Dubai-io's answers below, and tick all three categories. Each entry is submitted separately when submissions open (prototype, deck, video, summary report). Use this "Why join" on the one-time form (71 of 75 words; fleet and social names left out until chosen): "As a newcomer to Dubai, I learned its systems the hard way, so I build AI agents that make life here easier. I'm entering three: Dubai-io, a personal assistant with memory you can see and control; a bilingual fleet agent that plans routes and changes nothing without approval; and a community agent for newcomers and neighbours. I want the mentors, accelerator and stage to turn them into products Dubai relies on."
@@ -131,6 +133,8 @@ With the UAE launching **MIRA** (March 2027) as the unified interface for offici
 ---
 
 ## Part 4: Launch Feature Video Script (2:45 — Claude / OpenAI Style)
+
+> **14 Dec:** the contest now requires two videos per entry (2:00 demo + 6:00 pitch that includes the demo). See the video guide in `docs/plan/README.md` §3; adapt this script to the 2:00 demo.
 
 - **0:00 – 0:22 | Hook (Clean Title + Split Screen):**
   - *Visual:* Minimal white canvas typography: *"The UAE built MIRA for government services. Who runs the rest of your life and work?"*

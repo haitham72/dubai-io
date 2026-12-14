@@ -282,6 +282,20 @@ The redesign's latest design is current: commit `6b45ba4`, "AI workspace replace
 - Branches are for coding, features and reviews, and are deleted after merging.
 - Masar enters the monorepo at `apps/masar/` as one clean snapshot, only after HAV is rebranded and scrubbed on its own short-lived `masar` branch (no real person's voice; no royal, ruling-family or government-office names).
 
+### D29 — Masar returns to warehouse → vehicles → routes; agentic composable SQL is its headline (14 Dec 2026)
+> Founder (14 Dec 2026): "re-focus on warehous-vehicles again, with specific criteria of agentic-composable-sql" · "i need this skill here for this 'masar' aswell".
+- Masar's January entry is the fleet: warehouse (depot) → vehicles → routes → assignment, with live tracking as in D25. Its technical headline is **agentic composable SQL**: a local model fills one strict QuerySpec form and a deterministic compiler writes the SQL; the model never writes SQL; unsupported questions get an honest "can't answer yet" (HAV `Plan/plans/fleet_agent_architecture.md` §17).
+- Supersedes the 11 Dec proposal "a Dubai company operations agent; fleet is the first pack" (draft D29-1..D29-10 in `docs/plan/business/plan.md` §9), which was never recorded; it stays a possible May direction, not January scope. It also supersedes the "generalized, sanitized project" wording in the 14 Dec portal handoff.
+- The `composable-sql` skill (`.claude/skills/composable-sql/`) grows the QuerySpec generally (new metric/filter/grouping, never one-off handlers), with sanitized packets, a hard leak check before any external send, founder approval before code, and base-table oracles. Its denylist and failure log live outside the repo (`G:\Haitham\lab-data\composable-sql\masar\`).
+- State on 14 Dec (HAV Windows clone): QuerySpec stage 1 (fines count/amount) is merged; stage 2 (executor + parity oracle, commits `92d8f49`/`a25b180`) and routing wiring (`13e135b`) are not in this clone; stage 3 (question → spec planner, off/shadow/serve flag) is not built; QuerySpec has no warehouse/vehicle/route metrics yet.
+
+### D30 — Dubai-io's proactive assistant is an original feature built in parallel (14 Dec 2026)
+> Founder (14 Dec 2026): "for dubai-io, huge part of it was to create ai-assistant like dots/duet/muse before their release, now they are released then this is original feature to be used in the app".
+- The proactive, memory-grounded assistant stays a core Dubai-io feature, presented as Dubai-io's own original implementation.
+- Dated evidence in this repo: proactive pipeline (consented scheduler/outbox reminders) and user-given memory on 9 Oct 2026 (`82dd0e1`); visible inferred hypotheses on 13 Oct; the 22 Oct reframe (`476bf77`) studied OpenAI Dots, Grok Bot and Claude Duet. Public launches: Meta Muse 8 Sep, OpenAI Dots 29 Sep (secondary sources), Claude Duet 21 Oct 2026.
+- Pitch wording: "built independently, in parallel with the big labs' launches; Dubai-io is the local, trust-first version". Do not claim "first" or "before them" unless earlier dated evidence outside this repo is added.
+- The daily feed's name **"Dots"** is now an OpenAI product name: it must be replaced in all submission material (deck, videos, `application.md`) before recording. New name: open (founder to choose).
+
 ## Founder to-dos (not agent work)
 
 - Share `docs/submissions/shared/handoff-temporal-note.md` (on GitHub) with the memory team.

@@ -224,3 +224,41 @@ Still have questions? Reach out to the organizers.
 
 - The “How the Championship Works” section lists a Step 04 that repeats the Step 01 description. It is retained above as listed on the source page.
 - The source page contains minor wording inconsistencies, such as references to “mobile application” within an AI Agent competition. These are retained in the relevant context above.
+
+## Participant email and portal homepage (received 14 Dec 2026)
+
+Condensed from the participant welcome email and the learning-portal homepage (founder handoff; original in git commit `966cb80`). Personal and WhatsApp links omitted.
+
+**Four required deliverables:** (1) a working AI agent prototype; (2) a pitch deck; (3) a 2-minute demo video; (4) a 6-minute pitch video that includes the demo.
+
+**Entry rules:** different ideas are separate entries under the same registered email; one idea that fits several categories is submitted once, in one category only.
+
+**Deadline: 4 January 2027, 23:59 GST.** The organisers encourage early submission. The Submission Portal is open (Submit page of the learning platform).
+
+**Events (GST):**
+- Workshop 3 "Validate Your Agent with Real Users": Wed 16 Dec 2026, 15:00-17:30, online. Register: https://form.typeform.com/to/rvyA6mrd
+- Thursday Community Q&A: 17 Dec 2026, 15:00-16:00, Zoom: https://us02web.zoom.us/j/82397989045
+- Mentor Circle closes 29 Dec 2026.
+
+**About:** 12 finalists across four award categories; Grand Finale in Dubai on 6 May 2027; AED 2.5 million total prize funding. This differs from the earlier USD 750k figure; which is current is unverified. Semi-final dates are not given.
+
+**Support:** `createaiagents@bncpublishing.net`. Weekly newsletter on Tuesdays.
+
+**Portal URLs:**
+- Learning platform: https://create-ai-agents-competition.in.howspace.com/official-championship-portal
+- Digital Academy (10 self-paced lessons): https://create-ai-agents-competition.in.howspace.com/digital-academy
+- Mentor Circle: https://create-ai-agents-competition.in.howspace.com/mentor-circle
+
+**Not yet obtained (behind the portal login):** Submission Guide, Pitch Deck Template, judging rubric, category definitions, FAQ.
+
+**Questions for the organisers:**
+- Official categories, definitions and judging rubric or weights?
+- Are three entries that share underlying components eligible as distinct entries? Any maximum-entry limit?
+- What counts as a working prototype (local, recorded, test accounts, synthetic data, disclosed sandbox)? Is a live hosted link required?
+- How much agentic behaviour is required; does a recommender or query system need an extra agentic workflow?
+- Restrictions on existing projects, third-party libraries, models, open-source code or templates?
+- Can a submission be edited or replaced before the deadline? Is early submission an advantage?
+- Required deck slides, file formats, video hosting, size limits, language, duration tolerance?
+- Is Digital Academy completion mandatory? Is the Mentor Circle assessment for mentoring only?
+- Is real-user validation or consent evidence required?
+- Semi-final dates, finalist obligations and prize conditions?

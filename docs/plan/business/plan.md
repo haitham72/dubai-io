@@ -1,5 +1,7 @@
 # Masar plan (Business entry)
 
+> **14 Dec, D29:** the January entry is the fleet (warehouse → vehicles → routes) with agentic composable SQL. The company-operations proposal below (§0–§11, draft D29-1..10) is superseded for January and kept as a possible May direction.
+
 **Updated:** 11 Dec 2026, by Claude Opus 5.5 (`claude-opus-5-5`)
 **For:** the founder, and every agent that builds or reviews Masar
 **Status:** **proposal**. Nothing here is IN until the founder records D29 (§9) and `PLAN.md` and the ledger agree ("a plan proposes", `docs/CLAUDE.md`). This is the single Masar plan. Code-level plans for the fleet module stay in HAV `Plan/plans/`.
