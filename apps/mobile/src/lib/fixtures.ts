@@ -3,74 +3,16 @@ import type {
   ChatMessage,
   LifeDrawerItem,
   RepairPing,
-  TodayRail,
 } from "./types";
 
 /** Synthetic Karim Haddad. Every rendered fixture carries a Demo data pill. */
 export const DEMO_OWNER_ID = "karim";
 export const DEMO_AS_OF = "2026-11-23";
 
-export const karimToday = {
-  greeting: "Good morning, Karim",
-  placeLine: "Dubai · Monday, 23 Nov",
-  recapTitle: "Your Weekly Recap",
-  recapBody: "The top updates, new releases, and what's next in your Dubai-io world.",
-};
-
-export const todayRails: TodayRail[] = [
-  {
-    id: "gaming",
-    title: "Gaming & Hardware",
-    cards: [
-      {
-        id: "gta",
-        title: "GTA VI — An all-new open world experience.",
-        eyebrow: "AED 299 · estimate",
-        because: "you told me you track open-world releases",
-        tone: "gaming",
-        demo: true,
-        provenance: "estimate",
-        asOf: DEMO_AS_OF,
-      },
-      {
-        id: "ps5",
-        title: "PS5 bundle on a marble pedestal.",
-        eyebrow: "Hardware",
-        because: "you saved a controller note last week",
-        tone: "gaming",
-        demo: true,
-        provenance: "demo_fixture",
-        asOf: DEMO_AS_OF,
-      },
-    ],
-  },
-  {
-    id: "dev",
-    title: "Developer & AI Systems",
-    cards: [
-      {
-        id: "ide",
-        title: "ide-companio — Your AI coding companion.",
-        eyebrow: "Project",
-        because: "you draft agent tools in the evening",
-        tone: "projects",
-        demo: true,
-        provenance: "demo_fixture",
-        asOf: DEMO_AS_OF,
-      },
-      {
-        id: "hermes",
-        title: "Hermes Agent — a metallic research sketch.",
-        eyebrow: "Learning",
-        because: "you asked for a second coding agent",
-        tone: "learning",
-        demo: true,
-        provenance: "demo_fixture",
-        asOf: DEMO_AS_OF,
-      },
-    ],
-  },
-];
+// R3.1(c): the Today screen has no static demo branch anymore. Demo mode runs the
+// live feed against the isolated synthetic demo owner (see demoSession.ts), so the
+// former karimToday/todayRails fixtures were deleted. The fixtures below still back
+// the other demo-mode screens (chat thread, repair ping, action card), each labelled.
 
 export const demoThread: ChatMessage[] = [
   {

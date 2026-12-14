@@ -1,13 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { cardViewportWidth, colors, noShadow, radii, spacing, typography } from "@dubai-io/design-tokens";
 import { getTodayFeed, type TodayFeedResponse } from "../lib/api";
 import { useApiSettingsOptional } from "../lib/api-settings";
 import { useAuthOptional } from "../lib/auth";
-import { karimToday, todayRails } from "../lib/fixtures";
+import { clearDemoSession, getDemoSession, type DemoSessionStorage } from "../lib/demoSession";
 import { DemoPill } from "./DemoPill";
 import { TodayCarouselCard } from "./TodayCarouselCard";
 
+const DEMO_UNAVAILABLE = "The demo feed is unavailable. Check the API server in Connect and try again.";
+
+/**
+ * R3.1(c): no static demo branch. Demo mode runs the same live fetch as normal
+ * mode, but against the isolated synthetic demo owner (via a demo session).
+ * The real session token is never used or sent while demo mode is on.
+ * The Demo data pill is server-driven (feed.demo) plus a screen-level pill in
+ * demo mode, so the label survives every screen and every reopen.
+ */
 export function TodayView({
   onOpenSettings,
   apiBaseUrl: propApiBaseUrl,
@@ -15,6 +24,7 @@ export function TodayView({
   displayName: propDisplayName,
   demo: propDemo,
   fetchImpl,
+  demoStorage,
 }: {
   onOpenSettings: () => void;
   apiBaseUrl?: string;
@@ -22,6 +32,7 @@ export function TodayView({
   displayName?: string | null;
   demo?: boolean;
   fetchImpl?: typeof fetch;
+  demoStorage?: DemoSessionStorage;
 }) {
   const { width } = useWindowDimensions();
   const cardWidth = Math.round(width * cardViewportWidth);
@@ -33,25 +44,62 @@ export function TodayView({
   const sessionToken = propSessionToken !== undefined ? propSessionToken : auth?.session?.sessionToken ?? null;
   const displayName = propDisplayName !== undefined ? propDisplayName : auth?.session?.displayName ?? null;
 
-  const [playbackNote, setPlaybackNote] = useState<string | null>(null);
   const [feed, setFeed] = useState<TodayFeedResponse | null>(null);
+  const [demoDisplayName, setDemoDisplayName] = useState<string | null>(null);
+  // Cache handle: read through a ref so its identity never retriggers the fetch.
+  const demoStorageRef = useRef(demoStorage);
+  demoStorageRef.current = demoStorage;
 
   useEffect(() => {
-    if (demo) return;
     let cancelled = false;
-    getTodayFeed(apiBaseUrl, { sessionToken }, { fetchImpl }).then((res) => {
+
+    async function loadDemo(): Promise<void> {
+      const first = await getDemoSession(apiBaseUrl, { fetchImpl, storage: demoStorageRef.current });
+      if (cancelled) return;
+      if (!first) {
+        setDemoDisplayName(null);
+        setFeed({ cards: [], emptyReason: DEMO_UNAVAILABLE, asOf: null, status: "offline", demo: true });
+        return;
+      }
+      setDemoDisplayName(first.displayName);
+      let res = await getTodayFeed(apiBaseUrl, { sessionToken: first.sessionToken }, { fetchImpl });
+      if (!cancelled && res.status === "unauthenticated") {
+        // Demo token expired server-side: drop the cache, mint once more, retry once.
+        await clearDemoSession(apiBaseUrl, demoStorageRef.current);
+        const second = await getDemoSession(apiBaseUrl, { fetchImpl, storage: demoStorageRef.current });
+        if (cancelled) return;
+        if (!second) {
+          setFeed({ cards: [], emptyReason: DEMO_UNAVAILABLE, asOf: null, status: "offline", demo: true });
+          return;
+        }
+        setDemoDisplayName(second.displayName);
+        res = await getTodayFeed(apiBaseUrl, { sessionToken: second.sessionToken }, { fetchImpl });
+      }
       if (!cancelled) setFeed(res);
-    });
+    }
+
+    async function load(): Promise<void> {
+      if (demo) {
+        await loadDemo();
+        return;
+      }
+      setDemoDisplayName(null);
+      const res = await getTodayFeed(apiBaseUrl, { sessionToken }, { fetchImpl });
+      if (!cancelled) setFeed(res);
+    }
+
+    setFeed(null);
+    void load();
     return () => {
       cancelled = true;
     };
+    // sessionToken is intentionally read only on the non-demo path; demoStorage is
+    // read through a ref so its identity never retriggers the fetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo, apiBaseUrl, sessionToken, fetchImpl]);
 
-  const greetingText = demo
-    ? karimToday.greeting
-    : displayName
-      ? `Good morning, ${displayName}`
-      : "Good morning";
+  const greetingName = demo ? demoDisplayName : displayName;
+  const greetingText = greetingName ? `Good morning, ${greetingName}` : "Good morning";
 
   return (
     <ScrollView contentContainerStyle={styles.page} testID="today-screen">
@@ -73,43 +121,9 @@ export function TodayView({
       </View>
 
       <Text style={styles.greeting}>{greetingText}</Text>
-      {demo ? <Text style={styles.place}>{karimToday.placeLine}</Text> : null}
+      {demo ? <DemoPill /> : null}
 
-      {demo ? (
-        <>
-          <View style={styles.hero} testID="weekly-recap">
-            <DemoPill />
-            <Text style={styles.heroTitle}>{karimToday.recapTitle}</Text>
-            <Text style={styles.heroBody}>{karimToday.recapBody}</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setPlaybackNote("Playback is not connected. This weekly recap is demo data.")}
-              style={styles.watch}
-              testID="watch-recap"
-            >
-              <Text style={styles.watchText}>Watch Recap</Text>
-            </Pressable>
-            {playbackNote ? <Text style={styles.note}>{playbackNote}</Text> : null}
-          </View>
-
-          {todayRails.map((rail) => (
-            <View key={rail.id} style={styles.rail}>
-              <Text style={styles.railTitle}>{rail.title}</Text>
-              <ScrollView
-                horizontal
-                decelerationRate="fast"
-                showsHorizontalScrollIndicator={false}
-                snapToInterval={cardWidth + spacing.md}
-                contentContainerStyle={styles.railRow}
-              >
-                {rail.cards.map((card) => (
-                  <TodayCarouselCard key={card.id} card={card} width={cardWidth} />
-                ))}
-              </ScrollView>
-            </View>
-          ))}
-        </>
-      ) : feed && feed.status === "ok" && feed.cards.length > 0 ? (
+      {feed && feed.status === "ok" && feed.cards.length > 0 ? (
         <View style={styles.rail} testID="today-live-feed">
           <Text style={styles.railTitle}>For you today</Text>
           {feed.asOf ? <Text style={styles.note}>Updated {feed.asOf}</Text> : null}
@@ -185,11 +199,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     fontFamily: typography.serif,
     fontSize: typography.display,
-  },
-  place: {
-    color: colors.muted,
-    fontSize: typography.body,
-    marginTop: -spacing.sm,
   },
   hero: {
     ...noShadow,
