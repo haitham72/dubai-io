@@ -60,6 +60,7 @@ from .connectors.api import router as connector_router
 from .ingest_routes import router as ingest_router
 from .connectors.schema import ensure_connector_schema
 from .chat_memory import router as chat_memory_router
+from .demo_mode import router as demo_mode_router
 from .today_feed import router as today_feed_router
 
 _identity_init_lock = RLock()
@@ -155,6 +156,7 @@ app.include_router(
 )
 app.include_router(action_router)
 app.include_router(chat_memory_router)
+app.include_router(demo_mode_router)
 app.include_router(today_feed_router)
 app.include_router(merchant_router)
 app.include_router(proactive_router)

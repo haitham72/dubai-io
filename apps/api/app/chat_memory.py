@@ -15,6 +15,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import settings
+from app.demo_mode import is_demo_owner
 from app.identity.deps import require_app_principal
 from app.identity.models import VerifiedPrincipal
 from app.memory_bridge.client import HttpTemporalMemoryClient
@@ -487,7 +488,9 @@ def post_chat_turn(
             "as_of": str(fact.get("as_of") or fact.get("valid_from") or now_iso),
         })
 
-    demo = any(bool(safe_facts_by_id[fid].get("demo_data")) for fid in applied_fact_ids)
+    demo = is_demo_owner(owner) or any(
+        bool(safe_facts_by_id[fid].get("demo_data")) for fid in applied_fact_ids
+    )
     return {
         "ok": True,
         "applied": True,

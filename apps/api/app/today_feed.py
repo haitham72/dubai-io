@@ -19,6 +19,7 @@ import httpx
 from app import google_maps
 from app.chat_memory import HELD_BACK_ROOTS, get_bridge_client, is_sensitive_memory_item, require_verified_owner
 from app.config import settings
+from app.demo_mode import is_demo_owner
 from app.identity.models import VerifiedPrincipal
 from app.luna import research as luna_research
 from app.memory_bridge.models import ConsentDeniedError, MemoryBridgeError, MemoryBridgeUnavailable
@@ -690,7 +691,7 @@ async def get_today_feed(
             "cards": [],
             "empty_reason": "no_confirmed_interests",
             "provenance": "provider_confirmed",
-            "demo": False,
+            "demo": is_demo_owner(owner),
         }
         if local_cache:
             with _CACHE_LOCK:
@@ -758,7 +759,7 @@ async def get_today_feed(
         "cards": cards,
         "empty_reason": empty_reason,
         "provenance": "provider_confirmed",
-        "demo": False,
+        "demo": is_demo_owner(owner),
     }
     if local_cache:
         with _CACHE_LOCK:
